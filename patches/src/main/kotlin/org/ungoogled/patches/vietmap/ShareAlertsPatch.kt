@@ -16,6 +16,17 @@ private const val BRIDGE = "Lorg/ungoogled/vietmap/ShareAlertsService;"
 private const val NOTICE = "Lorg/ungoogled/vietmap/ShareAlertsActivity;"
 private const val PACKAGE = "vn.vietmap.live"
 
+internal val vietmapCompatibility = Compatibility(
+    name = "VIETMAP LIVE",
+    packageName = PACKAGE,
+    apkFileType = ApkFileType.APKM,
+    targets = listOf(AppTarget(version = "3.4.5", minSdk = 26)),
+)
+
+internal val vietmapExtensionPatch = bytecodePatch {
+    extendWith("extensions/vietmap.mpe")
+}
+
 private val shareAlertsManifest = resourcePatch {
     execute {
         document("AndroidManifest.xml").use { manifest ->
@@ -50,17 +61,12 @@ private val shareAlertsManifest = resourcePatch {
 @Suppress("unused")
 val vietmapShareAlertsPatch = bytecodePatch(
     name = "VIETMAP LIVE Share Alerts",
-    description = "Shares the phone's driving alerts with Maps Mod after the user accepts the notice and grants access.",
+    description = "Shares the phone's driving alerts with Maps Mod after the user accepts the notice and grants access. " +
+        "Required Vietmap Live Pro or Plus account.",
     default = false,
 ) {
-    compatibleWith(Compatibility(
-        name = "VIETMAP LIVE",
-        packageName = PACKAGE,
-        apkFileType = ApkFileType.APKM,
-        targets = listOf(AppTarget(version = "3.4.5", minSdk = 26)),
-    ))
-    dependsOn(shareAlertsManifest)
-    extendWith("extensions/vietmap.mpe")
+    compatibleWith(vietmapCompatibility)
+    dependsOn(shareAlertsManifest, vietmapExtensionPatch)
 
     execute {
         val activity = mutableClassDefBy(MAIN)
