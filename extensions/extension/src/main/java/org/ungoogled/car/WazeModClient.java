@@ -22,7 +22,6 @@ import com.wazemod.api.IWazeModListener;
  */
 final class WazeModClient implements ServiceConnection {
     private static final String TAG = "UA-WAZE";
-    static final String ACTION_REQUEST_ACCESS = "com.wazemod.api.action.REQUEST_ACCESS";
 
     interface Listener {
         /** New data, or null when there is none (no Waze Mod, or it went away). Called on a worker thread. */
@@ -87,7 +86,7 @@ final class WazeModClient implements ServiceConnection {
                 return;
             }
             try {
-                bound = app.bindService(new Intent(WazeModSource.ACTION_BIND).setPackage(host), this, Context.BIND_AUTO_CREATE);
+                bound = app.bindService(WazeModSource.bind(host), this, Context.BIND_AUTO_CREATE);
             } catch (SecurityException e) {
                 needAccess();
                 return;
@@ -182,7 +181,7 @@ final class WazeModClient implements ServiceConnection {
     }
 
     private void needAccess() {
-        if (host != null) listener.onAccessNeeded(new Intent(ACTION_REQUEST_ACCESS).setPackage(host));
+        if (host != null) listener.onAccessNeeded(WazeModSource.requestAccess(host));
     }
 
     private void release() {

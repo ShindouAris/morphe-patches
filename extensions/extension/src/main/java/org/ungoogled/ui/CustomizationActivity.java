@@ -168,20 +168,19 @@ public final class CustomizationActivity extends Activity {
                 Shapes.playingMediaPatched(), "Follow playing media",
                 Shapes.anyMediaPatched(), "Media apps in navigation"));
         section(body, PAGE_AUTO, names(
-                Screens.declared(this, org.ungoogled.car.MapsCarAppService.class), "Waze Mod",
+                Screens.declared(this, org.ungoogled.car.MapsCarAppService.class), "Alert source",
                 Screens.declared(this, org.ungoogled.car.MapsCarAppService.class), "xADAS"));
     }
 
     private void buildWazeSourceRows(LinearLayout body) {
         String selectedSource = WazeModSource.selected(this);
-        LinearLayout sourceRow = rowBase("Waze Mod source", selectedSource.isEmpty() ? "Automatic" : selectedSource);
+        LinearLayout sourceRow = rowBase("Alert source", alertSourceLabel(selectedSource));
         TextView sourceSub = (TextView) ((LinearLayout) sourceRow.getChildAt(0)).getChildAt(1);
         sourceRow.setOnClickListener(v -> {
             java.util.List<String> packages = WazeModSource.available(this);
             packages.add(0, "");
-            String[] labels = packages.toArray(new String[0]);
-            labels[0] = "Automatic";
-            choose("Waze Mod source", labels, packages.indexOf(WazeModSource.selected(this)), which -> {
+            String[] labels = packages.stream().map(CustomizationActivity::alertSourceLabel).toArray(String[]::new);
+            choose("Alert source", labels, packages.indexOf(WazeModSource.selected(this)), which -> {
                 WazeModSource.select(this, packages.get(which));
                 sourceSub.setText(Vi.t(labels[which]));
                 refreshAccess();
@@ -189,12 +188,13 @@ public final class CustomizationActivity extends Activity {
         });
         body.addView(sourceRow);
 
-        // Waze Mod's Data API: Maps asks Waze Mod's own screen for permission, once.
-        LinearLayout wazeRow = rowBase("Request Waze Mod permission", WAZE_DESC);
+        LinearLayout wazeRow = rowBase("Manage alert access", WAZE_DESC);
         wazeRow.setOnClickListener(v -> {
             Intent request = org.ungoogled.car.WazeModAccessActivity.request(this);
             if (request == null) {
-                Toast.makeText(this, Vi.t(org.ungoogled.car.AccessCheck.wazeInstalled(this) != null
+                Toast.makeText(this, Vi.t(WazeModSource.VIETMAP.equals(WazeModSource.selected(this))
+                        ? "VIETMAP LIVE with Share Alerts is not installed"
+                        : org.ungoogled.car.AccessCheck.wazeInstalled(this) != null
                         ? "Installed, but without the Data API (needs V14 or newer)"
                         : "Waze Mod with the Data API is not installed"), Toast.LENGTH_LONG).show();
                 return;
@@ -203,6 +203,11 @@ public final class CustomizationActivity extends Activity {
         });
         body.addView(wazeRow);
         wazeSub = (TextView) ((LinearLayout) wazeRow.getChildAt(0)).getChildAt(1);
+    }
+
+    private static String alertSourceLabel(String pkg) {
+        if (pkg.isEmpty()) return "Automatic";
+        return WazeModSource.VIETMAP.equals(pkg) ? "VIETMAP LIVE" : pkg;
     }
 
     /** Android Auto: the Waze Mod overlay over Maps' car UI. The car screen follows these at once. */
@@ -329,11 +334,13 @@ public final class CustomizationActivity extends Activity {
     /** Asks Waze Mod and xADAS whether Maps is allowed, and shows the answers under their rows. */
     private void refreshAccess() {
         if (wazeSub == null) return;
+        String description = WazeModSource.VIETMAP.equals(WazeModSource.selected(this))
+                ? "Lets Maps read speed, speed limit and alerts from VIETMAP LIVE" : WAZE_DESC;
         int generation = ++accessCheckGeneration;
-        wazeSub.setText(Vi.t("Checking access…") + "\n" + Vi.t(WAZE_DESC));
+        wazeSub.setText(Vi.t("Checking access…") + "\n" + Vi.t(description));
         org.ungoogled.car.AccessCheck.waze(this, access -> {
             if (generation != accessCheckGeneration) return;
-            showAccess(wazeSub, access, WAZE_DESC, "Not allowed yet", org.ungoogled.car.AccessCheck.wazeInstalled(this));
+            showAccess(wazeSub, access, description, "Not allowed yet", org.ungoogled.car.AccessCheck.wazeInstalled(this));
         });
         if (xadasSub != null) {
             org.ungoogled.car.AccessCheck.xadas(this, access -> {

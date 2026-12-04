@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 /** What the overlay shows of a Waze Mod Data API snapshot (the keys of its Bundle). */
@@ -32,22 +33,29 @@ final class WazeData {
         final int distance;   // meters
         final int value;      // the new limit of a speed limit alert (type 8); 0 otherwise
         final int severity;   // of a traffic jam (type 6), 1 to 5; 0 otherwise
+        final String icon;
 
         Alert(int type, int distance, int value, int severity) {
+            this(type, distance, value, severity, null);
+        }
+
+        Alert(int type, int distance, int value, int severity, String icon) {
             this.type = type;
             this.distance = distance;
             this.value = value;
             this.severity = severity;
+            this.icon = icon;
         }
 
         @Override public boolean equals(Object other) {
             if (!(other instanceof Alert)) return false;
             Alert a = (Alert) other;
-            return type == a.type && distance == a.distance && value == a.value && severity == a.severity;
+            return type == a.type && distance == a.distance && value == a.value && severity == a.severity
+                    && Objects.equals(icon, a.icon);
         }
 
         @Override public int hashCode() {
-            return ((type * 31 + distance) * 31 + value) * 31 + severity;
+            return (((type * 31 + distance) * 31 + value) * 31 + severity) * 31 + Objects.hashCode(icon);
         }
     }
 
@@ -79,7 +87,9 @@ final class WazeData {
                 int type = alert.getInt("type", 0);
                 int distance = alert.getInt("distance_m", -1);
                 if (type <= 0 || distance < 0) continue;
-                Alert entry = new Alert(type, distance, alert.getInt("value", 0), alert.getInt("jam_severity", 0));
+                String icon = alert.getString("icon_base64");
+                if (icon != null && (icon.isEmpty() || icon.length() > 16_384)) icon = null;
+                Alert entry = new Alert(type, distance, alert.getInt("value", 0), alert.getInt("jam_severity", 0), icon);
                 if (nearest == null || distance < nearest.distance) nearest = entry;
                 if (distance > LIST_HORIZON_METERS) continue;
                 if (type == 8 && (entry.value < 10 || entry.value > 160 || entry.value == limit)) continue;
@@ -89,8 +99,9 @@ final class WazeData {
         candidates.sort(Comparator.comparingInt(entry -> entry.distance));
         List<Alert> upcoming = new ArrayList<>(RAIL_ALERT_LIMIT);
         Set<Integer> types = new HashSet<>();
+        Set<String> icons = new HashSet<>();
         for (Alert entry : candidates) {
-            if (types.add(entry.type)) upcoming.add(entry);
+            if (entry.icon != null ? icons.add(entry.icon) : types.add(entry.type)) upcoming.add(entry);
             if (upcoming.size() == RAIL_ALERT_LIMIT) break;
         }
         return new WazeData(speed, limit, snapshot.getBoolean("overspeed", false),

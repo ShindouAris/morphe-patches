@@ -107,6 +107,14 @@ public final class Vi {
 
         // Android Auto.
         p("Waze Mod source", "Nguồn Waze Mod");
+        p("Alert source", "Nguồn cảnh báo");
+        p("Manage alert access", "Quản lý quyền chia sẻ cảnh báo");
+        p("VIETMAP LIVE with Share Alerts is not installed", "Chưa cài VIETMAP LIVE có Share Alerts");
+        p("Lets Maps read speed, speed limit and alerts from VIETMAP LIVE",
+                "Cho Maps đọc tốc độ, giới hạn tốc độ và cảnh báo từ VIETMAP LIVE");
+        p("Allow Maps to read VIETMAP LIVE alerts", "Cho phép Maps đọc cảnh báo VIETMAP LIVE");
+        p("Tap to open VIETMAP LIVE's permission screen", "Chạm để mở màn hình cấp quyền của VIETMAP LIVE");
+        p("Open the phone to let Maps read VIETMAP LIVE alerts", "Mở điện thoại để cho phép Maps đọc cảnh báo VIETMAP LIVE");
         p("Speed limit on phone", "Biển giới hạn trên điện thoại");
         p("Show on phone map", "Hiện trên bản đồ điện thoại");
         p("Upcoming alerts", "Cảnh báo phía trước");
