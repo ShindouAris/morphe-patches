@@ -18,6 +18,8 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import java.nio.ByteBuffer
+import org.ungoogled.patches.maps.ui.activityContextHookPatch
+import org.ungoogled.patches.maps.ui.markPatched
 import org.ungoogled.patches.maps.ui.sharedExtensionPatch
 import org.ungoogled.patches.shared.Constants.COMPATIBILITY_MAPS
 import org.w3c.dom.Element
@@ -251,9 +253,10 @@ val carAppServicePatch = bytecodePatch(
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_MAPS)
-    dependsOn(sharedExtensionPatch, carAppManifestPatch)
+    dependsOn(sharedExtensionPatch, activityContextHookPatch, carAppManifestPatch)
 
     execute {
+        markPatched("phoneSpeedLimitPatched")
         useBundledCarAppLibrary()
 
         // AppInfo.create reads the library version from a string resource of the Car App Library's AAR.

@@ -42,11 +42,13 @@ final class MapsCarScreen extends Screen {
     private final WazeOverlay overlay;
     private final Handler main = new Handler(Looper.getMainLooper());
 
-    /** Moves the overlay below Maps' cards in its column, or hides it when there is no room, and back after. */
+    /** Refreshes overlay placement when Maps adds, moves or removes a card. */
     private final Runnable watchPanels = new Runnable() {
         @Override
         public void run() {
-            if (overlay.place(maps.dodge(overlay.bounds()))) maps.redraw();
+            java.util.List<Rect> cards = maps.overlayCards();
+            boolean changed = overlay.setCards(cards);
+            if (overlay.placeRail(maps.dodge(overlay.railBounds(), cards)) || changed) maps.redraw();
             main.postDelayed(this, 250);
         }
     };
@@ -143,6 +145,7 @@ final class MapsCarScreen extends Screen {
      */
     private void askAccess(Intent request) {
         Context app = getCarContext().getApplicationContext();
+        if (!java.util.Objects.equals(request.getPackage(), WazeModSource.host(app))) return;
         NotificationManager notifications = app.getSystemService(NotificationManager.class);
         notifications.createNotificationChannel(new NotificationChannel(
                 ACCESS_CHANNEL, "Waze Mod", NotificationManager.IMPORTANCE_HIGH));

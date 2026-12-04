@@ -3,6 +3,13 @@ package org.ungoogled.car;
 import android.os.Bundle;
 import android.os.Parcelable;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 /** What the overlay shows of a Waze Mod Data API snapshot (the keys of its Bundle). */
 final class WazeData {
     /** km/h; -1 when unknown. */
@@ -14,6 +21,11 @@ final class WazeData {
     final boolean averageZone;
     /** The nearest alert ahead, or null. */
     final Alert alert;
+    final List<Alert> upcoming;
+    final List<Alert> upcomingList;
+    static final int RAIL_ALERT_LIMIT = 3;
+    static final int RAIL_HORIZON_METERS = 1000;
+    private static final int LIST_HORIZON_METERS = 2000;
 
     static final class Alert {
         final int type;
@@ -27,22 +39,38 @@ final class WazeData {
             this.value = value;
             this.severity = severity;
         }
+
+        @Override public boolean equals(Object other) {
+            if (!(other instanceof Alert)) return false;
+            Alert a = (Alert) other;
+            return type == a.type && distance == a.distance && value == a.value && severity == a.severity;
+        }
+
+        @Override public int hashCode() {
+            return ((type * 31 + distance) * 31 + value) * 31 + severity;
+        }
     }
 
-    private WazeData(int speed, int limit, boolean overspeed, boolean averageZone, Alert alert) {
+    private WazeData(int speed, int limit, boolean overspeed, boolean averageZone, Alert alert, List<Alert> upcomingList) {
         this.averageZone = averageZone;
         this.speed = speed;
         this.limit = limit;
         this.overspeed = overspeed;
         this.alert = alert;
+        this.upcomingList = upcomingList;
+        int count = 0;
+        while (count < upcomingList.size() && upcomingList.get(count).distance <= RAIL_HORIZON_METERS) count++;
+        upcoming = upcomingList.subList(0, count);
     }
 
     /** No Waze Mod data: the overlay then draws only what other sources (xADAS) give. */
-    static final WazeData NONE = new WazeData(-1, 0, false, false, null);
+    static final WazeData NONE = new WazeData(-1, 0, false, false, null, Collections.emptyList());
 
     static WazeData from(Bundle snapshot) {
         int speed = snapshot.containsKey("speed") ? Math.max(0, snapshot.getInt("speed")) : -1;
+        int limit = snapshot.getInt("speed_limit", 0);
         Alert nearest = null;
+        List<Alert> candidates = new ArrayList<>(RAIL_ALERT_LIMIT);
         Parcelable[] alerts = snapshot.getParcelableArray("alerts");
         if (alerts != null) {
             for (Parcelable item : alerts) {
@@ -51,12 +79,21 @@ final class WazeData {
                 int type = alert.getInt("type", 0);
                 int distance = alert.getInt("distance_m", -1);
                 if (type <= 0 || distance < 0) continue;
-                if (nearest == null || distance < nearest.distance) {
-                    nearest = new Alert(type, distance, alert.getInt("value", 0), alert.getInt("jam_severity", 0));
-                }
+                Alert entry = new Alert(type, distance, alert.getInt("value", 0), alert.getInt("jam_severity", 0));
+                if (nearest == null || distance < nearest.distance) nearest = entry;
+                if (distance > LIST_HORIZON_METERS) continue;
+                if (type == 8 && (entry.value < 10 || entry.value > 160 || entry.value == limit)) continue;
+                candidates.add(entry);
             }
         }
-        return new WazeData(speed, snapshot.getInt("speed_limit", 0), snapshot.getBoolean("overspeed", false),
-                snapshot.getBoolean("avg_zone", false), nearest);
+        candidates.sort(Comparator.comparingInt(entry -> entry.distance));
+        List<Alert> upcoming = new ArrayList<>(RAIL_ALERT_LIMIT);
+        Set<Integer> types = new HashSet<>();
+        for (Alert entry : candidates) {
+            if (types.add(entry.type)) upcoming.add(entry);
+            if (upcoming.size() == RAIL_ALERT_LIMIT) break;
+        }
+        return new WazeData(speed, limit, snapshot.getBoolean("overspeed", false),
+                snapshot.getBoolean("avg_zone", false), nearest, Collections.unmodifiableList(upcoming));
     }
 }
