@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/ShindouAris/morphe-patches/compare/v1.5.0...v1.5.1) (2026-12-04)
+
+### 🔧 Improvements
+
+* **vietmap:** cache floating alert icons ([7f1697e](https://github.com/ShindouAris/morphe-patches/commit/7f1697e5fe4b0b2af03417b3af8d6478e8c2ef72))
+
 ## [1.5.0](https://github.com/ShindouAris/morphe-patches/compare/v1.4.0...v1.5.0) (2026-12-04)
 
 ### ✨ New Features

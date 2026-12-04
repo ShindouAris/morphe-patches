@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.5.0** (`main`) · **35 patches** across **3 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.5.1** (`main`) · **36 patches** across **3 apps** · back to [README](README.md)
 
 ---
 
@@ -50,7 +50,8 @@
 
 | Patch | Details |
 |---|---|
-| **VIETMAP LIVE Share Alerts** | Shares the phone's driving alerts with Maps Mod after the user accepts the notice and grants access. |
+| **VIETMAP LIVE Cache Floating Alert Icons** | Reuses decoded alert icons across updates and layouts of the phone's floating window. |
+| **VIETMAP LIVE Share Alerts** | Shares the phone's driving alerts with Maps Mod after the user accepts the notice and grants access. Required Vietmap Live Pro or Plus account. |
 
 ---
 
