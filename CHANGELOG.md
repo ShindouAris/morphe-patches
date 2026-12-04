@@ -1,3 +1,10 @@
+## [1.5.0](https://github.com/ShindouAris/morphe-patches/compare/v1.4.0...v1.5.0) (2026-12-04)
+
+### ✨ New Features
+
+* **maps:** expand Waze Mod overlays and settings ([ec50fab](https://github.com/ShindouAris/morphe-patches/commit/ec50fabaa268d6d3f26c3a382833561f74404970))
+* **vietmap:** share driving alerts with Maps Mod ([874b73b](https://github.com/ShindouAris/morphe-patches/commit/874b73b78460db3b96ba8226355d2d87aa80f6c8))
+
 ## [1.4.0](https://github.com/ShindouAris/morphe-patches/compare/v1.3.1...v1.4.0) (2026-11-27)
 
 ### ✨ New Features
