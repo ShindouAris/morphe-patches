@@ -3,6 +3,8 @@ package org.ungoogled.car;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.util.Base64;
+import android.util.LruCache;
 
 import java.io.InputStream;
 import java.util.HashMap;
@@ -13,6 +15,7 @@ final class WazeOverlayIcons {
     private static final String DIRECTORY = "ungoogled/waze/";
     private final AssetManager assets;
     private final Map<String, Bitmap> icons = new HashMap<>();
+    private final LruCache<String, Bitmap> sourceIcons = new LruCache<>(12);
 
     WazeOverlayIcons(AssetManager assets) {
         this.assets = assets;
@@ -24,6 +27,10 @@ final class WazeOverlayIcons {
     }
 
     Bitmap alert(WazeData.Alert alert) {
+        if (alert.icon != null) {
+            Bitmap bitmap = sourceIcon(alert.icon);
+            if (bitmap != null) return bitmap;
+        }
         if (alert.type == 8 && alert.value > 0) {
             Bitmap limit = limitIcon(alert.value);
             if (limit != null) return limit;
@@ -31,6 +38,24 @@ final class WazeOverlayIcons {
         String file = alertFile(alert);
         Bitmap icon = file == null ? null : icon("alerts/" + file);
         return icon != null ? icon : icon("alerts/bigpin_hazard.png");
+    }
+
+    private Bitmap sourceIcon(String encoded) {
+        Bitmap cached = sourceIcons.get(encoded);
+        if (cached != null) return cached;
+        try {
+            byte[] image = Base64.decode(encoded, Base64.DEFAULT);
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(image, 0, image.length, options);
+            if (options.outWidth < 1 || options.outHeight < 1
+                    || options.outWidth > 256 || options.outHeight > 256) return null;
+            Bitmap bitmap = BitmapFactory.decodeByteArray(image, 0, image.length);
+            if (bitmap != null) sourceIcons.put(encoded, bitmap);
+            return bitmap;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     Bitmap icon(String path) {

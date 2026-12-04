@@ -47,9 +47,18 @@ public final class WazeModSource {
 
     private static boolean offersDataApi(Context context, String pkg) {
         try {
-            return !context.getPackageManager().queryIntentServices(new Intent(ACTION_BIND).setPackage(pkg), 0).isEmpty();
+            return !context.getPackageManager().queryIntentServices(bind(pkg), 0).isEmpty();
         } catch (RuntimeException ignored) {
             return false;
         }
+    }
+
+    static Intent bind(String pkg) {
+        return new Intent(ACTION_BIND).setPackage(pkg);
+    }
+
+    static Intent requestAccess(String pkg) {
+        String action = "com.wazemod.api.action.REQUEST_ACCESS";
+        return new Intent(action).setPackage(pkg);
     }
 }

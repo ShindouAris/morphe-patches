@@ -22,7 +22,7 @@ public final class WazeModAccessActivity extends Activity {
         String host = WazeModSource.host(context);
         if (host == null) return null;
         return new Intent(context, WazeModAccessActivity.class).putExtra(EXTRA_REQUEST,
-                new Intent(WazeModClient.ACTION_REQUEST_ACCESS).setPackage(host));
+                WazeModSource.requestAccess(host));
     }
 
     /** Run when access was granted (the Android Auto session reconnects). */

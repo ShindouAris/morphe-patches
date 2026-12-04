@@ -148,7 +148,7 @@ final class MapsCarScreen extends Screen {
         if (!java.util.Objects.equals(request.getPackage(), WazeModSource.host(app))) return;
         NotificationManager notifications = app.getSystemService(NotificationManager.class);
         notifications.createNotificationChannel(new NotificationChannel(
-                ACCESS_CHANNEL, "Waze Mod", NotificationManager.IMPORTANCE_HIGH));
+                ACCESS_CHANNEL, org.ungoogled.ui.Vi.t("Alert source"), NotificationManager.IMPORTANCE_HIGH));
         PendingIntent open = PendingIntent.getActivity(app, 0,
                 new Intent(app, WazeModAccessActivity.class)
                         .putExtra(WazeModAccessActivity.EXTRA_REQUEST, request)

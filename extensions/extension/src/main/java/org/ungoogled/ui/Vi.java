@@ -107,6 +107,8 @@ public final class Vi {
 
         // Android Auto.
         p("Waze Mod source", "Nguồn Waze Mod");
+        p("Alert source", "Nguồn cảnh báo");
+        p("Manage alert access", "Quản lý quyền chia sẻ cảnh báo");
         p("Speed limit on phone", "Biển giới hạn trên điện thoại");
         p("Show on phone map", "Hiện trên bản đồ điện thoại");
         p("Upcoming alerts", "Cảnh báo phía trước");
