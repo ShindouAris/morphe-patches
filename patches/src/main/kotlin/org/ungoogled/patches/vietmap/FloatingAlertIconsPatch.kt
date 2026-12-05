@@ -19,7 +19,8 @@ private const val OPTIONS = "Landroid/graphics/BitmapFactory\$Options;"
 @Suppress("unused")
 val vietmapFloatingAlertIconsPatch = bytecodePatch(
     name = "VIETMAP LIVE Cache Floating Alert Icons",
-    description = "Reuses decoded alert icons across updates and layouts of the phone's floating window.",
+    description = "Reuses decoded alert icons across updates and layouts of the phone's floating window. " +
+        "Vietmap Live Pro or Plus account required.",
     default = false,
 ) {
     compatibleWith(vietmapCompatibility)

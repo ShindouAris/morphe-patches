@@ -62,7 +62,7 @@ private val shareAlertsManifest = resourcePatch {
 val vietmapShareAlertsPatch = bytecodePatch(
     name = "VIETMAP LIVE Share Alerts",
     description = "Shares the phone's driving alerts with Maps Mod after the user accepts the notice and grants access. " +
-        "Required Vietmap Live Pro or Plus account.",
+        "Vietmap Live Pro or Plus account required.",
     default = false,
 ) {
     compatibleWith(vietmapCompatibility)
