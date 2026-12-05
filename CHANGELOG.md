@@ -1,3 +1,9 @@
+## [1.6.0](https://github.com/ShindouAris/morphe-patches/compare/v1.5.1...v1.6.0) (2026-12-05)
+
+### ✨ New Features
+
+* **vietmap:** hide floating promotions and reduce telemetry ([1a0d40a](https://github.com/ShindouAris/morphe-patches/commit/1a0d40adf20837663192f09037507981a7618e81))
+
 ## [1.5.1](https://github.com/ShindouAris/morphe-patches/compare/v1.5.0...v1.5.1) (2026-12-04)
 
 ### 🔧 Improvements

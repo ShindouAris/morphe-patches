@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.5.1** (`main`) · **36 patches** across **3 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.6.0** (`main`) · **38 patches** across **3 apps** · back to [README](README.md)
 
 ---
 
@@ -50,8 +50,10 @@
 
 | Patch | Details |
 |---|---|
-| **VIETMAP LIVE Cache Floating Alert Icons** | Reuses decoded alert icons across updates and layouts of the phone's floating window. |
-| **VIETMAP LIVE Share Alerts** | Shares the phone's driving alerts with Maps Mod after the user accepts the notice and grants access. Required Vietmap Live Pro or Plus account. |
+| **VIETMAP LIVE Cache Floating Alert Icons** | Reuses decoded alert icons across updates and layouts of the phone's floating window. Vietmap Live Pro or Plus account required. |
+| **VIETMAP LIVE Hide Floating Promotions** | Hides the floating product promotion buttons on VIETMAP LIVE's phone screen. Vietmap Live Pro or Plus account required. |
+| **VIETMAP LIVE Reduce Telemetry** | Deactivates Firebase Analytics, turns off automatic Crashlytics reports and Meta App Events by default, removes advertising ID permissions, and drops AppsFlyer in-app event logging. Vietmap Live Pro or Plus account required. |
+| **VIETMAP LIVE Share Alerts** | Shares the phone's driving alerts with Maps Mod after the user accepts the notice and grants access. Vietmap Live Pro or Plus account required. |
 
 ---
 
