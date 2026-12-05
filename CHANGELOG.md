@@ -1,3 +1,9 @@
+## [1.6.1](https://github.com/ShindouAris/morphe-patches/compare/v1.6.0...v1.6.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **waze:** apply voice boost when the audio session changes ([e5bb7c4](https://github.com/ShindouAris/morphe-patches/commit/e5bb7c4241dc48fa7a7f09256884ac3d57cd8af9))
+
 ## [1.6.0](https://github.com/ShindouAris/morphe-patches/compare/v1.5.1...v1.6.0) (2026-12-05)
 
 ## [1.5.1](https://github.com/ShindouAris/morphe-patches/compare/v1.5.0...v1.5.1) (2026-12-04)
