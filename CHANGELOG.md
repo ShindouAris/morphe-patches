@@ -1,3 +1,5 @@
+## [1.6.0](https://github.com/ShindouAris/morphe-patches/compare/v1.5.1...v1.6.0) (2026-12-05)
+
 ## [1.5.1](https://github.com/ShindouAris/morphe-patches/compare/v1.5.0...v1.5.1) (2026-12-04)
 
 ## [1.5.0](https://github.com/ShindouAris/morphe-patches/compare/v1.4.0...v1.5.0) (2026-12-04)
