@@ -209,7 +209,6 @@ public final class CustomizationActivity extends Activity {
 
     private static String alertSourceLabel(String pkg) {
         if (pkg.isEmpty()) return "Automatic";
-        if (WazeModSource.WYN_TEST.equals(pkg)) return "WYN (test build)";
         if (WazeModSource.isWyn(pkg)) return "WYN";
         return pkg;
     }

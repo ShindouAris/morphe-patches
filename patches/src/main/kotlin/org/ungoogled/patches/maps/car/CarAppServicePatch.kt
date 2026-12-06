@@ -112,8 +112,7 @@ private val carAppManifestPatch = resourcePatch(
             // permission screen (Android 11+ package visibility), and opens that screen from the phone.
             val queries = manifest.createElement("queries")
             for (name in listOf(WAZE_MOD_BIND, WAZE_MOD_REQUEST_ACCESS,
-                "com.wynauto.wyn.sharealerts.BIND", "com.wynauto.wyn.sharealerts.REQUEST_ACCESS",
-                "com.wynauto.wyt.sharealerts.BIND", "com.wynauto.wyt.sharealerts.REQUEST_ACCESS")) {
+                "com.wynauto.wyn.sharealerts.BIND", "com.wynauto.wyn.sharealerts.REQUEST_ACCESS")) {
                 val intent = manifest.createElement("intent")
                 val intentAction = manifest.createElement("action")
                 intentAction.setAttribute("android:name", name)
@@ -122,7 +121,7 @@ private val carAppManifestPatch = resourcePatch(
             }
             // Waze Mod itself, so Maps can tell "not installed" from "installed without the Data API".
             for (name in listOf("com.waze", "com.chisadin.wazemod", "com.chisadin.linhtinh",
-                "com.wynauto.wyn", "com.wynauto.wyt")) {
+                "com.wynauto.wyn")) {
                 val wazePackage = manifest.createElement("package")
                 wazePackage.setAttribute("android:name", name)
                 queries.appendChild(wazePackage)

@@ -11,7 +11,6 @@ import java.util.List;
 public final class WazeModSource {
     static final String ACTION_BIND = "com.wazemod.api.action.BIND";
     private static final String WYN = "com.wynauto.wyn";
-    public static final String WYN_TEST = "com.wynauto.wyt";
     static final String[] PACKAGES = {"com.waze", "com.chisadin.wazemod", "com.chisadin.linhtinh"};
     static final String KEY = "package";
 
@@ -23,7 +22,9 @@ public final class WazeModSource {
 
     /** Empty means automatic selection in the original package order. */
     public static String selected(Context context) {
-        return preferences(context).getString(KEY, "");
+        String pkg = preferences(context).getString(KEY, "");
+        // A saved selection from the WYN test build should follow WYN's regular package.
+        return "com.wynauto.wyt".equals(pkg) ? WYN : pkg;
     }
 
     public static void select(Context context, String pkg) {
@@ -36,7 +37,6 @@ public final class WazeModSource {
             if (offersDataApi(context, pkg)) packages.add(pkg);
         }
         if (offersDataApi(context, WYN)) packages.add(WYN);
-        if (offersDataApi(context, WYN_TEST)) packages.add(WYN_TEST);
         return packages;
     }
 
@@ -71,6 +71,6 @@ public final class WazeModSource {
     }
 
     public static boolean isWyn(String pkg) {
-        return WYN.equals(pkg) || WYN_TEST.equals(pkg);
+        return WYN.equals(pkg);
     }
 }
