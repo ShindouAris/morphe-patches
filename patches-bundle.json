@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-05T06:48:02",
-  "description": "## [1.6.1](https://github.com/ShindouAris/morphe-patches/compare/v1.6.0...v1.6.1) (2026-12-05)\n\n### 🐛 Bug Fixes\n\n* **waze:** apply voice boost when the audio session changes ([e5bb7c4](https://github.com/ShindouAris/morphe-patches/commit/e5bb7c4241dc48fa7a7f09256884ac3d57cd8af9))",
-  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.6.1/patches-1.6.1.mpp",
+  "created_at": "2026-12-06T14:27:24",
+  "description": "## [1.7.0](https://github.com/ShindouAris/morphe-patches/compare/v1.6.1...v1.7.0) (2026-12-06)\n\n### ✨ New Features\n\n* **maps:** send Android Auto guidance to vehicle displays ([84d4b30](https://github.com/ShindouAris/morphe-patches/commit/84d4b30dffdee12778028d2a87efc00e080dd826))\n* **wyn:** add Maps alerts and microG support ([56f4ca2](https://github.com/ShindouAris/morphe-patches/commit/56f4ca270ffd6838764a6c07cef6d1094caeda63))\n\n### 🐛 Bug Fixes\n\n* **maps:** remove the WYN test alert source ([caf0e2a](https://github.com/ShindouAris/morphe-patches/commit/caf0e2ab8ad2038014d04dbcdaa86d647f736c73))",
+  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.7.0/patches-1.7.0.mpp",
   "signature_download_url": "",
-  "version": "1.6.1"
+  "version": "1.7.0"
 }
