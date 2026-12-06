@@ -27,10 +27,18 @@ Add this repo URL to Morphe Manager: https://github.com/ShindouAris/morphe-patch
 ### Android Auto
 
 The **Android Auto Car App Library** patch makes Android Auto list Google Maps as a navigation app and
-show Maps' own car UI, with Waze Mod and xADAS overlays. It is off by default.
+show Maps' own car UI. It also adds a speed and alerts overlay to the phone map. The patch is off by default.
 
-For the Waze overlay you need the Waze Mod app installed on your phone:
-**[Download Waze Mod](https://wazemod.io.vn/en)**.
+In Maps, open **Customization** and select **WYN** under **Alert source** after installing WYN **2.3.0**
+with **WYN Share Alerts**. Open **Manage alert access** and grant permission in WYN. The overlay uses
+WYN's driving data while its floating window or Android Auto screen is supplying it.
+
+For WYN's Google services, use **Add microG-RE support for WYN** with official
+[MicroG-RE](https://github.com/MorpheApp/MicroG-RE), or **Add original microG support for WYN**
+with system [microG](https://github.com/microg/GmsCore/wiki/Prerequisites) on a ROM that supports
+signature spoofing for WYN. Select one of these optional patches.
+
+Maps also supports **[Waze Mod](https://wazemod.io.vn/en)** with the Data API. xADAS Pro can add a distance indicator on Android Auto.
 
 ## Waze Mod
 

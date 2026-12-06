@@ -111,7 +111,9 @@ private val carAppManifestPatch = resourcePatch(
             // Waze Mod's Data API (speed, limit and alerts over the car UI): Maps must see the service and the
             // permission screen (Android 11+ package visibility), and opens that screen from the phone.
             val queries = manifest.createElement("queries")
-            for (name in listOf(WAZE_MOD_BIND, WAZE_MOD_REQUEST_ACCESS)) {
+            for (name in listOf(WAZE_MOD_BIND, WAZE_MOD_REQUEST_ACCESS,
+                "com.wynauto.wyn.sharealerts.BIND", "com.wynauto.wyn.sharealerts.REQUEST_ACCESS",
+                "com.wynauto.wyt.sharealerts.BIND", "com.wynauto.wyt.sharealerts.REQUEST_ACCESS")) {
                 val intent = manifest.createElement("intent")
                 val intentAction = manifest.createElement("action")
                 intentAction.setAttribute("android:name", name)
@@ -119,7 +121,8 @@ private val carAppManifestPatch = resourcePatch(
                 queries.appendChild(intent)
             }
             // Waze Mod itself, so Maps can tell "not installed" from "installed without the Data API".
-            for (name in listOf("com.waze", "com.chisadin.wazemod", "com.chisadin.linhtinh")) {
+            for (name in listOf("com.waze", "com.chisadin.wazemod", "com.chisadin.linhtinh",
+                "com.wynauto.wyn", "com.wynauto.wyt")) {
                 val wazePackage = manifest.createElement("package")
                 wazePackage.setAttribute("android:name", name)
                 queries.appendChild(wazePackage)
@@ -249,7 +252,8 @@ private fun BytecodePatchContext.useBundledCarAppLibrary() {
 val carAppServicePatch = bytecodePatch(
     name = "Android Auto Car App Library",
     description = "Adds a Car App Library service so Android Auto lists Maps as a navigation app and shows " +
-        "Maps' own car UI on it, with Waze Mod and xADAS overlays. Off by default.",
+        "Maps' own car UI on it. Adds speed and alert overlays from Waze Mod or WYN, " +
+        "plus xADAS distance on Android Auto. Off by default.",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_MAPS)

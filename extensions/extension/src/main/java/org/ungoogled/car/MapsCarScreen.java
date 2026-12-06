@@ -146,6 +146,7 @@ final class MapsCarScreen extends Screen {
     private void askAccess(Intent request) {
         Context app = getCarContext().getApplicationContext();
         if (!java.util.Objects.equals(request.getPackage(), WazeModSource.host(app))) return;
+        boolean wyn = WazeModSource.isWyn(request.getPackage());
         NotificationManager notifications = app.getSystemService(NotificationManager.class);
         notifications.createNotificationChannel(new NotificationChannel(
                 ACCESS_CHANNEL, org.ungoogled.ui.Vi.t("Alert source"), NotificationManager.IMPORTANCE_HIGH));
@@ -156,12 +157,12 @@ final class MapsCarScreen extends Screen {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         notifications.notify(ACCESS_NOTIFICATION, new Notification.Builder(app, ACCESS_CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle(org.ungoogled.ui.Vi.t("Allow Maps to read Waze Mod data"))
-                .setContentText(org.ungoogled.ui.Vi.t("Tap to open Waze Mod's permission screen"))
+                .setContentTitle(org.ungoogled.ui.Vi.t(wyn ? "Allow Maps to read WYN alerts" : "Allow Maps to read Waze Mod data"))
+                .setContentText(org.ungoogled.ui.Vi.t(wyn ? "Tap to open WYN's permission screen" : "Tap to open Waze Mod's permission screen"))
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build());
-        CarToast.makeText(getCarContext(), org.ungoogled.ui.Vi.t("Open the phone to let Maps read Waze Mod data"),
+        CarToast.makeText(getCarContext(), org.ungoogled.ui.Vi.t(wyn ? "Open the phone to let Maps read WYN alerts" : "Open the phone to let Maps read Waze Mod data"),
                 CarToast.LENGTH_LONG).show();
     }
 

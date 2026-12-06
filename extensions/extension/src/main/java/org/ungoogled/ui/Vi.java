@@ -109,6 +109,12 @@ public final class Vi {
         p("Waze Mod source", "Nguồn Waze Mod");
         p("Alert source", "Nguồn cảnh báo");
         p("Manage alert access", "Quản lý quyền chia sẻ cảnh báo");
+        p("WYN with Share Alerts is not installed", "Chưa cài WYN có Share Alerts");
+        p("WYN (test build)", "WYN (bản thử)");
+        p("Lets Maps read speed, speed limit and alerts from WYN", "Cho Maps đọc tốc độ, giới hạn tốc độ và cảnh báo từ WYN");
+        p("Allow Maps to read WYN alerts", "Cho phép Maps đọc cảnh báo WYN");
+        p("Tap to open WYN's permission screen", "Chạm để mở màn hình cấp quyền của WYN");
+        p("Open the phone to let Maps read WYN alerts", "Mở điện thoại để cho phép Maps đọc cảnh báo WYN");
         p("Speed limit on phone", "Biển giới hạn trên điện thoại");
         p("Show on phone map", "Hiện trên bản đồ điện thoại");
         p("Upcoming alerts", "Cảnh báo phía trước");

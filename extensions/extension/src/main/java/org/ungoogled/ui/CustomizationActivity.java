@@ -192,9 +192,13 @@ public final class CustomizationActivity extends Activity {
         wazeRow.setOnClickListener(v -> {
             Intent request = org.ungoogled.car.WazeModAccessActivity.request(this);
             if (request == null) {
-                Toast.makeText(this, Vi.t(org.ungoogled.car.AccessCheck.wazeInstalled(this) != null
-                        ? "Installed, but without the Data API (needs V14 or newer)"
-                        : "Waze Mod with the Data API is not installed"), Toast.LENGTH_LONG).show();
+                String source = WazeModSource.selected(this);
+                String reason;
+                if (WazeModSource.isWyn(source)) reason = "WYN with Share Alerts is not installed";
+                else if (org.ungoogled.car.AccessCheck.wazeInstalled(this) != null)
+                    reason = "Installed, but without the Data API (needs V14 or newer)";
+                else reason = "Waze Mod with the Data API is not installed";
+                Toast.makeText(this, Vi.t(reason), Toast.LENGTH_LONG).show();
                 return;
             }
             startActivity(request);
@@ -205,6 +209,8 @@ public final class CustomizationActivity extends Activity {
 
     private static String alertSourceLabel(String pkg) {
         if (pkg.isEmpty()) return "Automatic";
+        if (WazeModSource.WYN_TEST.equals(pkg)) return "WYN (test build)";
+        if (WazeModSource.isWyn(pkg)) return "WYN";
         return pkg;
     }
 
@@ -332,7 +338,9 @@ public final class CustomizationActivity extends Activity {
     /** Asks Waze Mod and xADAS whether Maps is allowed, and shows the answers under their rows. */
     private void refreshAccess() {
         if (wazeSub == null) return;
-        String description = WAZE_DESC;
+        String source = WazeModSource.selected(this);
+        String description = WazeModSource.isWyn(source) ? "Lets Maps read speed, speed limit and alerts from WYN"
+                : WAZE_DESC;
         int generation = ++accessCheckGeneration;
         wazeSub.setText(Vi.t("Checking access…") + "\n" + Vi.t(description));
         org.ungoogled.car.AccessCheck.waze(this, access -> {

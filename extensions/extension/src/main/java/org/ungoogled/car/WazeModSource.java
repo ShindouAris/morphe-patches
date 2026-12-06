@@ -10,6 +10,8 @@ import java.util.List;
 /** The Waze Mod install used for the overlay and its permission checks. */
 public final class WazeModSource {
     static final String ACTION_BIND = "com.wazemod.api.action.BIND";
+    private static final String WYN = "com.wynauto.wyn";
+    public static final String WYN_TEST = "com.wynauto.wyt";
     static final String[] PACKAGES = {"com.waze", "com.chisadin.wazemod", "com.chisadin.linhtinh"};
     static final String KEY = "package";
 
@@ -33,6 +35,8 @@ public final class WazeModSource {
         for (String pkg : PACKAGES) {
             if (offersDataApi(context, pkg)) packages.add(pkg);
         }
+        if (offersDataApi(context, WYN)) packages.add(WYN);
+        if (offersDataApi(context, WYN_TEST)) packages.add(WYN_TEST);
         return packages;
     }
 
@@ -54,11 +58,19 @@ public final class WazeModSource {
     }
 
     static Intent bind(String pkg) {
-        return new Intent(ACTION_BIND).setPackage(pkg);
+        return new Intent(sharesAlerts(pkg) ? pkg + ".sharealerts.BIND" : ACTION_BIND).setPackage(pkg);
     }
 
     static Intent requestAccess(String pkg) {
-        String action = "com.wazemod.api.action.REQUEST_ACCESS";
+        String action = sharesAlerts(pkg) ? pkg + ".sharealerts.REQUEST_ACCESS" : "com.wazemod.api.action.REQUEST_ACCESS";
         return new Intent(action).setPackage(pkg);
+    }
+
+    private static boolean sharesAlerts(String pkg) {
+        return isWyn(pkg);
+    }
+
+    public static boolean isWyn(String pkg) {
+        return WYN.equals(pkg) || WYN_TEST.equals(pkg);
     }
 }
