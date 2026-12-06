@@ -36,6 +36,7 @@ final class MapsCarScreen extends Screen {
     private static final int ACCESS_NOTIFICATION = 0x57A2E;
 
     private final ProjectionHost maps;
+    private final MapsCarNavigation guidance;
     private final WazeModClient waze;
     private final XadasClient xadas;
     private final OverlaySettings settings;
@@ -91,6 +92,7 @@ final class MapsCarScreen extends Screen {
     MapsCarScreen(@NonNull CarContext context) {
         super(context);
         maps = new ProjectionHost(context);
+        guidance = new MapsCarNavigation(context);
         settings = new OverlaySettings(context, () -> maps.redraw());
         overlay = new WazeOverlay(context.getAssets(), settings);
         maps.overlay(overlay);
@@ -119,6 +121,7 @@ final class MapsCarScreen extends Screen {
             @Override
             public void onCreate(@NonNull LifecycleOwner owner) {
                 Log.i(TAG, "screen created, registering the surface callback");
+                guidance.start();
                 getCarContext().getCarService(AppManager.class).setSurfaceCallback(callback);
                 WazeModAccessActivity.onGranted = waze::connect;
                 main.post(watchPanels);
@@ -129,6 +132,7 @@ final class MapsCarScreen extends Screen {
             @Override
             public void onDestroy(@NonNull LifecycleOwner owner) {
                 Log.i(TAG, "screen destroyed");
+                guidance.close();
                 WazeModAccessActivity.onGranted = null;
                 waze.close();
                 xadas.close();
