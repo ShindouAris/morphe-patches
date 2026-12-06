@@ -1,3 +1,14 @@
+## [1.7.0](https://github.com/ShindouAris/morphe-patches/compare/v1.6.1...v1.7.0) (2026-12-06)
+
+### ✨ New Features
+
+* **maps:** send Android Auto guidance to vehicle displays ([84d4b30](https://github.com/ShindouAris/morphe-patches/commit/84d4b30dffdee12778028d2a87efc00e080dd826))
+* **wyn:** add Maps alerts and microG support ([56f4ca2](https://github.com/ShindouAris/morphe-patches/commit/56f4ca270ffd6838764a6c07cef6d1094caeda63))
+
+### 🐛 Bug Fixes
+
+* **maps:** remove the WYN test alert source ([caf0e2a](https://github.com/ShindouAris/morphe-patches/commit/caf0e2ab8ad2038014d04dbcdaa86d647f736c73))
+
 ## [1.6.1](https://github.com/ShindouAris/morphe-patches/compare/v1.6.0...v1.6.1) (2026-12-05)
 
 ### 🐛 Bug Fixes
