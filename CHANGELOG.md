@@ -1,3 +1,9 @@
+## [1.9.0](https://github.com/ShindouAris/morphe-patches/compare/v1.8.0...v1.9.0) (2026-12-07)
+
+### ✨ New Features
+
+* **maps:** add opt-in debug log export ([614d776](https://github.com/ShindouAris/morphe-patches/commit/614d776f6539830bf8103579104f373aad403e3d))
+
 ## [1.8.0](https://github.com/ShindouAris/morphe-patches/compare/v1.7.1...v1.8.0) (2026-12-07)
 
 ### ✨ New Features
