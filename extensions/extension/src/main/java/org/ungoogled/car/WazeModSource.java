@@ -10,6 +10,7 @@ import java.util.List;
 /** The Waze Mod install used for the overlay and its permission checks. */
 public final class WazeModSource {
     static final String ACTION_BIND = "com.wazemod.api.action.BIND";
+    public static final String VIETMAP = "vn.vietmap.live";
     private static final String WYN = "com.wynauto.wyn";
     static final String[] PACKAGES = {"com.waze", "com.chisadin.wazemod", "com.chisadin.linhtinh"};
     static final String KEY = "package";
@@ -36,12 +37,14 @@ public final class WazeModSource {
         for (String pkg : PACKAGES) {
             if (offersDataApi(context, pkg)) packages.add(pkg);
         }
+        if (VietmapWidget.available(context)) packages.add(VIETMAP);
         if (offersDataApi(context, WYN)) packages.add(WYN);
         return packages;
     }
 
     static String host(Context context) {
         String selected = selected(context);
+        if (VIETMAP.equals(selected)) return VietmapWidget.available(context) ? VIETMAP : null;
         if (!selected.isEmpty()) return offersDataApi(context, selected) ? selected : null;
         for (String pkg : PACKAGES) {
             if (offersDataApi(context, pkg)) return pkg;
@@ -58,16 +61,12 @@ public final class WazeModSource {
     }
 
     static Intent bind(String pkg) {
-        return new Intent(sharesAlerts(pkg) ? pkg + ".sharealerts.BIND" : ACTION_BIND).setPackage(pkg);
+        return new Intent(isWyn(pkg) ? pkg + ".sharealerts.BIND" : ACTION_BIND).setPackage(pkg);
     }
 
     static Intent requestAccess(String pkg) {
-        String action = sharesAlerts(pkg) ? pkg + ".sharealerts.REQUEST_ACCESS" : "com.wazemod.api.action.REQUEST_ACCESS";
+        String action = isWyn(pkg) ? pkg + ".sharealerts.REQUEST_ACCESS" : "com.wazemod.api.action.REQUEST_ACCESS";
         return new Intent(action).setPackage(pkg);
-    }
-
-    private static boolean sharesAlerts(String pkg) {
-        return isWyn(pkg);
     }
 
     public static boolean isWyn(String pkg) {

@@ -1,3 +1,17 @@
+## [1.8.0](https://github.com/ShindouAris/morphe-patches/compare/v1.7.1...v1.8.0) (2026-12-07)
+
+### ✨ New Features
+
+* **maps:** đọc widget cảnh báo tốc độ android ([8a2beda](https://github.com/ShindouAris/morphe-patches/commit/8a2bedaf142aa1b37483ccf824f6d62045621a6f))
+
+## [1.7.1](https://github.com/ShindouAris/morphe-patches/compare/v1.7.0...v1.7.1) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **maps:** advertise only navigation for the Android Auto mod ([0909839](https://github.com/ShindouAris/morphe-patches/commit/0909839dc4dc91583b035f51b342959535483489))
+* **maps:** keep the Android Auto alert rail inside the map ([900001f](https://github.com/ShindouAris/morphe-patches/commit/900001f61354f0cecbd3792e1afbc8739bdb30fc))
+* **maps:** preserve Android Auto pinch and tap event order ([ec29156](https://github.com/ShindouAris/morphe-patches/commit/ec29156aa69507a76c9bfec18b9e7952ccdf9d7f))
+
 ## [1.7.0](https://github.com/ShindouAris/morphe-patches/compare/v1.6.1...v1.7.0) (2026-12-06)
 
 ### ✨ New Features

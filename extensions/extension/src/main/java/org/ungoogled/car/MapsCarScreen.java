@@ -47,9 +47,7 @@ final class MapsCarScreen extends Screen {
     private final Runnable watchPanels = new Runnable() {
         @Override
         public void run() {
-            java.util.List<Rect> cards = maps.overlayCards();
-            boolean changed = overlay.setCards(cards);
-            if (overlay.placeRail(maps.dodge(overlay.railBounds(), cards)) || changed) maps.redraw();
+            if (overlay.setCards(maps.overlayCards())) maps.redraw();
             main.postDelayed(this, 250);
         }
     };
@@ -166,7 +164,8 @@ final class MapsCarScreen extends Screen {
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build());
-        CarToast.makeText(getCarContext(), org.ungoogled.ui.Vi.t(wyn ? "Open the phone to let Maps read WYN alerts" : "Open the phone to let Maps read Waze Mod data"),
+        CarToast.makeText(getCarContext(), org.ungoogled.ui.Vi.t(wyn ? "Open the phone to let Maps read WYN alerts"
+                        : "Open the phone to let Maps read Waze Mod data"),
                 CarToast.LENGTH_LONG).show();
     }
 
