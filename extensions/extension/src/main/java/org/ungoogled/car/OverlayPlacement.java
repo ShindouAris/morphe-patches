@@ -5,16 +5,13 @@ import android.graphics.Rect;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
-/** Fits the speedometer in projection-window coordinates. Used only by the drawing thread. */
-final class SpeedometerPlacement {
-    /** Wide Maps layouts put a column of map controls along the left edge. */
-    static int leftInsetDp(float mapWidthDp) {
-        return mapWidthDp >= 720 ? 112 : 12;
-    }
-
+/** Fits an overlay inside its viewport. Each instance is used by a single drawing or layout thread. */
+final class OverlayPlacement {
     private Rect previousViewport, previousRequest;
     private List<Rect> previousCards;
+    private Rect previousOccupied;
     private boolean previousRight;
     private float previousMinimum;
     private int previousGap;
@@ -31,28 +28,32 @@ final class SpeedometerPlacement {
     }
 
     Result fit(Rect viewport, Rect requested, boolean right, float minimum, int gap, List<Rect> cards) {
+        return fit(viewport, requested, right, minimum, gap, cards, null);
+    }
+
+    Result fit(Rect viewport, Rect requested, boolean right, float minimum, int gap, List<Rect> cards, Rect occupied) {
         if (viewport.equals(previousViewport) && requested.equals(previousRequest) && cards == previousCards
-                && right == previousRight && minimum == previousMinimum && gap == previousGap) {
+                && Objects.equals(occupied, previousOccupied) && right == previousRight
+                && minimum == previousMinimum && gap == previousGap) {
             return previousResult;
         }
         previousViewport = viewport;
         previousRequest = requested;
         previousCards = cards;
+        previousOccupied = occupied;
         previousRight = right;
         previousMinimum = minimum;
         previousGap = gap;
-        previousResult = find(viewport, requested, right, minimum, gap, cards);
+        previousResult = find(viewport, requested, right, minimum, gap, cards, occupied);
         return previousResult;
     }
 
-    private static Result find(Rect viewport, Rect requested, boolean right, float minimum, int gap, List<Rect> cards) {
+    private static Result find(Rect viewport, Rect requested, boolean right, float minimum, int gap,
+                               List<Rect> cards, Rect occupied) {
         if (viewport.isEmpty() || requested.isEmpty()) return null;
-        List<Rect> obstacles = new ArrayList<>(cards.size());
-        for (Rect card : cards) {
-            Rect padded = new Rect(card);
-            padded.inset(-gap, -gap);
-            if (padded.intersect(viewport)) obstacles.add(padded);
-        }
+        List<Rect> obstacles = new ArrayList<>(cards.size() + 1);
+        for (Rect card : cards) addObstacle(obstacles, viewport, card, gap);
+        if (occupied != null) addObstacle(obstacles, viewport, occupied, gap);
         obstacles.sort(Comparator.comparingInt(r -> r.top));
 
         Rect full = place(viewport, requested, right, obstacles, 1);
@@ -77,6 +78,12 @@ final class SpeedometerPlacement {
             }
         }
         return best;
+    }
+
+    private static void addObstacle(List<Rect> obstacles, Rect viewport, Rect bounds, int gap) {
+        Rect padded = new Rect(bounds);
+        padded.inset(-gap, -gap);
+        if (padded.intersect(viewport)) obstacles.add(padded);
     }
 
     private static Rect place(Rect viewport, Rect requested, boolean right, List<Rect> obstacles, float scale) {

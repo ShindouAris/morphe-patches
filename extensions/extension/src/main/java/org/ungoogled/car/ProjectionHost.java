@@ -222,11 +222,6 @@ final class ProjectionHost implements ServiceConnection {
         }
     }
 
-    /** How far [rect] must move to clear Maps' cards; null: no room. Main thread. */
-    android.graphics.Point dodge(Rect rect, java.util.List<Rect> cards) {
-        return MapsViews.dodge(width, height, cards, rect, Math.round(8 * Math.max(1, dpi) / 160f));
-    }
-
     void setKeyboard(Keyboard keyboard) {
         this.keyboard = keyboard;
     }
