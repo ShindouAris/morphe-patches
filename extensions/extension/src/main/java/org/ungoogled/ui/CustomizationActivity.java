@@ -195,6 +195,7 @@ public final class CustomizationActivity extends Activity {
                 String source = WazeModSource.selected(this);
                 String reason;
                 if (WazeModSource.isWyn(source)) reason = "WYN with Share Alerts is not installed";
+                else if (WazeModSource.VIETMAP.equals(source)) reason = "VIETMAP LIVE 3.4.3 with its stock widget is required";
                 else if (org.ungoogled.car.AccessCheck.wazeInstalled(this) != null)
                     reason = "Installed, but without the Data API (needs V14 or newer)";
                 else reason = "Waze Mod with the Data API is not installed";
@@ -210,7 +211,7 @@ public final class CustomizationActivity extends Activity {
     private static String alertSourceLabel(String pkg) {
         if (pkg.isEmpty()) return "Automatic";
         if (WazeModSource.isWyn(pkg)) return "WYN";
-        return pkg;
+        return WazeModSource.VIETMAP.equals(pkg) ? "VIETMAP LIVE widget" : pkg;
     }
 
     /** Android Auto: the Waze Mod overlay over Maps' car UI. The car screen follows these at once. */
@@ -339,6 +340,7 @@ public final class CustomizationActivity extends Activity {
         if (wazeSub == null) return;
         String source = WazeModSource.selected(this);
         String description = WazeModSource.isWyn(source) ? "Lets Maps read speed, speed limit and alerts from WYN"
+                : WazeModSource.VIETMAP.equals(source) ? "Lets Maps read the VIETMAP LIVE 3.4.3 widget"
                 : WAZE_DESC;
         int generation = ++accessCheckGeneration;
         wazeSub.setText(Vi.t("Checking access…") + "\n" + Vi.t(description));
@@ -362,7 +364,11 @@ public final class CustomizationActivity extends Activity {
         switch (access) {
             case org.ungoogled.car.AccessCheck.ALLOWED: status = "✓ " + Vi.t("Allowed"); break;
             case org.ungoogled.car.AccessCheck.NOT_ALLOWED: status = "✗ " + Vi.t(notAllowed); break;
-            case org.ungoogled.car.AccessCheck.NO_DATA_API: status = "✗ " + Vi.t("Installed, but without the Data API (needs V14 or newer)"); break;
+            case org.ungoogled.car.AccessCheck.NO_DATA_API:
+                status = "✗ " + Vi.t(WazeModSource.VIETMAP.equals(WazeModSource.selected(this))
+                        ? "VIETMAP LIVE 3.4.3 with its stock widget is required"
+                        : "Installed, but without the Data API (needs V14 or newer)");
+                break;
             case org.ungoogled.car.AccessCheck.NOT_INSTALLED: status = "✗ " + Vi.t("Not installed"); break;
             default: status = "? " + Vi.t("Could not check"); break;
         }

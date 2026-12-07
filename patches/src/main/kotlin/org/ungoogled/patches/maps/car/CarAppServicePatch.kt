@@ -121,7 +121,7 @@ private val carAppManifestPatch = resourcePatch(
             }
             // Waze Mod itself, so Maps can tell "not installed" from "installed without the Data API".
             for (name in listOf("com.waze", "com.chisadin.wazemod", "com.chisadin.linhtinh",
-                "com.wynauto.wyn")) {
+                "vn.vietmap.live", "com.wynauto.wyn")) {
                 val wazePackage = manifest.createElement("package")
                 wazePackage.setAttribute("android:name", name)
                 queries.appendChild(wazePackage)
@@ -273,7 +273,7 @@ val carAppServicePatch = bytecodePatch(
     name = "Android Auto Car App Library",
     description = "Adds a Car App Library service so Android Auto lists Maps as a navigation app and shows " +
         "Maps' own car UI on it. Sends directions to supported vehicle displays. " +
-        "Adds speed and alert overlays from Waze Mod or WYN, " +
+        "Adds speed and alert overlays from Waze Mod, the stock VIETMAP LIVE 3.4.3 widget, or WYN, " +
         "plus xADAS distance on Android Auto. Off by default.",
     default = false,
 ) {

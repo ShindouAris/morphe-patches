@@ -38,7 +38,12 @@ For WYN's Google services, use **Add microG-RE support for WYN** with official
 with system [microG](https://github.com/microg/GmsCore/wiki/Prerequisites) on a ROM that supports
 signature spoofing for WYN. Select one of these optional patches.
 
-Maps also supports **[Waze Mod](https://wazemod.io.vn/en)** with the Data API. xADAS Pro can add a distance indicator on Android Auto.
+Maps supports **[Waze Mod](https://wazemod.io.vn/en)** through its Data API. xADAS Pro can add a distance
+indicator on Android Auto.
+
+For **VIETMAP LIVE 3.4.3**, select **VIETMAP LIVE widget** under **Alert source**, then open
+**Manage alert access** and confirm Android's widget prompt. Keep VIETMAP LIVE running so its stock
+widget can supply speed, speed limits and upcoming alerts to the Maps overlay.
 
 ## Waze Mod
 

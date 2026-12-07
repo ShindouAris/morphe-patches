@@ -109,6 +109,11 @@ public final class Vi {
         p("Waze Mod source", "Nguồn Waze Mod");
         p("Alert source", "Nguồn cảnh báo");
         p("Manage alert access", "Quản lý quyền chia sẻ cảnh báo");
+        p("VIETMAP LIVE widget", "Widget VIETMAP LIVE");
+        p("VIETMAP LIVE 3.4.3 with its stock widget is required", "Cần VIETMAP LIVE 3.4.3 có widget gốc");
+        p("Lets Maps read the VIETMAP LIVE 3.4.3 widget", "Cho Maps đọc widget VIETMAP LIVE 3.4.3");
+        p("The VIETMAP LIVE widget is connected.", "Đã kết nối widget VIETMAP LIVE.");
+        p("Disconnect widget", "Ngắt kết nối widget");
         p("WYN with Share Alerts is not installed", "Chưa cài WYN có Share Alerts");
         p("Lets Maps read speed, speed limit and alerts from WYN", "Cho Maps đọc tốc độ, giới hạn tốc độ và cảnh báo từ WYN");
         p("Allow Maps to read WYN alerts", "Cho phép Maps đọc cảnh báo WYN");

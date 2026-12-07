@@ -164,7 +164,8 @@ final class MapsCarScreen extends Screen {
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build());
-        CarToast.makeText(getCarContext(), org.ungoogled.ui.Vi.t(wyn ? "Open the phone to let Maps read WYN alerts" : "Open the phone to let Maps read Waze Mod data"),
+        CarToast.makeText(getCarContext(), org.ungoogled.ui.Vi.t(wyn ? "Open the phone to let Maps read WYN alerts"
+                        : "Open the phone to let Maps read Waze Mod data"),
                 CarToast.LENGTH_LONG).show();
     }
 
