@@ -195,6 +195,11 @@ final class ProjectionHost implements ServiceConnection {
 
     void scale(float x, float y, float factor) {
         Rect area = area();
+        if (!Float.isFinite(x) || !Float.isFinite(y) || x < 0 || y < 0) {
+            Rect visibleArea = safe();
+            x = visibleArea.exactCenterX();
+            y = visibleArea.exactCenterY();
+        }
         touch.scale(x - area.left, y - area.top, factor);
     }
 
