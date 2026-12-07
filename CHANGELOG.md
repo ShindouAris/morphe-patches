@@ -1,3 +1,9 @@
+## [1.8.0](https://github.com/ShindouAris/morphe-patches/compare/v1.7.1...v1.8.0) (2026-12-07)
+
+### ✨ New Features
+
+* **maps:** đọc widget cảnh báo tốc độ android ([8a2beda](https://github.com/ShindouAris/morphe-patches/commit/8a2bedaf142aa1b37483ccf824f6d62045621a6f))
+
 ## [1.7.1](https://github.com/ShindouAris/morphe-patches/compare/v1.7.0...v1.7.1) (2026-12-07)
 
 ### 🐛 Bug Fixes
