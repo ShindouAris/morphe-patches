@@ -2,6 +2,8 @@ package org.ungoogled.car;
 
 import android.content.Intent;
 import android.net.Uri;
+import android.net.UrlQuerySanitizer;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.car.app.CarAppService;
@@ -41,10 +43,30 @@ public final class MapsCarAppService extends CarAppService {
 
             @Override
             public void onNewIntent(@NonNull Intent intent) {
+                if (screen == null) return;
+                if (isStopNavigation(intent)) {
+                    Log.i("UA-CAR-NAV", "Received voice intent to stop navigation");
+                    screen.stopNavigation();
+                    return;
+                }
                 Intent destination = projectedNavigation(intent);
-                if (screen != null && destination != null) screen.navigate(destination);
+                if (destination != null) screen.navigate(destination);
             }
         };
+    }
+
+    private static boolean isStopNavigation(Intent intent) {
+        Uri data = intent.getData();
+        if (data == null) return false;
+        String action = intent.getAction();
+        if ("geo.action".equals(data.getScheme())) {
+            return Intent.ACTION_VIEW.equals(action)
+                    && "exit_navigation".equals(new UrlQuerySanitizer(data.toString()).getValue("act"));
+        }
+        // Android Auto can rewrite VIEW to NAVIGATE for Gemini's Maps-specific EXIT_NAVIGATION command.
+        return (Intent.ACTION_VIEW.equals(action) || CarContext.ACTION_NAVIGATE.equals(action))
+                && "google.maps".equals(data.getScheme()) && "maps.google.com".equals(data.getAuthority())
+                && "/".equals(data.getPath()) && "9".equals(data.getQueryParameter("act"));
     }
 
     /** Translate the host's action to the one Maps' own car UI understands. */

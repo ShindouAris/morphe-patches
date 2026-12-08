@@ -90,7 +90,7 @@ final class MapsCarScreen extends Screen {
     MapsCarScreen(@NonNull CarContext context) {
         super(context);
         maps = new ProjectionHost(context);
-        guidance = new MapsCarNavigation(context);
+        guidance = new MapsCarNavigation(context, maps::stopNavigation);
         settings = new OverlaySettings(context, () -> maps.redraw());
         overlay = new WazeOverlay(context.getAssets(), settings);
         maps.overlay(overlay);
@@ -146,6 +146,10 @@ final class MapsCarScreen extends Screen {
     void navigate(Intent destination) {
         getScreenManager().popToRoot();
         maps.navigate(destination);
+    }
+
+    void stopNavigation() {
+        maps.stopNavigation();
     }
 
     /**

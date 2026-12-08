@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.res.Configuration;
 import android.graphics.Rect;
+import android.net.Uri;
 import android.os.Binder;
 import android.os.Bundle;
 import android.os.Handler;
@@ -230,15 +231,21 @@ final class ProjectionHost implements ServiceConnection {
 
     /** The host can supply the destination before the projection gets its first Surface. */
     void navigate(Intent destination) {
-        pendingNavigation = destination;
+        pendingNavigation = CarVehicle.applyTo(destination);
+        sendPendingNavigation();
+    }
+
+    void stopNavigation() {
+        // Maps' projected UI handles its usual voice action and clears the active route.
+        pendingNavigation = new Intent(Intent.ACTION_VIEW, Uri.parse("geo.action:?act=exit_navigation&notts=1"));
         sendPendingNavigation();
     }
 
     private void sendPendingNavigation() {
         if (!started || projection == null || pendingNavigation == null) return;
-        Intent destination = CarVehicle.applyTo(pendingNavigation);
+        Intent intent = pendingNavigation;
         pendingNavigation = null;
-        transact(NEW_INTENT, data -> writeParcelable(data, destination));
+        transact(NEW_INTENT, data -> writeParcelable(data, intent));
     }
 
     /**
