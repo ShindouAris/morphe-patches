@@ -293,7 +293,7 @@ val carAppServicePatch = bytecodePatch(
     description = "Adds a Car App Library service so Android Auto lists Maps as a navigation app and shows " +
         "Maps' own car UI on it. Sends directions to supported vehicle displays. " +
         "Adds speed and alert overlays from Waze Mod, the stock VIETMAP LIVE 3.4.3 widget, or WYN, " +
-        "plus xADAS distance on Android Auto. Off by default.",
+        "plus xADAS distance and an optional flashing border when speeding on Android Auto. Off by default.",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_MAPS)
@@ -301,7 +301,8 @@ val carAppServicePatch = bytecodePatch(
 
     execute {
         markPatched("phoneSpeedLimitPatched")
-        addCarVehicleSettings()
+        bridgeOverspeedBorder()
+        addCarSettings()
         useBundledCarAppLibrary()
         bridgeCarIconCompat()
         forwardCarGuidance()

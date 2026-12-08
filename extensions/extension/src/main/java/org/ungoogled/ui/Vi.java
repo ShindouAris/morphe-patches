@@ -115,6 +115,7 @@ public final class Vi {
                 "Mọi nơi: bản đồ đen của màn hình tiết kiệm pin, chỉ có đường, không có tên địa điểm");
 
         // Android Auto.
+        p("Flash red border when speeding", "Nháy viền đỏ khi quá tốc độ");
         p("Waze Mod source", "Nguồn Waze Mod");
         p("Alert source", "Nguồn cảnh báo");
         p("Manage alert access", "Quản lý quyền chia sẻ cảnh báo");

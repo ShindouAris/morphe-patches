@@ -15,10 +15,10 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val VEHICLE = "Lorg/ungoogled/car/CarVehicle;"
 
-internal fun BytecodePatchContext.addCarVehicleSettings() {
+internal fun BytecodePatchContext.addCarSettings() {
     // Maps 26.44.06 builds its regular car settings and driving menu separately.
-    addVehicleRow("Ltyj;", "a", 11, 0)
-    addVehicleRow("Lrni;", "e", 0, 2)
+    addSettingsRows("Ltyj;", "a", 11, 0)
+    addSettingsRows("Lrni;", "e", 0, 2)
 
     // The projected routing code chooses TWO_WHEELER when its car vehicle provider returns MOTORCYCLE.
     for (owner in listOf("Ltql;", "Lpkz;")) {
@@ -61,7 +61,7 @@ internal fun BytecodePatchContext.addCarVehicleSettings() {
     """)
 }
 
-private fun BytecodePatchContext.addVehicleRow(owner: String, name: String, builder: Int, firstLocal: Int) {
+private fun BytecodePatchContext.addSettingsRows(owner: String, name: String, builder: Int, firstLocal: Int) {
     val method = mutableClassDefBy(owner).methods.singleOrNull { it.name == name }
         ?: throw PatchException("Maps' car settings builder not found: $owner")
     val index = method.implementation!!.instructions.indexOfLast { instruction ->
@@ -100,6 +100,9 @@ private fun BytecodePatchContext.addVehicleRow(owner: String, name: String, buil
             move-result-object v$builder
             invoke-static {}, Lcom/google/common/collect/ImmutableList;->builder()Lbwpw;
             move-result-object $action
+            invoke-virtual {$action, $title}, Lbwpw;->i(Ljava/lang/Object;)V
+            invoke-static {}, $OVERSPEED_BORDER_PREF->createRow()Ljava/lang/Object;
+            move-result-object $title
             invoke-virtual {$action, $title}, Lbwpw;->i(Ljava/lang/Object;)V
             invoke-virtual {$action, v$builder}, Lbwpw;->k(Ljava/lang/Iterable;)V
             invoke-virtual {$action}, Lbwpw;->h()Lcom/google/common/collect/ImmutableList;

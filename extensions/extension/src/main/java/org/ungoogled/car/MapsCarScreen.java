@@ -43,13 +43,16 @@ final class MapsCarScreen extends Screen {
     private final XadasClient xadas;
     private final OverlaySettings settings;
     private final WazeOverlay overlay;
+    private final OverspeedBorder overspeedBorder;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private boolean hasSurface;
 
     /** Refreshes overlay placement when Maps adds, moves or removes a card. */
     private final Runnable watchPanels = new Runnable() {
         @Override
         public void run() {
             if (overlay.setCards(maps.overlayCards())) maps.redraw();
+            updateOverspeedBorder();
             main.postDelayed(this, 250);
         }
     };
@@ -59,6 +62,8 @@ final class MapsCarScreen extends Screen {
         public void onSurfaceAvailable(@NonNull SurfaceContainer container) {
             Log.i(TAG, "surface available " + container.getWidth() + "x" + container.getHeight() + " dpi " + container.getDpi());
             maps.attach(container);
+            hasSurface = container.getSurface() != null && container.getSurface().isValid();
+            updateOverspeedBorder();
         }
 
         @Override
@@ -71,6 +76,8 @@ final class MapsCarScreen extends Screen {
         public void onSurfaceDestroyed(@NonNull SurfaceContainer container) {
             Log.i(TAG, "surface destroyed");
             maps.detach();
+            hasSurface = false;
+            updateOverspeedBorder();
         }
 
         @Override
@@ -93,9 +100,13 @@ final class MapsCarScreen extends Screen {
         super(context);
         maps = new ProjectionHost(context);
         guidance = new MapsCarNavigation(context, maps::stopNavigation);
-        settings = new OverlaySettings(context, () -> maps.redraw());
+        overspeedBorder = new OverspeedBorder(maps::redraw);
+        settings = new OverlaySettings(context, this::onOverlaySettingsChanged);
         overlay = new WazeOverlay(context.getAssets(), settings);
-        maps.overlay(overlay);
+        maps.overlay((canvas, area, safe, density) -> {
+            overspeedBorder.draw(canvas, area);
+            overlay.draw(canvas, area, safe, density);
+        });
         waze = new WazeModClient(context, new WazeModClient.Listener() {
             @Override
             public void onData(WazeData data) {
@@ -150,6 +161,8 @@ final class MapsCarScreen extends Screen {
                 WazeModAccessActivity.onGranted = null;
                 waze.close();
                 xadas.close();
+                hasSurface = false;
+                overspeedBorder.clear();
                 main.removeCallbacks(watchPanels);
                 settings.close();
                 maps.close();
@@ -164,6 +177,23 @@ final class MapsCarScreen extends Screen {
 
     void stopNavigation() {
         maps.stopNavigation();
+    }
+
+    void setNativeSpeedometer(Object speedometer, boolean bound) {
+        overspeedBorder.setNativeSpeedometer(speedometer, bound);
+    }
+
+    private void onOverlaySettingsChanged() {
+        updateOverspeedBorder();
+        maps.redraw();
+    }
+
+    private void updateOverspeedBorder() {
+        if (!hasSurface) {
+            overspeedBorder.clear();
+            return;
+        }
+        overspeedBorder.setFlashing(settings.overspeedBorder && overspeedBorder.isOverLimit(overlay.snapshot()));
     }
 
     /**

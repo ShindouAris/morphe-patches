@@ -41,6 +41,10 @@ public final class CarVehicle {
         if (activeScreen == screen) activeScreen = null;
     }
 
+    static MapsCarScreen activeScreen() {
+        return activeScreen;
+    }
+
     /** Read by Maps' car vehicle provider. Zero leaves stock behavior in other sessions. */
     public static int mode() {
         return activeScreen == null ? 0 : preferences.getBoolean(MOTORCYCLE, false) ? 2 : 1;
