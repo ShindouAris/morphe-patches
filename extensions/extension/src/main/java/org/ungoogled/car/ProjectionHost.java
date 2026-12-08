@@ -236,7 +236,7 @@ final class ProjectionHost implements ServiceConnection {
 
     private void sendPendingNavigation() {
         if (!started || projection == null || pendingNavigation == null) return;
-        Intent destination = pendingNavigation;
+        Intent destination = CarVehicle.applyTo(pendingNavigation);
         pendingNavigation = null;
         transact(NEW_INTENT, data -> writeParcelable(data, destination));
     }

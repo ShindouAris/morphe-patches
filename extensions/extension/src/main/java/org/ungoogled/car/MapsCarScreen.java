@@ -119,6 +119,7 @@ final class MapsCarScreen extends Screen {
             @Override
             public void onCreate(@NonNull LifecycleOwner owner) {
                 Log.i(TAG, "screen created, registering the surface callback");
+                CarVehicle.attach(MapsCarScreen.this);
                 guidance.start();
                 getCarContext().getCarService(AppManager.class).setSurfaceCallback(callback);
                 WazeModAccessActivity.onGranted = waze::connect;
@@ -130,6 +131,7 @@ final class MapsCarScreen extends Screen {
             @Override
             public void onDestroy(@NonNull LifecycleOwner owner) {
                 Log.i(TAG, "screen destroyed");
+                CarVehicle.detach(MapsCarScreen.this);
                 guidance.close();
                 WazeModAccessActivity.onGranted = null;
                 waze.close();

@@ -301,7 +301,9 @@ val carAppServicePatch = bytecodePatch(
 
     execute {
         markPatched("phoneSpeedLimitPatched")
+        addCarVehicleSettings()
         useBundledCarAppLibrary()
+        bridgeCarIconCompat()
         forwardCarGuidance()
 
         // AppInfo.create reads the library version from a string resource of the Car App Library's AAR.

@@ -22,6 +22,10 @@ public final class Vi {
     static {
         // Pages and rows.
         p("Customization", "Tùy chỉnh");
+        p("Navigation vehicle", "Phương tiện dẫn đường");
+        p("Car", "Ô tô");
+        p("Motorcycle", "Xe máy");
+        p("Applies to the next route", "Áp dụng từ tuyến tiếp theo");
         p("Export debug logs", "Xuất log debug");
         p("Save the last minute of Maps logs as a ZIP file", "Lưu log của Maps trong 1 phút gần nhất thành tệp ZIP");
         p("Preparing debug logs…", "Đang thu thập log debug…");
