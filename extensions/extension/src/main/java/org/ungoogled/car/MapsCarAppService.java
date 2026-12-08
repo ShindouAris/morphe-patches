@@ -1,9 +1,11 @@
 package org.ungoogled.car;
 
 import android.content.Intent;
+import android.net.Uri;
 
 import androidx.annotation.NonNull;
 import androidx.car.app.CarAppService;
+import androidx.car.app.CarContext;
 import androidx.car.app.Screen;
 import androidx.car.app.Session;
 import androidx.car.app.validation.HostValidator;
@@ -14,6 +16,8 @@ import androidx.car.app.validation.HostValidator;
  * and hands over a Surface.
  */
 public final class MapsCarAppService extends CarAppService {
+    private static final String MAPS_NAVIGATE = "android.intent.action.NAVIGATE";
+
     @NonNull
     @Override
     public HostValidator createHostValidator() {
@@ -25,11 +29,36 @@ public final class MapsCarAppService extends CarAppService {
     @Override
     public Session onCreateSession() {
         return new Session() {
+            private MapsCarScreen screen;
+
             @NonNull
             @Override
             public Screen onCreateScreen(@NonNull Intent intent) {
-                return new MapsCarScreen(getCarContext());
+                screen = new MapsCarScreen(getCarContext());
+                onNewIntent(intent);
+                return screen;
+            }
+
+            @Override
+            public void onNewIntent(@NonNull Intent intent) {
+                Intent destination = projectedNavigation(intent);
+                if (screen != null && destination != null) screen.navigate(destination);
             }
         };
+    }
+
+    /** Translate the host's action to the one Maps' own car UI understands. */
+    private static Intent projectedNavigation(Intent intent) {
+        Uri destination = intent.getData();
+        if (destination == null || destination.getSchemeSpecificPart().isEmpty()) return null;
+        String action = intent.getAction();
+        if ("geo".equals(destination.getScheme())
+                && (CarContext.ACTION_NAVIGATE.equals(action) || MAPS_NAVIGATE.equals(action))) {
+            return new Intent(MAPS_NAVIGATE, destination);
+        }
+        if ("google.navigation".equals(destination.getScheme()) && Intent.ACTION_VIEW.equals(action)) {
+            return new Intent(Intent.ACTION_VIEW, destination);
+        }
+        return null;
     }
 }

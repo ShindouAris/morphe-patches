@@ -44,6 +44,7 @@ final class ProjectionHost implements ServiceConnection {
     private static final String PROJECTION = "com.google.android.gms.car.ICarProjection";
 
     private static final int SET_HOST = 1;
+    private static final int NEW_INTENT = 3;
     private static final int RESUME_ACTIVITY = 4;
     private static final int TOUCH = 7;
     private static final long SPEC_DELAY_MS = 100;
@@ -58,6 +59,7 @@ final class ProjectionHost implements ServiceConnection {
     private boolean binding;
     private boolean started;
     private Runnable whenConnected;
+    private Intent pendingNavigation;
 
     private final FrameRelay relay = new FrameRelay();
     private final Rect visible = new Rect();
@@ -226,6 +228,19 @@ final class ProjectionHost implements ServiceConnection {
         this.keyboard = keyboard;
     }
 
+    /** The host can supply the destination before the projection gets its first Surface. */
+    void navigate(Intent destination) {
+        pendingNavigation = destination;
+        sendPendingNavigation();
+    }
+
+    private void sendPendingNavigation() {
+        if (!started || projection == null || pendingNavigation == null) return;
+        Intent destination = pendingNavigation;
+        pendingNavigation = null;
+        transact(NEW_INTENT, data -> writeParcelable(data, destination));
+    }
+
     /**
      * Maps asks for a keyboard with the proxy of a text field's InputConnection. The proxy lives in this process:
      * the InputConnection it wraps is used as it is.
@@ -297,6 +312,7 @@ final class ProjectionHost implements ServiceConnection {
                 });
                 // Started is not shown: the car UI's presentation is shown when the activity resumes.
                 transact(RESUME_ACTIVITY, data -> { });
+                sendPendingNavigation();
             } else {
                 // A new size. UPDATE_DRAWING_SPEC moves the car activity's views to a new presentation, where
                 // Maps' Compose views find no lifecycle owner (a crash). A configuration change the activity does
@@ -342,6 +358,7 @@ final class ProjectionHost implements ServiceConnection {
         projection = null;
         started = false;
         whenConnected = null;
+        pendingNavigation = null;
     }
 
     private void run(Runnable action) {

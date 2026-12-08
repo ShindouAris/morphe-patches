@@ -141,6 +141,11 @@ final class MapsCarScreen extends Screen {
         });
     }
 
+    void navigate(Intent destination) {
+        getScreenManager().popToRoot();
+        maps.navigate(destination);
+    }
+
     /**
      * Waze Mod asks the user, on the phone, to let Maps read its data: a notification opens its screen (an app
      * cannot open a phone screen from Android Auto itself).
