@@ -11,6 +11,8 @@ import androidx.car.app.Screen;
 import androidx.car.app.model.Action;
 import androidx.car.app.model.SearchTemplate;
 import androidx.car.app.model.Template;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 
 /**
  * The host's keyboard for a text field of Maps' car UI (its search box). A Car App Library app gets a keyboard
@@ -26,18 +28,25 @@ final class MapsSearchScreen extends Screen {
     private final EditorInfo info;
     private final String initial;
 
-    MapsSearchScreen(@NonNull CarContext context, InputConnection field, EditorInfo info) {
+    MapsSearchScreen(@NonNull CarContext context, InputConnection field, EditorInfo info, Runnable onClosed) {
         super(context);
         this.field = field;
         this.info = info;
         initial = text();
+        getLifecycle().addObserver(new DefaultLifecycleObserver() {
+            @Override public void onDestroy(@NonNull LifecycleOwner owner) {
+                onClosed.run();
+            }
+        });
     }
 
     private String text() {
         try {
             CharSequence before = field.getTextBeforeCursor(ALL, 0);
+            CharSequence selected = field.getSelectedText(0);
             CharSequence after = field.getTextAfterCursor(ALL, 0);
-            return (before == null ? "" : before.toString()) + (after == null ? "" : after.toString());
+            return (before == null ? "" : before.toString()) + (selected == null ? "" : selected.toString())
+                    + (after == null ? "" : after.toString());
         } catch (RuntimeException e) {
             return "";
         }

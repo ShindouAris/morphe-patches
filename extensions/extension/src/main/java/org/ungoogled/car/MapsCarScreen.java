@@ -10,6 +10,8 @@ import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
 
 import androidx.annotation.NonNull;
 import androidx.car.app.AppManager;
@@ -110,10 +112,22 @@ final class MapsCarScreen extends Screen {
             overlay.lead(meters, verdict);
             maps.redraw();
         });
-        maps.setKeyboard((field, info) -> {
-            // One keyboard at a time, over the map.
-            if (getScreenManager().getTop() != this) return;
-            getScreenManager().push(new MapsSearchScreen(getCarContext(), field, info));
+        maps.setKeyboard(new ProjectionHost.Keyboard() {
+            @Override
+            public boolean show(InputConnection field, EditorInfo info, Runnable onClosed) {
+                var manager = getScreenManager();
+                if (manager.getScreenStack().isEmpty() || manager.getTop() != MapsCarScreen.this) return false;
+                manager.push(new MapsSearchScreen(getCarContext(), field, info, onClosed));
+                return true;
+            }
+
+            @Override
+            public void hide() {
+                var manager = getScreenManager();
+                if (manager.getScreenStack().isEmpty()) return;
+                Screen top = manager.getTop();
+                if (top instanceof MapsSearchScreen) top.finish();
+            }
         });
         getLifecycle().addObserver(new DefaultLifecycleObserver() {
             @Override
