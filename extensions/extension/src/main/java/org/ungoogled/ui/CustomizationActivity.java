@@ -68,6 +68,7 @@ public final class CustomizationActivity extends Activity {
     private boolean dark, black;
     private TextView proxySub;
     private TextView playingMediaSub;
+    private Switch overspeedBorder;
     private static final int SAVE_DEBUG_LOG = 1;
     private static final String DEBUG_LOG_FILE = "debug_log_file";
     private File pendingDebugLog;
@@ -82,6 +83,7 @@ public final class CustomizationActivity extends Activity {
         refreshAccess();   // back from Waze Mod's or xADAS' screen: the answer may have changed
         if (proxySub != null) proxySub.setText(proxySummary());
         if (playingMediaSub != null) playingMediaSub.setText(playingMediaSummary(Screens.declared(this, MediaListener.class)));
+        if (overspeedBorder != null) overspeedBorder.setChecked(OverlaySettings.overspeedBorder(this));
     }
 
     private int bg() { return black ? 0xFF000000 : dark ? BG_D : BG; }
@@ -369,6 +371,11 @@ public final class CustomizationActivity extends Activity {
         ignoreSafeZone.setChecked(OverlaySettings.ignoreSpeedometerSafeZone(this));
         ignoreSafeZone.setOnCheckedChangeListener((button, enabled) -> OverlaySettings.setIgnoreSpeedometerSafeZone(this, enabled));
         body.addView(toggleRow("Ignore speedometer SafeZone", "Allows the speedometer to cover cards and buttons", ignoreSafeZone));
+
+        overspeedBorder = new Switch(this);
+        overspeedBorder.setChecked(OverlaySettings.overspeedBorder(this));
+        overspeedBorder.setOnCheckedChangeListener((button, enabled) -> OverlaySettings.setOverspeedBorder(this, enabled));
+        body.addView(toggleRow("Flash red border when speeding", null, overspeedBorder));
     }
 
     private void buildPhoneSpeedPage(LinearLayout body) {
