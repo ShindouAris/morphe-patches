@@ -128,7 +128,7 @@ final class MapsCarScreen extends Screen {
             public boolean show(InputConnection field, EditorInfo info, Runnable onClosed) {
                 var manager = getScreenManager();
                 if (manager.getScreenStack().isEmpty() || manager.getTop() != MapsCarScreen.this) return false;
-                manager.push(new MapsSearchScreen(getCarContext(), field, info, onClosed));
+                manager.push(new MapsSearchScreen(getCarContext(), field, info, maps, onClosed));
                 return true;
             }
 
