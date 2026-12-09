@@ -235,9 +235,15 @@ final class ProjectionHost implements ServiceConnection {
         this.keyboard = keyboard;
     }
 
+    java.util.List<MapsViews.SearchResult> searchResults(int limit) {
+        return MapsViews.searchResults(projection == null ? null : MapsViews.root(projection), limit);
+    }
+
     /** The host can supply the destination before the projection gets its first Surface. */
     void navigate(Intent destination) {
-        pendingNavigation = CarVehicle.applyTo(destination);
+        String scheme = destination.getScheme();
+        pendingNavigation = "geo".equals(scheme) || "google.navigation".equals(scheme)
+                ? CarVehicle.applyTo(destination) : destination;
         sendPendingNavigation();
     }
 

@@ -12,6 +12,8 @@ import androidx.car.app.Screen;
 import androidx.car.app.Session;
 import androidx.car.app.validation.HostValidator;
 
+import org.ungoogled.ui.Shapes;
+
 /**
  * Experimental: Maps as a Car App Library navigation app, so Android Auto lists it (it does not list
  * a re-signed Maps through Maps' own projection service). Step 1: show that the host accepts the app
@@ -19,6 +21,13 @@ import androidx.car.app.validation.HostValidator;
  */
 public final class MapsCarAppService extends CarAppService {
     private static final String MAPS_NAVIGATE = "android.intent.action.NAVIGATE";
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        // Android Auto can start Maps without attaching a phone activity.
+        Shapes.refreshNavZoom(this);
+    }
 
     @NonNull
     @Override
@@ -74,11 +83,24 @@ public final class MapsCarAppService extends CarAppService {
         Uri destination = intent.getData();
         if (destination == null || destination.getSchemeSpecificPart().isEmpty()) return null;
         String action = intent.getAction();
-        if ("geo".equals(destination.getScheme())
-                && (CarContext.ACTION_NAVIGATE.equals(action) || MAPS_NAVIGATE.equals(action))) {
+        boolean navigate = CarContext.ACTION_NAVIGATE.equals(action) || MAPS_NAVIGATE.equals(action);
+        String scheme = destination.getScheme();
+        if ("geo".equals(scheme) && (navigate || Intent.ACTION_VIEW.equals(action))) {
             return new Intent(MAPS_NAVIGATE, destination);
         }
-        if ("google.navigation".equals(destination.getScheme()) && Intent.ACTION_VIEW.equals(action)) {
+        if (!navigate && !Intent.ACTION_VIEW.equals(action)) return null;
+        if ("google.navigation".equals(scheme)) {
+            return new Intent(Intent.ACTION_VIEW, destination);
+        }
+        // Assistant can send a second command after Maps offers several destinations.
+        if ("geo.action".equals(scheme)) {
+            UrlQuerySanitizer params = new UrlQuerySanitizer(destination.toString());
+            if ("select_search_result".equals(params.getValue("act")) && params.getValue("id") != null) {
+                return new Intent(Intent.ACTION_VIEW, destination);
+            }
+        }
+        if ("google.maps".equals(scheme) && "maps.google.com".equals(destination.getAuthority())
+                && "/".equals(destination.getPath()) && destination.getQueryParameter("act") != null) {
             return new Intent(Intent.ACTION_VIEW, destination);
         }
         return null;
