@@ -115,6 +115,9 @@ public final class Vi {
                 "Mọi nơi: bản đồ đen của màn hình tiết kiệm pin, chỉ có đường, không có tên địa điểm");
 
         // Android Auto.
+        p("Background location for Android Auto", "Vị trí nền cho Android Auto");
+        p("In Android settings, open Permissions > Location. Choose Allow all the time and enable precise location.",
+                "Trong cài đặt Android, mở Quyền > Vị trí. Chọn Luôn cho phép và bật Vị trí chính xác.");
         p("Flash red border when speeding", "Nháy viền đỏ khi quá tốc độ");
         p("Waze Mod source", "Nguồn Waze Mod");
         p("Alert source", "Nguồn cảnh báo");
