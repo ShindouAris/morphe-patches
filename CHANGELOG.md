@@ -1,3 +1,14 @@
+## [1.11.0](https://github.com/ShindouAris/morphe-patches/compare/v1.10.0...v1.11.0) (2026-12-09)
+
+### ✨ New Features
+
+* **maps:** show Android Auto search suggestions ([2b50abf](https://github.com/ShindouAris/morphe-patches/commit/2b50abf7f9faf1ce6568eb3150fbd857297c26b6))
+
+### 🐛 Bug Fixes
+
+* **maps:** preserve location and microphone permissions ([8bae67a](https://github.com/ShindouAris/morphe-patches/commit/8bae67a9a83456995d6d45d7de37e45a73383048))
+* **maps:** resolve ambiguous Android Auto voice destinations ([c1ffdf9](https://github.com/ShindouAris/morphe-patches/commit/c1ffdf9b8c2233e6a3533026f8a9b51fafb0be9b))
+
 ## [1.10.0](https://github.com/ShindouAris/morphe-patches/compare/v1.9.0...v1.10.0) (2026-12-08)
 
 ### ✨ New Features
