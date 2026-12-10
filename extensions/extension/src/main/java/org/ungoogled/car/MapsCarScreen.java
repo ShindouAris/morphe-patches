@@ -22,10 +22,19 @@ import androidx.car.app.SurfaceCallback;
 import androidx.car.app.SurfaceContainer;
 import androidx.car.app.model.Action;
 import androidx.car.app.model.ActionStrip;
+import androidx.car.app.model.CarColor;
+import androidx.car.app.model.CarIcon;
+import androidx.car.app.model.ItemList;
+import androidx.car.app.model.ListTemplate;
+import androidx.car.app.model.Row;
 import androidx.car.app.model.Template;
+import androidx.car.app.model.Toggle;
 import androidx.car.app.navigation.model.NavigationTemplate;
+import androidx.core.graphics.drawable.IconCompat;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
+
+import org.ungoogled.ui.Vi;
 
 /**
  * A navigation template whose Surface shows Maps' own car UI: the Surface goes to Maps' car projection
@@ -233,11 +242,68 @@ final class MapsCarScreen extends Screen {
     @NonNull
     @Override
     public Template onGetTemplate() {
-        // The overlay is set on the phone (Customization > Android Auto), and changes there show at once.
-        return new NavigationTemplate.Builder()
-                // The template needs an action strip; no map action strip, so the host adds no buttons of its own
-                // over Maps' (it has its own zoom and recentre).
-                .setActionStrip(new ActionStrip.Builder().addAction(Action.PAN).build())
+        ActionStrip actions = new ActionStrip.Builder()
+                .addAction(new Action.Builder().setIcon(icon("gs_settings_vd_theme_24", android.R.drawable.ic_menu_preferences))
+                        .setOnClickListener(() -> getScreenManager().push(new Controls(getCarContext()))).build())
+                .addAction(new Action.Builder().setIcon(icon("gs_search_vd_theme_24", android.R.drawable.ic_menu_search))
+                        .setOnClickListener(maps::openSearch).build())
                 .build();
+        ActionStrip mapActions = new ActionStrip.Builder()
+                .addAction(new Action.Builder(Action.PAN)
+                        .setIcon(icon("car_only_ic_pan", android.R.drawable.ic_menu_directions)).build())
+                .addAction(new Action.Builder().setIcon(icon("traffic_widget_icon_zoom_in", android.R.drawable.ic_menu_add))
+                        .setOnClickListener(() -> maps.zoom(true)).build())
+                .addAction(new Action.Builder().setIcon(icon("traffic_widget_icon_zoom_out", android.R.drawable.ic_menu_zoom))
+                        .setOnClickListener(() -> maps.zoom(false)).build())
+                .build();
+        return new NavigationTemplate.Builder()
+                .setActionStrip(actions)
+                .setMapActionStrip(mapActions)
+                .setPanModeListener(maps::panModeChanged)
+                .build();
+    }
+
+    private CarIcon icon(String name, int fallback) {
+        CarContext context = getCarContext();
+        int id = context.getResources().getIdentifier(name, "drawable", context.getPackageName());
+        return new CarIcon.Builder(IconCompat.createWithResource(context, id == 0 ? fallback : id))
+                .setTint(CarColor.DEFAULT).build();
+    }
+
+    private final class Controls extends Screen {
+        Controls(CarContext context) {
+            super(context);
+        }
+
+        @NonNull
+        @Override
+        public Template onGetTemplate() {
+            ItemList.Builder items = new ItemList.Builder()
+                    .addItem(row("Search map", maps::openSearch));
+            if (maps.hasControl("recenter_button")) {
+                items.addItem(row("Recenter map", () -> maps.activateControl("recenter_button")));
+            }
+            String start = maps.hasControl("prenav_route_overview_navigate_button")
+                    ? "prenav_route_overview_navigate_button" : "start_navigation_action_button";
+            if (maps.hasControl(start)) {
+                items.addItem(row("Start navigation", () -> maps.activateControl(start)));
+            } else if (guidance.isActive()) {
+                items.addItem(row("Stop navigation", maps::stopNavigation));
+            }
+            items.addItem(new Row.Builder().setTitle(CarVehicle.title())
+                    .setOnClickListener(CarVehicle.openSettings()::run).build());
+            items.addItem(new Row.Builder().setTitle(Vi.t("OLED mode"))
+                    .setToggle(new Toggle.Builder(value -> OverlaySettings.setOledMode(getCarContext(), value))
+                            .setChecked(OverlaySettings.oledMode(getCarContext())).build()).build());
+            return new ListTemplate.Builder().setTitle(Vi.t("Map controls"))
+                    .setHeaderAction(Action.BACK).setSingleList(items.build()).build();
+        }
+
+        private Row row(String title, Runnable action) {
+            return new Row.Builder().setTitle(Vi.t(title)).setOnClickListener(() -> {
+                finish();
+                action.run();
+            }).build();
+        }
     }
 }

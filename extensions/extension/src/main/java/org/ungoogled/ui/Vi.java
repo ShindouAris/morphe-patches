@@ -120,6 +120,11 @@ public final class Vi {
                 "Trong cài đặt Android, mở Quyền > Vị trí. Chọn Luôn cho phép và bật Vị trí chính xác.");
         p("Flash red border when speeding", "Nháy viền đỏ khi quá tốc độ");
         p("OLED mode", "Chế độ OLED");
+        p("Map controls", "Điều khiển bản đồ");
+        p("Search map", "Tìm kiếm trên bản đồ");
+        p("Recenter map", "Về vị trí hiện tại");
+        p("Start navigation", "Bắt đầu dẫn đường");
+        p("Stop navigation", "Dừng dẫn đường");
         p("Turns dark grey backgrounds on the car display black", "Đổi nền xám tối trên màn hình xe thành đen");
         p("Waze Mod source", "Nguồn Waze Mod");
         p("Alert source", "Nguồn cảnh báo");
