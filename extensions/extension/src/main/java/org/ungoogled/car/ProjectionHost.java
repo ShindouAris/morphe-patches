@@ -305,10 +305,6 @@ final class ProjectionHost implements ServiceConnection {
         relay.redraw();
     }
 
-    void oledMode(boolean enabled) {
-        relay.oledMode(enabled);
-    }
-
     /** Snapshot of the cards in Maps' display coordinates. Main thread. */
     java.util.List<Rect> overlayCards() {
         if (projection == null) return java.util.Collections.emptyList();
