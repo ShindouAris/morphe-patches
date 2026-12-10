@@ -128,6 +128,8 @@ public final class Vi {
         p("Stop navigation", "Dừng dẫn đường");
         p("Waze Mod source", "Nguồn Waze Mod");
         p("Alert source", "Nguồn cảnh báo");
+        p("Choose alert source", "Chọn nguồn cảnh báo");
+        p("Choose the alert source and manage its access", "Chọn nguồn cảnh báo và quản lý quyền chia sẻ");
         p("Manage alert access", "Quản lý quyền chia sẻ cảnh báo");
         p("VIETMAP LIVE widget", "Widget VIETMAP LIVE");
         p("VIETMAP LIVE 3.4.3 with its stock widget is required", "Cần VIETMAP LIVE 3.4.3 có widget gốc");

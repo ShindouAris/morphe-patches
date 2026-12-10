@@ -52,7 +52,7 @@ public final class CustomizationActivity extends Activity {
      */
     static final String EXTRA_PAGE = "org.ungoogled.ui.page";
     static final String PAGE_POWER = "power", PAGE_WAZE = "waze", PAGE_UI = "ui", PAGE_HIDE = "hide", PAGE_MISC = "misc",
-            PAGE_AUTO = "auto", PAGE_PHONE_SPEED = "phone_speed";
+            PAGE_AUTO = "auto", PAGE_ALERT_SOURCE = "alert_source", PAGE_PHONE_SPEED = "phone_speed";
 
     private static String title(String page) {
         return Vi.t(englishTitle(page));
@@ -65,6 +65,7 @@ public final class CustomizationActivity extends Activity {
         if (PAGE_HIDE.equals(page)) return "Hide Telemetry";
         if (PAGE_MISC.equals(page)) return "Misc Features";
         if (PAGE_AUTO.equals(page)) return "Android Auto";
+        if (PAGE_ALERT_SOURCE.equals(page)) return "Alert source";
         if (PAGE_PHONE_SPEED.equals(page)) return "Speed limit on phone";
         return "Customization";
     }
@@ -158,6 +159,7 @@ public final class CustomizationActivity extends Activity {
         else if (PAGE_HIDE.equals(page)) buildHidePage(body);
         else if (PAGE_MISC.equals(page)) buildMiscPage(body);
         else if (PAGE_AUTO.equals(page)) buildAutoPage(body);
+        else if (PAGE_ALERT_SOURCE.equals(page)) buildAlertSourcePage(body);
         else if (PAGE_PHONE_SPEED.equals(page)) buildPhoneSpeedPage(body);
         else buildMainPage(body);
 
@@ -189,9 +191,13 @@ public final class CustomizationActivity extends Activity {
                 Shapes.proxyPatched(), "Proxy",
                 Shapes.playingMediaPatched(), "Follow playing media",
                 Shapes.anyMediaPatched(), "Media apps in navigation"));
-        section(body, PAGE_AUTO, names(
-                Screens.declared(this, org.ungoogled.car.MapsCarAppService.class), "Alert source",
-                Screens.declared(this, org.ungoogled.car.MapsCarAppService.class), "xADAS"));
+        boolean androidAuto = Screens.declared(this, org.ungoogled.car.MapsCarAppService.class);
+        if (androidAuto) {
+            section(body, PAGE_AUTO, Vi.t("Upcoming alerts") + Vi.t(" & ") + Vi.t("Speedometer size"));
+        }
+        if (androidAuto || Shapes.phoneSpeedLimitPatched()) {
+            section(body, PAGE_ALERT_SOURCE, Vi.t("Choose the alert source and manage its access"));
+        }
         if (Shapes.debugLogExportPatched()) {
             LinearLayout row = rowBase("Export debug logs", "Save the last 5 minutes of Maps logs as a ZIP file");
             row.setOnClickListener(v -> captureDebugLog(row));
@@ -276,9 +282,9 @@ public final class CustomizationActivity extends Activity {
         Toast.makeText(context, Vi.t("Could not export debug logs"), Toast.LENGTH_LONG).show();
     }
 
-    private void buildWazeSourceRows(LinearLayout body) {
+    private void buildAlertSourcePage(LinearLayout body) {
         String selectedSource = WazeModSource.selected(this);
-        LinearLayout sourceRow = rowBase("Alert source", alertSourceLabel(selectedSource));
+        LinearLayout sourceRow = rowBase("Choose alert source", alertSourceLabel(selectedSource));
         TextView sourceSub = (TextView) ((LinearLayout) sourceRow.getChildAt(0)).getChildAt(1);
         sourceRow.setOnClickListener(v -> {
             java.util.List<String> packages = WazeModSource.available(this);
@@ -310,6 +316,13 @@ public final class CustomizationActivity extends Activity {
         });
         body.addView(wazeRow);
         wazeSub = (TextView) ((LinearLayout) wazeRow.getChildAt(0)).getChildAt(1);
+
+        if (Screens.declared(this, org.ungoogled.car.MapsCarAppService.class)) {
+            LinearLayout xadasRow = rowBase("Request xADAS permission", XADAS_DESC);
+            xadasRow.setOnClickListener(v -> requestXadas());
+            body.addView(xadasRow);
+            xadasSub = (TextView) ((LinearLayout) xadasRow.getChildAt(0)).getChildAt(1);
+        }
     }
 
     private static String alertSourceLabel(String pkg) {
@@ -325,13 +338,7 @@ public final class CustomizationActivity extends Activity {
         locationRow.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", getPackageName(), null))));
         body.addView(locationRow);
-        buildWazeSourceRows(body);
 
-        // xADAS (Pro): the distance to the vehicle ahead. xADAS asks the user itself once Maps connects.
-        LinearLayout xadasRow = rowBase("Request xADAS permission", XADAS_DESC);
-        xadasRow.setOnClickListener(v -> requestXadas());
-        body.addView(xadasRow);
-        xadasSub = (TextView) ((LinearLayout) xadasRow.getChildAt(0)).getChildAt(1);
         LinearLayout styleRow = rowBase("Style", OverlaySettings.STYLE_LABELS[styleIndex(OverlaySettings.style(this))]);
         TextView styleSub = (TextView) ((LinearLayout) styleRow.getChildAt(0)).getChildAt(1);
         styleRow.setOnClickListener(v -> choose("Style", OverlaySettings.STYLE_LABELS, styleIndex(OverlaySettings.style(this)), which -> {
@@ -416,7 +423,6 @@ public final class CustomizationActivity extends Activity {
                 value -> PhoneSpeedLimit.setAlertScale(this, value));
         addPercentageRow(body, "Speedometer size", OverlaySettings.SCALES, PhoneSpeedLimit.size(this),
                 value -> PhoneSpeedLimit.setSize(this, value));
-        buildWazeSourceRows(body);
     }
 
     private Runnable xadasRequest;
