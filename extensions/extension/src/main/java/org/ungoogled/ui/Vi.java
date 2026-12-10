@@ -27,9 +27,10 @@ public final class Vi {
         p("Motorcycle", "Xe máy");
         p("Applies to the next route", "Áp dụng từ tuyến tiếp theo");
         p("Export debug logs", "Xuất log debug");
-        p("Save the last minute of Maps logs as a ZIP file", "Lưu log của Maps trong 1 phút gần nhất thành tệp ZIP");
+        p("Save the last 5 minutes of Maps logs as a ZIP file", "Lưu log của Maps trong 5 phút gần nhất thành tệp ZIP");
         p("Preparing debug logs…", "Đang thu thập log debug…");
         p("Debug logs saved", "Đã lưu log debug");
+        p("ZIP saved. No Maps logs in the last 5 minutes.", "Đã lưu ZIP. Maps không có dòng log nào trong 5 phút vừa rồi.");
         p("Could not export debug logs", "Không thể xuất log debug");
         p("Power Saving Options", "Tùy chọn tiết kiệm pin");
         p("Speeding chime", "Chuông cảnh báo quá tốc độ");

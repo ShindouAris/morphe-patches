@@ -193,7 +193,7 @@ public final class CustomizationActivity extends Activity {
                 Screens.declared(this, org.ungoogled.car.MapsCarAppService.class), "Alert source",
                 Screens.declared(this, org.ungoogled.car.MapsCarAppService.class), "xADAS"));
         if (Shapes.debugLogExportPatched()) {
-            LinearLayout row = rowBase("Export debug logs", "Save the last minute of Maps logs as a ZIP file");
+            LinearLayout row = rowBase("Export debug logs", "Save the last 5 minutes of Maps logs as a ZIP file");
             row.setOnClickListener(v -> captureDebugLog(row));
             body.addView(row);
         }
@@ -253,16 +253,21 @@ public final class CustomizationActivity extends Activity {
         }
         Context app = getApplicationContext();
         new Thread(() -> {
-            try (OutputStream out = app.getContentResolver().openOutputStream(destination, "wt")) {
-                if (out == null) throw new IOException("Could not open ZIP destination");
-                Files.copy(archive.toPath(), out);
+            boolean hasLogs;
+            try {
+                hasLogs = DebugLogExport.hasLogs(archive);
+                try (OutputStream out = app.getContentResolver().openOutputStream(destination, "wt")) {
+                    if (out == null) throw new IOException("Could not open ZIP destination");
+                    Files.copy(archive.toPath(), out);
+                }
             } catch (IOException | RuntimeException e) {
                 runOnUiThread(() -> reportDebugExportError(app, e));
                 return;
             } finally {
                 archive.delete();
             }
-            runOnUiThread(() -> Toast.makeText(app, Vi.t("Debug logs saved"), Toast.LENGTH_SHORT).show());
+            String message = hasLogs ? "Debug logs saved" : "ZIP saved. No Maps logs in the last 5 minutes.";
+            runOnUiThread(() -> Toast.makeText(app, Vi.t(message), Toast.LENGTH_LONG).show());
         }, "maps-debug-save").start();
     }
 
