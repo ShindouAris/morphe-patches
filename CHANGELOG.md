@@ -1,3 +1,14 @@
+## [1.14.0](https://github.com/ShindouAris/morphe-patches/compare/v1.13.0...v1.14.0) (2026-12-11)
+
+### ✨ New Features
+
+* **waze:** add end-of-speed-limit reports and generated signs ([4ebd2e7](https://github.com/ShindouAris/morphe-patches/commit/4ebd2e72a57adea262b4e0bfcebf877acd22f1e6))
+
+### 🐛 Bug Fixes
+
+* **waze:** close Android Auto reports and share alert selection ([49545d3](https://github.com/ShindouAris/morphe-patches/commit/49545d363b1411c545f67595f8b9752fe4862527))
+* **waze:** respect native camera alert settings ([94ffcc9](https://github.com/ShindouAris/morphe-patches/commit/94ffcc92e982f44a6b2558274a385b2cd94f5f84))
+
 ## [1.13.0](https://github.com/ShindouAris/morphe-patches/compare/v1.12.0...v1.13.0) (2026-12-10)
 
 ### ✨ New Features
