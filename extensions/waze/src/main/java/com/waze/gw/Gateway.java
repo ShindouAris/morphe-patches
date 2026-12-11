@@ -1319,7 +1319,7 @@ public final class Gateway {
                     aaReportCoordinator.clear();
                 }
                 try {
-                    // gq.b() emits Waze's own gt.a close event; no synthetic Back navigation.
+                    // cw.b() emits Waze's own cz.a close event; no synthetic Back navigation.
                     coordinator.getClass().getMethod("b").invoke(coordinator);
                     Log.i(TAG, "Android Auto report screen closed after 10s inactivity");
                 } catch (Throwable error) {
@@ -1535,15 +1535,8 @@ public final class Gateway {
                 Log.w(TAG, "Unknown Android Auto Mod report key " + key);
                 return true;
             }
-            // Match Waze's native successful-send navigation: close the report coordinator after
-            // the explicit leaf tap.  The report itself remains on ModReport's existing async path.
-            if (coordinator != null) {
-                ClassLoader loader = coordinator.getClass().getClassLoader();
-                Class<?> eventClass = Class.forName("com.waze.car_lib.a.cz", true, loader);
-                Object event = eventClass.getField("a").get(null);
-                java.lang.reflect.Method emit = coordinator.getClass().getMethod("J", Object.class);
-                emit.invoke(coordinator, event);
-            }
+            // Waze's Android Auto report coordinator emits the same close event as a stock send.
+            if (coordinator != null) coordinator.getClass().getMethod("b").invoke(coordinator);
         } catch (Throwable error) {
             Log.w(TAG, "Unable to submit Android Auto Mod report " + key, error);
         }
