@@ -31,7 +31,7 @@ final class WazeOverlay implements FrameRelay.Overlay {
     private final WazeOverlayIcons icons;
     private final WazeAlertRail rail;
     private final OverlayPlacement speedometerPlacement = new OverlayPlacement();
-    private final OverlayPlacement railPlacement = new OverlayPlacement();
+    private final OverlayPlacement alertPlacement = new OverlayPlacement();
     private WazeSpeedometer face;
 
     WazeOverlay(AssetManager assets, OverlaySettings settings) {
@@ -84,32 +84,11 @@ final class WazeOverlay implements FrameRelay.Overlay {
         float gap = Math.max(3, 6 * density * scale);
         float signsWidth = waze ? clusterWidth + (average == null ? 0 : gap + diameter) : 0;
 
-        // The cards under it: the optional compact alert, then the vehicle ahead (xADAS).
-        boolean useRail = settings.alertRail;
-        float alertScale = settings.alertScale / 100f;
-        WazeData.Alert alert = useRail ? null : data.alert;
-        String distance = alert == null ? null : distance(alert.distance);
-        float cardHeight = 48 * density * alertScale;
-        float cardWidth = 0;
-        if (alert != null) {
-            digits(cardHeight * 0.5f);
-            cardWidth = cardHeight * 0.2f + cardHeight * 0.75f + cardHeight * 0.2f + paint.measureText(distance) + cardHeight * 0.3f;
-        }
+        // xADAS stays below the speedometer.
         boolean showLead = leadMeters >= 0;
         float leadSize = showLead ? Math.max(diameter * 1.2f, 64) : 0;
-        float width = Math.max(signsWidth, Math.max(cardWidth, leadSize));
-
-        // Where each part starts, from the top of the overlay.
-        float used = clusterHeight;
-        float alertTop = 0, leadTop = 0;
-        if (alert != null) {
-            alertTop = used + (used > 0 ? gap : 0);
-            used = alertTop + cardHeight;
-        }
-        if (showLead) {
-            leadTop = used + (used > 0 ? gap : 0);
-            used = leadTop + leadSize;
-        }
+        float width = Math.max(signsWidth, leadSize);
+        float leadTop = clusterHeight + (showLead && clusterHeight > 0 ? gap : 0);
 
         boolean right = settings.position == OverlaySettings.TOP_RIGHT;
         boolean ignoreSafeZone = settings.ignoreSpeedometerSafeZone;
@@ -117,7 +96,7 @@ final class WazeOverlay implements FrameRelay.Overlay {
         viewport.offset(-area.left, -area.top);
         float margin = 12 * density;
         int boxWidth = (int) Math.ceil(width);
-        int boxHeight = (int) Math.ceil(used);
+        int boxHeight = (int) Math.ceil(leadTop + leadSize);
         // Wide Maps layouts put a column of map controls along the left edge.
         float leftInset = (safe.width() / density >= 720 ? 112 : 12) * density;
         int x = right ? Math.round(viewport.right - margin) - boxWidth : Math.round(viewport.left + leftInset);
@@ -128,8 +107,9 @@ final class WazeOverlay implements FrameRelay.Overlay {
         List<Rect> cards = this.cards;
         OverlayPlacement.Result placement = speedometerPlacement.fit(viewport, requested, right, minimum,
                 Math.round(8 * density), ignoreSafeZone ? Collections.emptyList() : cards);
-        if (useRail && !data.upcoming.isEmpty()) {
-            drawRail(canvas, data.upcoming, area, safe, density, alertScale, !right, cards,
+        int alertPosition = settings.alertPosition;
+        if (alertPosition != OverlaySettings.ALERTS_OFF) {
+            drawAlerts(canvas, data, area, safe, density, alertPosition == OverlaySettings.ALERTS_RIGHT, cards,
                     placement == null ? null : placement.bounds);
         }
         if (placement == null) return;
@@ -151,46 +131,72 @@ final class WazeOverlay implements FrameRelay.Overlay {
             drawLead(canvas, dialLeft, leadTop, leadSize, leadMeters, leadVerdict, data.speed);
         }
 
-        if (alert != null) {
-            float cardLeft = right ? width - cardWidth : 0;
-            RectF card = new RectF(cardLeft, alertTop, cardLeft + cardWidth, alertTop + cardHeight);
-            drawCard(canvas, card, cardHeight, 0xCCE0E0E0);
-            float iconSize = cardHeight * 0.75f;
-            RectF box = new RectF(card.left + cardHeight * 0.2f, card.centerY() - iconSize / 2,
-                    card.left + cardHeight * 0.2f + iconSize, card.centerY() + iconSize / 2);
-            Bitmap icon = icons.alert(alert);
-            if (icon != null) canvas.drawBitmap(icon, null, fit(icon, box), image);
-            digits(cardHeight * 0.5f);
-            paint.setColor(Color.WHITE);
-            paint.setTextAlign(Paint.Align.LEFT);
-            Paint.FontMetrics metrics = paint.getFontMetrics();
-            canvas.drawText(distance, box.right + cardHeight * 0.2f, card.centerY() - (metrics.ascent + metrics.descent) / 2, paint);
-            paint.setTextAlign(Paint.Align.CENTER);
-        }
         canvas.restoreToCount(saved);
     }
 
-    private void drawRail(Canvas canvas, List<WazeData.Alert> alerts, Rect area, Rect safe, float density,
-                          float alertScale, boolean right, List<Rect> cards, Rect speedometerBounds) {
+    private void drawAlerts(Canvas canvas, WazeData data, Rect area, Rect safe, float density,
+                            boolean right, List<Rect> cards, Rect speedometerBounds) {
+        boolean useRail = settings.alertRail;
+        if (useRail ? data.upcoming.isEmpty() : data.alert == null) return;
         int margin = Math.round(12 * density);
         Rect viewport = new Rect(safe);
         viewport.offset(-area.left, -area.top);
         viewport.inset(margin, margin);
+        // Keep obstacle avoidance on the selected side of the map.
+        if (right) viewport.left = viewport.centerX();
+        else viewport.right = viewport.centerX();
         if (viewport.isEmpty()) return;
 
-        float unit = Math.min(density * alertScale, Math.min(viewport.width() / WazeAlertRail.WIDTH,
-                Math.min(viewport.height(), safe.height() * 0.72f) / WazeAlertRail.HEIGHT));
-        int width = (int) Math.ceil(WazeAlertRail.WIDTH * unit);
-        int height = (int) Math.ceil(WazeAlertRail.HEIGHT * unit);
+        float unit = density * settings.alertScale / 100f;
+        String distance = null;
+        float alertWidth, alertHeight;
+        if (useRail) {
+            unit = Math.min(unit, Math.min(viewport.width() / WazeAlertRail.WIDTH,
+                    Math.min(viewport.height(), safe.height() * 0.72f) / WazeAlertRail.HEIGHT));
+            alertWidth = WazeAlertRail.WIDTH * unit;
+            alertHeight = WazeAlertRail.HEIGHT * unit;
+        } else {
+            distance = distance(data.alert.distance);
+            alertHeight = 48 * unit;
+            digits(alertHeight * 0.5f);
+            alertWidth = alertHeight * 1.45f + paint.measureText(distance);
+        }
+        int width = (int) Math.ceil(alertWidth);
+        int height = (int) Math.ceil(alertHeight);
         int left = right ? viewport.right - width : viewport.left;
         int top = viewport.top + (viewport.height() - height) / 2;
         Rect requested = new Rect(left, top, left + width, top + height);
         float minimum = Math.min(1f, density * (OverlaySettings.ALERT_SCALES[0] / 100f) / unit);
-        OverlayPlacement.Result placement = railPlacement.fit(viewport, requested, right, minimum,
+        OverlayPlacement.Result placement = alertPlacement.fit(viewport, requested, right, minimum,
                 Math.round(8 * density), cards, speedometerBounds);
         if (placement == null) return;
-        rail.draw(canvas, alerts, area.left + placement.bounds.left, area.top + placement.bounds.top,
-                unit * placement.scale);
+        int x = area.left + placement.bounds.left;
+        int y = area.top + placement.bounds.top;
+        if (useRail) {
+            rail.draw(canvas, data.upcoming, x, y, unit * placement.scale);
+        } else {
+            int saved = canvas.save();
+            canvas.translate(x, y);
+            canvas.scale(placement.scale, placement.scale);
+            drawAlertCard(canvas, data.alert, distance, alertWidth, alertHeight);
+            canvas.restoreToCount(saved);
+        }
+    }
+
+    private void drawAlertCard(Canvas canvas, WazeData.Alert alert, String distance, float width, float height) {
+        RectF card = new RectF(0, 0, width, height);
+        drawCard(canvas, card, height, 0xCCE0E0E0);
+        float iconSize = height * 0.75f;
+        float padding = height * 0.2f;
+        RectF box = new RectF(padding, card.centerY() - iconSize / 2,
+                padding + iconSize, card.centerY() + iconSize / 2);
+        Bitmap icon = icons.alert(alert);
+        if (icon != null) canvas.drawBitmap(icon, null, fit(icon, box), image);
+        paint.setColor(Color.WHITE);
+        paint.setTextAlign(Paint.Align.LEFT);
+        Paint.FontMetrics metrics = paint.getFontMetrics();
+        canvas.drawText(distance, box.right + padding, card.centerY() - (metrics.ascent + metrics.descent) / 2, paint);
+        paint.setTextAlign(Paint.Align.CENTER);
     }
 
     /** A dark rounded card with a thin rim of [rim]. */

@@ -2,6 +2,7 @@ package org.ungoogled.car;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Canvas;
@@ -12,9 +13,17 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.view.Display;
+import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+
+import org.ungoogled.ui.MediaApps;
+import org.ungoogled.ui.Vi;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -132,7 +141,8 @@ public final class PhoneSpeedLimit implements Application.ActivityLifecycleCallb
         private final int style, position, sizePercent;
         private final OverlayPlacement placement = new OverlayPlacement();
         private final Runnable reposition = this::layout;
-        private boolean closed, showing;
+        private boolean closed, showing, hasData;
+        private Button openSource;
         private int limit, speed = -1;
         private boolean overspeed;
         private float drawDiameter, drawScale;
@@ -150,6 +160,7 @@ public final class PhoneSpeedLimit implements Application.ActivityLifecycleCallb
             position = position(context);
             sizePercent = size(context);
             client = new WazeModClient(context, this);
+            main.post(reposition);
             client.connect();
         }
 
@@ -163,8 +174,12 @@ public final class PhoneSpeedLimit implements Application.ActivityLifecycleCallb
                         : railStyle ? data.upcoming : data.upcomingList;
                 boolean speedChanged = nextLimit != limit || nextSpeed != speed || nextOverspeed != overspeed;
                 boolean alertsChanged = !alerts.equals(nextAlerts);
-                if (!speedChanged && !alertsChanged) return;
-                boolean layoutChanged = (limit >= 10) != (nextLimit >= 10) || alerts.size() != nextAlerts.size();
+                // Waze can report zero before it has a fix. A signs-only overlay cannot show raw speed.
+                boolean nextHasData = nextLimit >= 10 || !nextAlerts.isEmpty()
+                        || (style != OverlaySettings.STYLE_SIGNS && nextSpeed > 0);
+                boolean layoutChanged = hasData != nextHasData || alerts.size() != nextAlerts.size();
+                if (!speedChanged && !alertsChanged && !layoutChanged) return;
+                hasData = nextHasData;
                 limit = nextLimit;
                 speed = nextSpeed;
                 overspeed = nextOverspeed;
@@ -179,13 +194,39 @@ public final class PhoneSpeedLimit implements Application.ActivityLifecycleCallb
             // Use the permission row in Customization, without interrupting the map.
         }
 
+        @Override public void onSourceChanged(String pkg) {
+            main.post(() -> {
+                if (closed) return;
+                removeSourceButton();
+                openSource = createSourceButton(pkg);
+                layout();
+            });
+        }
+
+        private Button createSourceButton(String pkg) {
+            if (pkg == null || !(decor instanceof FrameLayout)) return null;
+            Context context = decor.getContext();
+            Intent launch = context.getPackageManager().getLaunchIntentForPackage(pkg);
+            if (launch == null) return null;
+            Button button = new Button(context);
+            button.setText(String.format(Vi.t("Open %s"), MediaApps.label(context, pkg)));
+            button.setAllCaps(false);
+            button.setSingleLine(true);
+            button.setEllipsize(TextUtils.TruncateAt.END);
+            button.setOnClickListener(v -> {
+                try {
+                    context.startActivity(launch);
+                } catch (ActivityNotFoundException | SecurityException e) {
+                    removeSourceButton();
+                    layout();
+                    Toast.makeText(context, Vi.t("Could not open the alert source"), Toast.LENGTH_SHORT).show();
+                }
+            });
+            return button;
+        }
+
         private void layout() {
             main.removeCallbacks(reposition);
-            if (limit < 10 && alerts.isEmpty()) {
-                hideSpeedometer();
-                alertsOverlay.hide();
-                return;
-            }
             float density = decor.getResources().getDisplayMetrics().density;
             WindowInsets insets = decor.getRootWindowInsets();
             Rect viewport = new Rect(0, 0, decor.getWidth(), decor.getHeight());
@@ -198,7 +239,7 @@ public final class PhoneSpeedLimit implements Application.ActivityLifecycleCallb
             int margin = Math.round(12 * density);
             boolean right = position == 1 || position == 3;
             boolean bottom = position >= 2;
-            List<Rect> visibleCards = MapsViews.cards(decor);
+            List<Rect> visibleCards = MapsViews.cards(decor, openSource);
             if (!cards.equals(visibleCards)) cards = visibleCards;
             Rect speedBounds = layoutSpeedometer(viewport, margin, density, right, bottom);
             alertsOverlay.layout(viewport, margin, density, !right, bottom, speedBounds);
@@ -206,26 +247,78 @@ public final class PhoneSpeedLimit implements Application.ActivityLifecycleCallb
         }
 
         private Rect layoutSpeedometer(Rect viewport, int margin, float density, boolean right, boolean bottom) {
-            if (limit < 10) {
+            if (viewport.isEmpty()) {
                 hideSpeedometer();
+                if (openSource != null) openSource.setVisibility(View.GONE);
                 return null;
             }
             int diameter = Math.round(54 * density * sizePercent / 100f);
             int width = (int) Math.ceil(WazeSpeedometer.width(style, diameter));
             int height = (int) Math.ceil(WazeSpeedometer.height(style, diameter));
             float minimum = Math.min(1, 32 * density / diameter);
-            OverlayPlacement.Result result = placement.fit(viewport, anchor(viewport, margin, width, height, right, bottom),
-                    right, minimum, Math.round(6 * density), cards);
+            int gap = Math.round(6 * density);
+            int footerWidth = 0, footerHeight = 0;
+            if (openSource != null && !hasData) {
+                openSource.measure(View.MeasureSpec.makeMeasureSpec(viewport.width(), View.MeasureSpec.AT_MOST),
+                        View.MeasureSpec.UNSPECIFIED);
+                if (openSource.getMeasuredHeight() + gap < viewport.height()) {
+                    footerWidth = openSource.getMeasuredWidth();
+                    footerHeight = openSource.getMeasuredHeight() + gap;
+                }
+            }
+            Rect requested = anchor(viewport, margin, Math.max(width, footerWidth), height, right, bottom);
+            if (bottom) requested.offset(0, -footerHeight);
+            OverlayPlacement.Result result = placement.fit(viewport, requested, right, minimum, gap, cards,
+                    null, footerWidth, footerHeight);
             if (result == null) {
-                hideSpeedometer();
-                return null;
+                // Keep the speedometer visible at a smaller size when cards fill the viewport.
+                int availableHeight = viewport.height() - footerHeight;
+                float scale = Math.min(minimum, Math.min((float) viewport.width() / width,
+                        (float) availableHeight / height));
+                int fittedWidth = Math.max(footerWidth, Math.min(viewport.width(), (int) Math.ceil(width * scale)));
+                int fittedHeight = Math.min(availableHeight, (int) Math.ceil(height * scale)) + footerHeight;
+                int fittedMargin = Math.min(margin, Math.min(viewport.width() - fittedWidth,
+                        viewport.height() - fittedHeight));
+                result = new OverlayPlacement.Result(anchor(viewport, fittedMargin, fittedWidth, fittedHeight,
+                        right, bottom), scale);
             }
             drawDiameter = diameter;
             drawScale = result.scale;
-            setBounds(result.bounds);
+            int speedWidth = Math.min(result.bounds.width(), (int) Math.ceil(width * drawScale));
+            int speedLeft = right ? result.bounds.right - speedWidth : result.bounds.left;
+            Rect speedBounds = new Rect(speedLeft, result.bounds.top, speedLeft + speedWidth,
+                    result.bounds.bottom - footerHeight);
+            setBounds(speedBounds);
             if (!showing) decor.getOverlay().add(this);
             showing = true;
-            return result.bounds;
+            placeSourceButton(result.bounds, footerWidth, footerHeight, gap, right);
+            return speedBounds;
+        }
+
+        private void placeSourceButton(Rect bounds, int width, int height, int gap, boolean right) {
+            if (openSource == null) return;
+            if (height == 0) {
+                openSource.setVisibility(View.GONE);
+                return;
+            }
+            int left = (right ? bounds.right - width : bounds.left) - decor.getPaddingLeft();
+            int top = bounds.bottom - height + gap - decor.getPaddingTop();
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) openSource.getLayoutParams();
+            if (params == null || params.leftMargin != left || params.topMargin != top
+                    || params.width != width || params.height != height - gap) {
+                params = new FrameLayout.LayoutParams(width, height - gap, Gravity.TOP | Gravity.LEFT);
+                params.leftMargin = left;
+                params.topMargin = top;
+                if (openSource.getParent() == null) ((FrameLayout) decor).addView(openSource, params);
+                else openSource.setLayoutParams(params);
+            }
+            openSource.setVisibility(View.VISIBLE);
+        }
+
+        private void removeSourceButton() {
+            if (openSource == null) return;
+            if (openSource.getParent() == decor) ((FrameLayout) decor).removeView(openSource);
+            openSource = null;
         }
 
         private static Rect anchor(Rect viewport, int margin, int width, int height, boolean right, boolean bottom) {
@@ -245,6 +338,7 @@ public final class PhoneSpeedLimit implements Application.ActivityLifecycleCallb
             client.close();
             hideSpeedometer();
             alertsOverlay.hide();
+            removeSourceButton();
         }
 
         @Override public void draw(Canvas canvas) {
