@@ -179,6 +179,8 @@ public final class Vi {
         p("Speed dial beside the sign", "Đồng hồ tốc độ cạnh biển báo");
         p("Small speed badge on the sign", "Huy hiệu tốc độ nhỏ trên biển báo");
         p("Signs only", "Chỉ biển báo");
+        p("Left", "Bên trái");
+        p("Right", "Bên phải");
         p("Left edge", "Sát mép trái");
         p("Right edge", "Sát mép phải");
         p("Alert position", "Vị trí cảnh báo");

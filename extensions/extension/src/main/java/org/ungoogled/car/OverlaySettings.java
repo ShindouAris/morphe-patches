@@ -21,8 +21,8 @@ public final class OverlaySettings implements SharedPreferences.OnSharedPreferen
 
     public static final String[] ALERT_STYLE_LABELS = {"Rail (V2)", "List (V1)"};
     public static final String ALERT_POSITION_TITLE = "Alert position";
-    public static final String[] ALERT_POSITION_LABELS = {"Off", "Left edge", "Right edge"};
-    static final int ALERTS_OFF = 0, ALERTS_LEFT = 1, ALERTS_RIGHT = 2;
+    public static final String[] ALERT_POSITION_LABELS = {"Automatic", "Left", "Right"};
+    static final int ALERTS_AUTO = 0, ALERTS_LEFT = 1, ALERTS_RIGHT = 2;
     public static final int[] ALERT_SCALES = {40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180};
     static final int DEFAULT_ALERT_SCALE = 80;
 
@@ -35,8 +35,8 @@ public final class OverlaySettings implements SharedPreferences.OnSharedPreferen
     }
 
     public static int alertPosition(Context context) {
-        int position = preferences(context).getInt(ALERT_POSITION, ALERTS_OFF);
-        return position == ALERTS_LEFT || position == ALERTS_RIGHT ? position : ALERTS_OFF;
+        int position = preferences(context).getInt(ALERT_POSITION, ALERTS_AUTO);
+        return position == ALERTS_LEFT || position == ALERTS_RIGHT ? position : ALERTS_AUTO;
     }
 
     public static void setAlertPosition(Context context, int position) {
