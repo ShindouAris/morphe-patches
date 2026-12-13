@@ -1,3 +1,9 @@
+## [1.15.0](https://github.com/ShindouAris/morphe-patches/compare/v1.14.1...v1.15.0) (2026-12-13)
+
+### ✨ New Features
+
+* **maps:** improve phone speed overlay and alert positioning ([a801b34](https://github.com/ShindouAris/morphe-patches/commit/a801b3428d3ae6bacb6efd8377d689b81f6ded68))
+
 ## [1.14.1](https://github.com/ShindouAris/morphe-patches/compare/v1.14.0...v1.14.1) (2026-12-12)
 
 ### 🐛 Bug Fixes
