@@ -146,6 +146,7 @@ public final class Vi {
         p("Open %s", "Mở %s");
         p("Could not open the alert source", "Không thể mở ứng dụng nguồn cảnh báo");
         p("Upcoming alerts", "Cảnh báo phía trước");
+        p(" min", " phút");
         p("Alert size", "Cỡ cảnh báo");
         p("Auto-fit speedometer", "Tự thu nhỏ ô tốc độ");
         p("Shrinks the speedometer when there is less room", "Thu nhỏ ô tốc độ khi vùng hiển thị thiếu chỗ");
