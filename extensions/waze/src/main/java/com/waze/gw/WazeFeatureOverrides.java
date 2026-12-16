@@ -308,6 +308,7 @@ final class WazeFeatureOverrides {
     };
     private static final String ALERT_MAX_TRIGGER_TIME ="CONFIG_VALUE_ALERTS_MAX_TRIGGER_TIME_ENABLED";
     private static final String BACKGROUND_TIMEOUT_MS = "CONFIG_VALUE_POWER_BACKGROUND_TIMEOUT_MS";
+    private static final String INSIGHTS_API_ENABLED = "CONFIG_VALUE_INSIGHTS_INFRA_INSIGHTS_API_ENABLED";
 
     /** Sponsored pins, in-car ads, ad tracking and the promotional splash screens Waze's server can switch on. */
     private static final Object[][] ADS_OFF = {
@@ -360,6 +361,8 @@ final class WazeFeatureOverrides {
         changed |= pinConfig(prefs, Gateway.pref("camera_sound_any_speed", false), CAMERA_SOUND_ANY_SPEED, Boolean.TRUE);
         changed |= pinConfig(prefs, Gateway.pref("keep_background_long", false), BACKGROUND_TIMEOUT_MS,
                 Long.valueOf(Gateway.prefInt("background_minutes", 30) * 60000L));
+        // Keep S2-cell insights feed active so background sessions without a rendered map still receive alerts.
+        changed |= pinConfig(prefs, true, INSIGHTS_API_ENABLED, Boolean.TRUE);
         boolean ads = Gateway.pref("block_ads", false);
         for (Object[] entry : ADS_OFF) changed |= pinConfig(prefs, ads, (String) entry[0], entry[1]);
         boolean telemetry = Gateway.pref("block_telemetry", false);
