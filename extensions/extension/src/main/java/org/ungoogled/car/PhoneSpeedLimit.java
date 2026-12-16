@@ -17,6 +17,33 @@ public final class PhoneSpeedLimit implements Application.ActivityLifecycleCallb
     private static final String SIZE = "phone_speed_limit_size";
     private static final String ALERT_RAIL = "phone_alert_rail";
     private static final String ALERT_SCALE = "phone_alert_scale";
+    public static final int STYLE_STACK_VERTICAL = 10;
+    public static final int STYLE_PILL_VERTICAL = 11;
+    public static final int STYLE_ARC_OVERLAP = 12;
+    public static final int STYLE_PILL_HORIZONTAL = 13;
+    public static final int STYLE_CAP_COMPACT = 14;
+    public static final int[] STYLES = {
+            OverlaySettings.STYLE_SIGNS,
+            OverlaySettings.STYLE_BADGE,
+            OverlaySettings.STYLE_DIAL,
+            OverlaySettings.STYLE_INTEGRATED,
+            STYLE_PILL_VERTICAL,
+            STYLE_STACK_VERTICAL,
+            STYLE_ARC_OVERLAP,
+            STYLE_PILL_HORIZONTAL,
+            STYLE_CAP_COMPACT,
+    };
+    public static final String[] STYLE_LABELS = {
+            "Signs only",
+            "Small speed badge on the sign",
+            "Speed dial beside the sign",
+            "Speedometer with alerts (V3)",
+            "Vertical pill (unified)",
+            "Vertical stack (limit over speed)",
+            "Arc dial with overlapping limit",
+            "Horizontal pill (unified)",
+            "Compact ring with top limit cap",
+    };
     public static final String[] POSITION_LABELS = {"Top left", "Top right", "Bottom left", "Bottom right"};
     private static boolean installed;
     private Activity maps;
@@ -43,9 +70,14 @@ public final class PhoneSpeedLimit implements Application.ActivityLifecycleCallb
 
     public static int style(Context context) {
         int value = WazeModSource.preferences(context).getInt(STYLE, OverlaySettings.STYLE_SIGNS);
-        return value == OverlaySettings.STYLE_DIAL || value == OverlaySettings.STYLE_BADGE
-                || value == OverlaySettings.STYLE_INTEGRATED
-                ? value : OverlaySettings.STYLE_SIGNS;
+        for (int candidate : STYLES) {
+            if (candidate == value) return value;
+        }
+        return OverlaySettings.STYLE_SIGNS;
+    }
+
+    static boolean showsSpeed(int style) {
+        return style != OverlaySettings.STYLE_SIGNS;
     }
 
     public static void setStyle(Context context, int value) {

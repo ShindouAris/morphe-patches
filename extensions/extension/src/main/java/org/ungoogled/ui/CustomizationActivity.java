@@ -405,6 +405,7 @@ public final class CustomizationActivity extends Activity {
         addChoiceRow(body, "Position", PhoneSpeedLimit.POSITION_LABELS, PhoneSpeedLimit.position(this),
                 which -> PhoneSpeedLimit.setPosition(this, which));
         LinearLayout alerts = addSpeedometerStyle(body, PhoneSpeedLimit.style(this),
+                PhoneSpeedLimit.STYLES, PhoneSpeedLimit.STYLE_LABELS,
                 style -> PhoneSpeedLimit.setStyle(this, style));
         addChoiceRow(alerts, "Upcoming alerts", OverlaySettings.ALERT_STYLE_LABELS, PhoneSpeedLimit.alertRail(this) ? 0 : 1,
                 which -> PhoneSpeedLimit.setAlertRail(this, which == 0));
@@ -494,11 +495,15 @@ public final class CustomizationActivity extends Activity {
 
     /** Hide the independent overlay's controls without changing its saved preferences. */
     private LinearLayout addSpeedometerStyle(LinearLayout body, int style, Choice apply) {
+        return addSpeedometerStyle(body, style, OverlaySettings.STYLES, OverlaySettings.STYLE_LABELS, apply);
+    }
+
+    private LinearLayout addSpeedometerStyle(LinearLayout body, int style, int[] styles, String[] labels, Choice apply) {
         LinearLayout alerts = new LinearLayout(this);
         alerts.setOrientation(LinearLayout.VERTICAL);
         alerts.setVisibility(style == OverlaySettings.STYLE_INTEGRATED ? View.GONE : View.VISIBLE);
-        addChoiceRow(body, "Style", OverlaySettings.STYLE_LABELS, styleIndex(style), which -> {
-            int selected = OverlaySettings.STYLES[which];
+        addChoiceRow(body, "Style", labels, styleIndex(styles, style), which -> {
+            int selected = styles[which];
             apply.chosen(selected);
             alerts.setVisibility(selected == OverlaySettings.STYLE_INTEGRATED ? View.GONE : View.VISIBLE);
         });
@@ -506,8 +511,8 @@ public final class CustomizationActivity extends Activity {
         return alerts;
     }
 
-    private static int styleIndex(int style) {
-        for (int i = 0; i < OverlaySettings.STYLES.length; i++) if (OverlaySettings.STYLES[i] == style) return i;
+    private static int styleIndex(int[] styles, int style) {
+        for (int i = 0; i < styles.length; i++) if (styles[i] == style) return i;
         return 0;
     }
 

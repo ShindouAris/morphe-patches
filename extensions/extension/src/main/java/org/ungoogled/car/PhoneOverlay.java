@@ -44,6 +44,7 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
     private final OverlayPlacement alertPlacement = new OverlayPlacement();
     private final Rect viewport = new Rect();
     private final ViewTreeObserver.OnGlobalLayoutListener layoutListener = this::scheduleLayout;
+    private final ViewTreeObserver.OnPreDrawListener preDrawListener = () -> syncNativeSpeedVisibility(true);
     private final Runnable repositionTask = this::reposition;
     private final int style, position, slop;
     private final float density, diameter, alertScale;
@@ -56,6 +57,9 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
     private float speedScale, alertUnit;
     private boolean closed, scheduled;
     private Button openSource;
+    private View concealedSpeedCard;
+    private float concealedNativeAlpha = 1f;
+    private float appliedSpeedAlpha = -1f;
     private View dragging;
     private float downX, downY, startX, startY;
     private boolean moved;
@@ -108,6 +112,7 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
         }
         decor.addView(this, LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
         decor.getViewTreeObserver().addOnGlobalLayoutListener(layoutListener);
+        decor.getViewTreeObserver().addOnPreDrawListener(preDrawListener);
         client = new WazeModClient(context, this);
         client.connect();
         scheduleLayout();
@@ -122,18 +127,23 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
         main.post(() -> {
             if (closed) return;
             WazeData next = snapshot == null ? WazeData.NONE : snapshot;
+            boolean wasConcealing = shouldConcealNativeSpeed();
             boolean speedChanged = next.limit != data.limit || next.speed != data.speed || next.overspeed != data.overspeed;
             boolean sourceChanged = hasData(data) != hasData(next);
             boolean jamChanged = next.jamLevel != data.jamLevel;
             boolean integratedChanged = integrated != null && !next.nearest.equals(data.nearest);
             data = next;
+            boolean nowConcealing = shouldConcealNativeSpeed();
+            if (wasConcealing != nowConcealing) {
+                syncNativeSpeedVisibility(false);
+            }
             if (speedChanged || integratedChanged) speedView.invalidate();
             if (integrated != null) {
-                if (sourceChanged) scheduleLayout();
+                if (sourceChanged || wasConcealing != nowConcealing) scheduleLayout();
                 return;
             }
             List<WazeData.Alert> entries = visibleAlerts();
-            if (sourceChanged || entries.size() != alerts.size()) {
+            if (sourceChanged || wasConcealing != nowConcealing || entries.size() != alerts.size()) {
                 scheduleLayout();
             } else if (jamChanged || !entries.equals(alerts)) {
                 alerts = entries;
@@ -144,7 +154,54 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
 
     private boolean hasData(WazeData snapshot) {
         return snapshot.limit >= 10 || !snapshot.upcomingList.isEmpty()
-                || (style != OverlaySettings.STYLE_SIGNS && snapshot.speed > 0);
+                || (PhoneSpeedLimit.showsSpeed(style) && snapshot.speed > 0);
+    }
+
+    private boolean shouldConcealNativeSpeed() {
+        return PhoneSpeedLimit.showsSpeed(style) && hasData(data);
+    }
+
+    private boolean syncNativeSpeedVisibility(boolean fromPreDraw) {
+        if (closed) return true;
+        if (!shouldConcealNativeSpeed()) {
+            boolean hadCard = concealedSpeedCard != null;
+            restoreNativeSpeedCard();
+            if (fromPreDraw && hadCard) {
+                scheduleLayout();
+            }
+            return true;
+        }
+        View card = MapsViews.nativeSpeedCard(decor);
+        if (card != concealedSpeedCard) {
+            restoreNativeSpeedCard();
+            concealedSpeedCard = card;
+            concealedNativeAlpha = card != null ? card.getAlpha() : 1f;
+            appliedSpeedAlpha = -1f;
+            if (fromPreDraw) {
+                scheduleLayout();
+            }
+        }
+        if (concealedSpeedCard != null) {
+            float current = concealedSpeedCard.getAlpha();
+            if (current != appliedSpeedAlpha && current > 0f) {
+                concealedNativeAlpha = current;
+            }
+            appliedSpeedAlpha = 0f;
+            if (current != 0f) {
+                concealedSpeedCard.setAlpha(0f);
+            }
+        }
+        return true;
+    }
+
+    private void restoreNativeSpeedCard() {
+        if (concealedSpeedCard != null) {
+            if (concealedSpeedCard.getAlpha() == appliedSpeedAlpha) {
+                concealedSpeedCard.setAlpha(concealedNativeAlpha);
+            }
+            concealedSpeedCard = null;
+            appliedSpeedAlpha = -1f;
+        }
     }
 
     @Override public void onAccessNeeded(Intent request) {
@@ -194,6 +251,8 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
     void close() {
         closed = true;
         decor.getViewTreeObserver().removeOnGlobalLayoutListener(layoutListener);
+        decor.getViewTreeObserver().removeOnPreDrawListener(preDrawListener);
+        restoreNativeSpeedCard();
         main.removeCallbacksAndMessages(null);
         client.close();
         decor.removeView(this);
@@ -218,10 +277,11 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
         }
         viewport.offset(-getLeft(), -getTop());
         if (!viewport.intersect(0, 0, getWidth(), getHeight())) return;
+        syncNativeSpeedVisibility(false);
         String suffix = orientation();
         boolean manual = prefs.contains(SPEED_X + suffix);
         if (!manual || (integrated == null && !data.upcomingList.isEmpty() && !prefs.contains(DOCK + suffix))) {
-            List<Rect> visible = MapsViews.cards(decor, this);
+            List<Rect> visible = MapsViews.cards(decor, this, shouldConcealNativeSpeed() ? concealedSpeedCard : null);
             for (Rect card : visible) card.offset(-getLeft(), -getTop());
             if (!cards.equals(visible)) cards = visible;
         }

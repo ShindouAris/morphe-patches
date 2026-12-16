@@ -192,6 +192,11 @@ public final class Vi {
         p("Small speed badge on the sign", "Huy hiệu tốc độ nhỏ trên biển báo");
         p("Signs only", "Chỉ biển báo");
         p("Speedometer with alerts (V3)", "Đồng hồ tích hợp cảnh báo (V3)");
+        p("Vertical pill (unified)", "Mẫu B · Viên thuốc dọc liền khối");
+        p("Vertical stack (limit over speed)", "Mẫu A · Cột dọc khít");
+        p("Arc dial with overlapping limit", "Mẫu C · Đồng hồ vòng cung + biển góc");
+        p("Horizontal pill (unified)", "Mẫu D · Viên thuốc ngang liền khối");
+        p("Compact ring with top limit cap", "Mẫu E · Vòng tròn hợp nhất tối giản");
         p("Left", "Bên trái");
         p("Right", "Bên phải");
         p("Left edge", "Sát mép trái");

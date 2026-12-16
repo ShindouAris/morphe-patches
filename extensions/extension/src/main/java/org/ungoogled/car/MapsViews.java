@@ -92,6 +92,24 @@ final class MapsViews {
         return null;
     }
 
+    private static View findShownControl(View root, String name) {
+        int id = controlId(root, name);
+        return id == 0 ? null : findShownById(root, id);
+    }
+
+    private static View findShownById(View view, int id) {
+        if (!view.isShown()) return null;
+        if (view.getId() == id) return view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View match = findShownById(group.getChildAt(i), id);
+                if (match != null) return match;
+            }
+        }
+        return null;
+    }
+
     private static int controlId(View root, String name) {
         return root == null ? 0 : root.getResources().getIdentifier(name, "id", root.getContext().getPackageName());
     }
@@ -189,19 +207,82 @@ final class MapsViews {
 
     /** The cards on screen. */
     static List<Rect> cards(View root) {
-        return cards(root, null);
+        return cards(root, null, null);
     }
 
     static List<Rect> cards(View root, View excluded) {
+        return cards(root, excluded, null);
+    }
+
+    static List<Rect> cards(View root, View excluded, View alsoExcluded) {
         if (root == null || root.getWidth() == 0 || root.getHeight() == 0) return Collections.emptyList();
         long rootArea = (long) root.getWidth() * root.getHeight();
         List<Rect> cards = new ArrayList<>();
-        cards(root, excluded, rootArea / 200, rootArea * 98 / 100, cards);
+        cards(root, excluded, alsoExcluded, rootArea / 200, rootArea * 98 / 100, cards);
         return cards;
     }
 
-    private static void cards(View view, View excluded, long minArea, long maxArea, List<Rect> out) {
-        if (view == excluded || !view.isShown() || view instanceof android.view.SurfaceView
+    static View nativeSpeedCard(View root) {
+        View wrapper = findControl(root, "map_buttons_view_speed_limit");
+        View scope = wrapper != null ? wrapper : root;
+        View speed = findShownControl(scope, "speedometer");
+        if (speed == null) speed = findControl(scope, "speedometer");
+        int limitId = controlId(root, "speed_limit");
+        if (speed != null) {
+            View common = limitId != 0 ? ancestorContaining(speed, limitId, wrapper, root, 4) : null;
+            if (common != null) return common;
+            View paintedCard = nearestPaintedAncestor(speed, wrapper, root, 3);
+            if (paintedCard != null) return paintedCard;
+            return wrapper != null ? wrapper : speed;
+        }
+        if (limitId != 0) {
+            View limit = findShownControl(scope, "speed_limit");
+            if (limit == null) limit = findControl(scope, "speed_limit");
+            if (limit != null) {
+                View paintedCard = nearestPaintedAncestor(limit, wrapper, root, 3);
+                if (paintedCard != null) return paintedCard;
+                return wrapper != null ? wrapper : limit;
+            }
+        }
+        return wrapper;
+    }
+
+    private static View ancestorContaining(View start, int targetId, View stop, View root, int maxDepth) {
+        View candidate = parentView(start);
+        for (int depth = 1; depth <= maxDepth && candidate != null && candidate != stop && candidate != root; depth++) {
+            if (!withinCardBounds(candidate, root)) break;
+            if (candidate.findViewById(targetId) != null) return candidate;
+            candidate = parentView(candidate);
+        }
+        return null;
+    }
+
+    private static View nearestPaintedAncestor(View start, View stop, View root, int maxDepth) {
+        View candidate = start;
+        for (int depth = 0; depth <= maxDepth && candidate != null && candidate != stop && candidate != root; depth++) {
+            if (!withinCardBounds(candidate, root)) break;
+            if (painted(candidate)) return candidate;
+            candidate = parentView(candidate);
+        }
+        return null;
+    }
+
+    private static boolean withinCardBounds(View view, View root) {
+        if (root.getWidth() <= 0 || root.getHeight() <= 0 || view.getWidth() <= 0 || view.getHeight() <= 0) {
+            return true;
+        }
+        long rootArea = (long) root.getWidth() * root.getHeight();
+        long area = (long) view.getWidth() * view.getHeight();
+        return area <= rootArea / 6;
+    }
+
+    private static View parentView(View view) {
+        return view.getParent() instanceof View ? (View) view.getParent() : null;
+    }
+
+    private static void cards(View view, View excluded, View alsoExcluded, long minArea, long maxArea, List<Rect> out) {
+        if (view == excluded || view == alsoExcluded || !view.isShown()
+                || view instanceof android.view.SurfaceView
                 || view instanceof android.view.TextureView) {
             return;
         }
@@ -214,7 +295,9 @@ final class MapsViews {
         }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) cards(group.getChildAt(i), excluded, minArea, maxArea, out);
+            for (int i = 0; i < group.getChildCount(); i++) {
+                cards(group.getChildAt(i), excluded, alsoExcluded, minArea, maxArea, out);
+            }
         }
     }
 
