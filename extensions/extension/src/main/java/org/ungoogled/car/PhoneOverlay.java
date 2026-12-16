@@ -55,6 +55,8 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
     private WazeAlertRail.Layout alertLayout;
     private float speedScale, alertUnit;
     private boolean closed, scheduled;
+    private String sourcePkg;
+    private String startupState = "";
     private Button openSource;
     private View dragging;
     private float downX, downY, startX, startY;
@@ -88,7 +90,8 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
                     if (integrated.draw(canvas, 0, diameter, data, 2)) {
                         postInvalidateOnAnimation();
                     }
-                    if (collapsing && integrated.visibleHeight(diameter) <= diameter && openSource != null && !hasData(data)) {
+                    if (collapsing && integrated.visibleHeight(diameter) <= diameter && openSource != null && !hasData(data)
+                            && !"running".equals(startupState)) {
                         scheduleLayout();
                     }
                 }
@@ -108,7 +111,7 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
         }
         decor.addView(this, LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
         decor.getViewTreeObserver().addOnGlobalLayoutListener(layoutListener);
-        client = new WazeModClient(context, this);
+        client = new WazeModClient(context, this, true);
         client.connect();
         scheduleLayout();
     }
@@ -154,14 +157,33 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
     @Override public void onSourceChanged(String pkg) {
         main.post(() -> {
             if (closed) return;
+            sourcePkg = pkg;
             removeSourceButton();
             openSource = createSourceButton(pkg);
             if (openSource != null) {
                 openSource.setVisibility(GONE);
+                updateSourceButtonText();
                 addView(openSource);
             }
             scheduleLayout();
         });
+    }
+
+    @Override public void onStartupState(String state) {
+        String next = state == null ? "" : state;
+        main.post(() -> {
+            if (closed || next.equals(startupState)) return;
+            startupState = next;
+            updateSourceButtonText();
+            scheduleLayout();
+        });
+    }
+
+    private void updateSourceButtonText() {
+        if (openSource == null || sourcePkg == null) return;
+        String label = MediaApps.label(decor.getContext(), sourcePkg);
+        String template = "starting".equals(startupState) ? "Starting %s…" : "Open %s";
+        openSource.setText(String.format(Vi.t(template), label));
     }
 
     private Button createSourceButton(String pkg) {
@@ -240,7 +262,8 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
                 : IntegratedSpeedometer.height(diameter, 2));
         int gap = Math.round(6 * density);
         int footerWidth = 0, footerHeight = 0;
-        if (openSource != null && !hasData(data)
+        boolean hideForRunning = "running".equals(startupState);
+        if (openSource != null && !hasData(data) && !hideForRunning
                 && (integrated == null || integrated.visibleHeight(diameter) <= diameter)) {
             openSource.measure(MeasureSpec.makeMeasureSpec(viewport.width(), MeasureSpec.AT_MOST),
                     MeasureSpec.UNSPECIFIED);

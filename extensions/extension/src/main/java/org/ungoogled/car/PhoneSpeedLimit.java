@@ -17,6 +17,8 @@ public final class PhoneSpeedLimit implements Application.ActivityLifecycleCallb
     private static final String SIZE = "phone_speed_limit_size";
     private static final String ALERT_RAIL = "phone_alert_rail";
     private static final String ALERT_SCALE = "phone_alert_scale";
+    static final String AUTO_START_WAZE = "phone_auto_start_waze";
+    static final String MUTE_BACKGROUND_WAZE = "phone_mute_background_waze";
     public static final String[] POSITION_LABELS = {"Top left", "Top right", "Bottom left", "Bottom right"};
     private static boolean installed;
     private Activity maps;
@@ -77,6 +79,22 @@ public final class PhoneSpeedLimit implements Application.ActivityLifecycleCallb
 
     public static void setAlertScale(Context context, int value) {
         WazeModSource.preferences(context).edit().putInt(ALERT_SCALE, OverlaySettings.clampAlertScale(value)).apply();
+    }
+
+    public static boolean autoStartWaze(Context context) {
+        return WazeModSource.preferences(context).getBoolean(AUTO_START_WAZE, true);
+    }
+
+    public static void setAutoStartWaze(Context context, boolean enabled) {
+        WazeModSource.preferences(context).edit().putBoolean(AUTO_START_WAZE, enabled).apply();
+    }
+
+    public static boolean muteBackgroundWaze(Context context) {
+        return WazeModSource.preferences(context).getBoolean(MUTE_BACKGROUND_WAZE, false);
+    }
+
+    public static void setMuteBackgroundWaze(Context context, boolean enabled) {
+        WazeModSource.preferences(context).edit().putBoolean(MUTE_BACKGROUND_WAZE, enabled).apply();
     }
 
     public static void install(Context context) {

@@ -317,6 +317,22 @@ public final class CustomizationActivity extends Activity {
         body.addView(wazeRow);
         wazeSub = (TextView) ((LinearLayout) wazeRow.getChildAt(0)).getChildAt(1);
 
+        Switch autoStartWaze = new Switch(this);
+        autoStartWaze.setChecked(PhoneSpeedLimit.autoStartWaze(this));
+        autoStartWaze.setOnCheckedChangeListener((button, checked) -> PhoneSpeedLimit.setAutoStartWaze(this, checked));
+        body.addView(toggleRow(
+                "Auto-start Waze Mod in background",
+                "Starts patched Waze Mod silently when Maps opens and stops it after leaving Maps. Allow Location all the time for Waze.",
+                autoStartWaze));
+
+        Switch muteBackgroundWaze = new Switch(this);
+        muteBackgroundWaze.setChecked(PhoneSpeedLimit.muteBackgroundWaze(this));
+        muteBackgroundWaze.setOnCheckedChangeListener((button, checked) -> PhoneSpeedLimit.setMuteBackgroundWaze(this, checked));
+        body.addView(toggleRow(
+                "Mute Waze Mod in background",
+                "Silences all Waze voices and alerts while Waze runs in the background for Maps",
+                muteBackgroundWaze));
+
         if (Screens.declared(this, org.ungoogled.car.MapsCarAppService.class)) {
             LinearLayout xadasRow = rowBase("Request xADAS permission", XADAS_DESC);
             xadasRow.setOnClickListener(v -> requestXadas());
