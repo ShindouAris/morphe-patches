@@ -327,9 +327,24 @@ public final class CustomizationActivity extends Activity {
                     || wazeAccess == org.ungoogled.car.AccessCheck.NOT_ALLOWED)) wazeRow.performClick();
         });
         autoStartRow = toggleRow("Auto-start Waze Mod in background",
-                "Start Waze when Maps opens on the phone. Only sessions started by Maps stop automatically.",
+                "Start Waze when Maps opens on the phone or Android Auto. Only sessions started by Maps stop automatically.",
                 autoStartWaze);
         body.addView(autoStartRow);
+
+        wazeLocationRow = rowBase("Waze Mod background location", "");
+        wazeLocationRow.setVisibility(View.GONE);
+        wazeLocationSub = (TextView) ((LinearLayout) wazeLocationRow.getChildAt(0)).getChildAt(1);
+        wazeLocationRow.setOnClickListener(v -> {
+            String host = WazeModSource.host(this);
+            if (!WazeModSource.isWaze(host)) return;
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", host, null)));
+            } catch (android.content.ActivityNotFoundException | SecurityException e) {
+                Toast.makeText(this, Vi.t("Could not open app settings"), Toast.LENGTH_SHORT).show();
+            }
+        });
+        body.addView(wazeLocationRow);
 
         Switch muteBackgroundWaze = new Switch(this);
         muteBackgroundWaze.setChecked(PhoneSpeedLimit.muteBackgroundWaze(this));
@@ -470,6 +485,8 @@ public final class CustomizationActivity extends Activity {
 
     private TextView wazeSub, xadasSub;
     private View autoStartRow, muteWazeRow;
+    private LinearLayout wazeLocationRow;
+    private TextView wazeLocationSub;
     private int wazeAccess;
     private Switch autoStartWaze;
     private boolean updatingWazeSwitch;
@@ -477,9 +494,28 @@ public final class CustomizationActivity extends Activity {
     private static final String WAZE_DESC = "Lets Maps read speed, speed limit and alerts from Waze Mod";
     private static final String XADAS_DESC = "Distance to the vehicle ahead. In xADAS Pro turn on sharing with other apps, then allow Maps";
 
+    private void refreshWazeLocation() {
+        String host = WazeModSource.host(this);
+        if (!WazeModSource.isWaze(host)) {
+            wazeLocationRow.setVisibility(View.GONE);
+            return;
+        }
+        PackageManager pm = getPackageManager();
+        boolean background = pm.checkPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION, host)
+                == PackageManager.PERMISSION_GRANTED;
+        boolean precise = pm.checkPermission(Manifest.permission.ACCESS_FINE_LOCATION, host)
+                == PackageManager.PERMISSION_GRANTED;
+        String status = !background ? "Tap to open Permissions > Location and select Allow all the time for Waze Mod."
+                : !precise ? "Background location allowed. Tap to enable precise location for Waze Mod."
+                : "Allowed all the time with precise location";
+        wazeLocationSub.setText(Vi.t(status) + "\n" + host);
+        wazeLocationRow.setVisibility(View.VISIBLE);
+    }
+
     /** Asks Waze Mod and xADAS whether Maps is allowed, and shows the answers under their rows. */
     private void refreshAccess() {
         if (wazeSub == null) return;
+        refreshWazeLocation();
         String source = WazeModSource.selected(this);
         boolean waze = source.isEmpty() || WazeModSource.isWaze(source);
         wazeAccess = org.ungoogled.car.AccessCheck.PENDING;

@@ -42,7 +42,7 @@ public final class WazeModSource {
         return packages;
     }
 
-    static String host(Context context) {
+    public static String host(Context context) {
         String selected = selected(context);
         if (VIETMAP.equals(selected)) return VietmapWidget.available(context) ? VIETMAP : null;
         if (!selected.isEmpty()) return offersDataApi(context, selected) ? selected : null;

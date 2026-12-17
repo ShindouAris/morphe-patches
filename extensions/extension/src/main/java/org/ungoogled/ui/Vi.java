@@ -128,6 +128,13 @@ public final class Vi {
 
         // Android Auto.
         p("Background location for Android Auto", "Vị trí nền cho Android Auto");
+        p("Waze Mod background location", "Vị trí nền của Waze Mod");
+        p("Tap to open Permissions > Location and select Allow all the time for Waze Mod.",
+                "Chưa cấp vị trí nền. Chạm để mở cài đặt Waze Mod, chọn Quyền > Vị trí > Luôn cho phép.");
+        p("Background location allowed. Tap to enable precise location for Waze Mod.",
+                "Đã cấp vị trí nền. Chạm để bật vị trí chính xác cho Waze Mod.");
+        p("Allowed all the time with precise location", "Đã cấp vị trí chính xác và luôn cho phép");
+        p("Could not open app settings", "Không thể mở cài đặt ứng dụng");
         p("In Android settings, open Permissions > Location. Choose Allow all the time and enable precise location.",
                 "Trong cài đặt Android, mở Quyền > Vị trí. Chọn Luôn cho phép và bật Vị trí chính xác.");
         p("Flash red border when speeding", "Nháy viền đỏ khi quá tốc độ");
@@ -157,8 +164,12 @@ public final class Vi {
         p("Open %s", "Mở %s");
         p("Starting %s…", "Đang khởi động %s…");
         p("Auto-start Waze Mod in background", "Tự động chạy Waze Mod ngầm");
-        p("Start Waze when Maps opens on the phone. Only sessions started by Maps stop automatically.",
-                "Tự mở Waze khi vào Maps trên điện thoại. Chỉ tự dừng phiên do Maps mở.");
+        p("Start Waze when Maps opens on the phone or Android Auto. Only sessions started by Maps stop automatically.",
+                "Tự mở Waze khi vào Maps trên điện thoại hoặc Android Auto. Chỉ tự dừng phiên do Maps mở.");
+        p("Open Waze Mod for Android Auto alerts", "Mở Waze Mod để nhận cảnh báo trên Android Auto");
+        p("Allow location access in Waze Mod when parked", "Khi đã đỗ xe, hãy cấp quyền vị trí cho Waze Mod");
+        p("Waze Mod could not start automatically. Tap when parked to open it.",
+                "Waze Mod không thể tự khởi động. Khi đã đỗ xe, chạm để mở ứng dụng.");
         p("Mute Waze Mod in background", "Tắt tiếng Waze Mod khi chạy ngầm");
         p("Silence only the Waze session started by Maps", "Chỉ tắt tiếng phiên Waze do Maps mở");
         p("Read only · Tap to allow background startup", "Chỉ đọc · Chạm để cấp quyền chạy nền");

@@ -1,5 +1,6 @@
 package org.ungoogled.car;
 
+import android.app.AppOpsManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -18,6 +19,7 @@ import androidx.annotation.NonNull;
 import androidx.car.app.AppManager;
 import androidx.car.app.CarContext;
 import androidx.car.app.CarToast;
+import androidx.car.app.HostInfo;
 import androidx.car.app.Screen;
 import androidx.car.app.SurfaceCallback;
 import androidx.car.app.SurfaceContainer;
@@ -50,6 +52,9 @@ final class MapsCarScreen extends Screen {
     private final ProjectionHost maps;
     private final MapsCarNavigation guidance;
     private final WazeModClient waze;
+    private final Runnable reconnectWaze;
+    private boolean wazeNoticeShown;
+    private boolean destroyed;
     private final XadasClient xadas;
     private final OverlaySettings settings;
     private final WazeOverlay overlay;
@@ -119,7 +124,28 @@ final class MapsCarScreen extends Screen {
             overspeedBorder.draw(canvas, area);
             return overlay.draw(canvas, area, safe, density);
         });
+        // Keep the session tied to the root screen, not the surface: changing split-screen
+        // layout or opening search can recreate the surface while Maps is still running.
         waze = new WazeModClient(context, new WazeModClient.Listener() {
+            private String source;
+
+            @Override public void onSourceChanged(String pkg) {
+                source = pkg;
+                main.post(MapsCarScreen.this::clearWazeNotice);
+            }
+
+            @Override public void onStartupState(String state) {
+                String pkg = source;
+                if (!WazeModSource.isWaze(pkg)) return;
+                if ("consent_required".equals(state)) {
+                    main.post(() -> askAccess(WazeModSource.requestAccess(pkg)));
+                } else if ("start_blocked".equals(state) || "permission_required".equals(state)) {
+                    main.post(() -> offerWazeLaunch(pkg, "permission_required".equals(state)));
+                } else if ("running".equals(state) || "off".equals(state)) {
+                    main.post(MapsCarScreen.this::clearWazeNotice);
+                }
+            }
+
             @Override
             public void onData(WazeData data) {
                 overlay.set(data);
@@ -130,7 +156,11 @@ final class MapsCarScreen extends Screen {
             public void onAccessNeeded(Intent request) {
                 main.post(() -> askAccess(request));
             }
-        });
+        }, isAndroidAutoHost(context));
+        reconnectWaze = () -> {
+            clearWazeNotice();
+            waze.connect();
+        };
         xadas = new XadasClient(context, (meters, verdict) -> {
             overlay.lead(meters, verdict);
             maps.redraw();
@@ -159,7 +189,7 @@ final class MapsCarScreen extends Screen {
                 CarVehicle.attach(MapsCarScreen.this);
                 guidance.start();
                 getCarContext().getCarService(AppManager.class).setSurfaceCallback(callback);
-                WazeModAccessActivity.onGranted = waze::connect;
+                WazeModAccessActivity.onGranted = reconnectWaze;
                 main.post(watchPanels);
                 waze.connect();
                 xadas.start();
@@ -170,7 +200,11 @@ final class MapsCarScreen extends Screen {
                 Log.i(TAG, "screen destroyed");
                 CarVehicle.detach(MapsCarScreen.this);
                 guidance.close();
-                WazeModAccessActivity.onGranted = null;
+                destroyed = true;
+                if (WazeModAccessActivity.onGranted == reconnectWaze) {
+                    clearWazeNotice();
+                    WazeModAccessActivity.onGranted = null;
+                }
                 waze.close();
                 xadas.close();
                 hasSurface = false;
@@ -180,6 +214,21 @@ final class MapsCarScreen extends Screen {
                 maps.close();
             }
         });
+    }
+
+    // CarAppService accepts other projection hosts too. Only the Android Auto host may
+    // initiate a background session. Verify the Binder UID as well as the handshake name.
+    private static boolean isAndroidAutoHost(CarContext context) {
+        HostInfo host = context.getHostInfo();
+        if (host == null || !"com.google.android.projection.gearhead".equals(host.getPackageName())) return false;
+        try {
+            context.getApplicationContext().getSystemService(AppOpsManager.class)
+                    .checkPackage(host.getUid(), host.getPackageName());
+            return true;
+        } catch (RuntimeException unavailable) {
+            Log.w(TAG, "Cannot verify Android Auto host, keeping alert access read-only", unavailable);
+            return false;
+        }
     }
 
     void carConfigurationChanged() {
@@ -243,6 +292,7 @@ final class MapsCarScreen extends Screen {
      * cannot open a phone screen from Android Auto itself).
      */
     private void askAccess(Intent request) {
+        if (destroyed || wazeNoticeShown) return;
         Context app = getCarContext().getApplicationContext();
         if (!java.util.Objects.equals(request.getPackage(), WazeModSource.host(app))) return;
         boolean wyn = WazeModSource.isWyn(request.getPackage());
@@ -261,9 +311,42 @@ final class MapsCarScreen extends Screen {
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build());
+        wazeNoticeShown = true;
         CarToast.makeText(getCarContext(), org.ungoogled.ui.Vi.t(wyn ? "Open the phone to let Maps read WYN alerts"
                         : "Open the phone to let Maps read Waze Mod data"),
                 CarToast.LENGTH_LONG).show();
+    }
+
+    /** Never bring a phone activity to the foreground without a user tap. */
+    private void offerWazeLaunch(String pkg, boolean needsLocation) {
+        if (destroyed || wazeNoticeShown) return;
+        Context app = getCarContext().getApplicationContext();
+        if (!pkg.equals(WazeModSource.host(app)) || !PhoneSpeedLimit.autoStartWaze(app)) return;
+        Intent launch = app.getPackageManager().getLaunchIntentForPackage(pkg);
+        if (launch == null) return;
+        NotificationManager notifications = app.getSystemService(NotificationManager.class);
+        notifications.createNotificationChannel(new NotificationChannel(
+                ACCESS_CHANNEL, Vi.t("Alert source"), NotificationManager.IMPORTANCE_HIGH));
+        PendingIntent open = PendingIntent.getActivity(app, ACCESS_NOTIFICATION, launch,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        notifications.notify(ACCESS_NOTIFICATION, new Notification.Builder(app, ACCESS_CHANNEL)
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setContentTitle(Vi.t("Open Waze Mod for Android Auto alerts"))
+                .setContentText(Vi.t(needsLocation ? "Allow location access in Waze Mod when parked"
+                        : "Waze Mod could not start automatically. Tap when parked to open it."))
+                .setContentIntent(open)
+                .setOnlyAlertOnce(true)
+                .setLocalOnly(true)
+                .setAutoCancel(true)
+                .build());
+        wazeNoticeShown = true;
+    }
+
+    private void clearWazeNotice() {
+        if (!wazeNoticeShown) return;
+        getCarContext().getApplicationContext().getSystemService(NotificationManager.class)
+                .cancel(ACCESS_NOTIFICATION);
+        wazeNoticeShown = false;
     }
 
     @NonNull

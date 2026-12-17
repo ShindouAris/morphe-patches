@@ -101,10 +101,6 @@ final class WazeModClient implements ServiceConnection {
         }
     }
 
-    WazeModClient(Context context, Listener listener) {
-        this(context, listener, false);
-    }
-
     WazeModClient(Context context, Listener listener, boolean allowBackgroundStart) {
         this.app = context.getApplicationContext();
         this.listener = listener;
@@ -127,7 +123,11 @@ final class WazeModClient implements ServiceConnection {
             if (closed) return;
             String nextHost = WazeModSource.host(app);
             if (bound || widgetUpdates != null) {
-                if (host != null && host.equals(nextHost)) return;
+                if (host != null && host.equals(nextHost)) {
+                    // Android Auto stays bound while the phone upgrades a read-only grant.
+                    syncBackgroundSession();
+                    return;
+                }
                 disconnect();
             }
             host = nextHost;
@@ -331,7 +331,8 @@ final class WazeModClient implements ServiceConnection {
         }
 
         String state = response.getString("state", "unsupported");
-        listener.onStartupState(state);
+        // A background service can also be refused asynchronously after PendingIntent.send().
+        listener.onStartupState("stopped".equals(state) && failures >= 2 ? "start_blocked" : state);
         if ("consent_required".equals(state)) {
             // Keep the read-only subscription. Only an explicit tap may open the upgrade sheet.
             sentStartRequest = false;
@@ -361,7 +362,7 @@ final class WazeModClient implements ServiceConnection {
                 if (isTrustedStartIntent(start)) {
                     recordStartAttempt(now);
                     try {
-                        start.send();
+                        sendStartOnce(start);
                         listener.onStartupState("starting");
                         worker.postDelayed(heartbeatTask, STARTING_POLL_MS);
                         return;
@@ -402,6 +403,16 @@ final class WazeModClient implements ServiceConnection {
             input.recycle();
             output.recycle();
         }
+    }
+
+    // The phone and car have independent listeners, but Waze issues one single-use
+    // PendingIntent for the same Maps UID. Only send that token once across both workers.
+    private static PendingIntent lastStart;
+
+    private static synchronized void sendStartOnce(PendingIntent start) throws PendingIntent.CanceledException {
+        if (start.equals(lastStart)) return;
+        start.send();
+        lastStart = start;
     }
 
     private void recordStartAttempt(long now) {
