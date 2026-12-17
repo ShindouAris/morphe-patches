@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-17T03:34:34",
-  "description": "## [1.18.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.17.0...v1.18.0-dev.1) (2026-12-17)\n\n### ✨ New Features\n\n* add support for YouTube Music variants in Waze audio SDK ([d41e865](https://github.com/ShindouAris/morphe-patches/commit/d41e865697d169f46fdd732406db42dd4e9c8b69))\n* **waze:** sync V18 traffic rendering and gRPC close guard from 882fdc2 ([597a034](https://github.com/ShindouAris/morphe-patches/commit/597a034327e63a3efe966794e6bf25805bd10985))",
-  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.18.0-dev.1/patches-1.18.0-dev.1.mpp",
+  "created_at": "2026-12-17T06:54:25",
+  "description": "## [1.18.0-dev.2](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0-dev.1...v1.18.0-dev.2) (2026-12-17)\n\n### ✨ New Features\n\n* **maps:** auto-start Waze Mod in background from phone overlay ([55b9b8e](https://github.com/ShindouAris/morphe-patches/commit/55b9b8eb0ddf171ad472a7e1df7a3dc77c942106))\n* **waze:** support silent headless background startup and audio muting ([f6bddb6](https://github.com/ShindouAris/morphe-patches/commit/f6bddb61cfa49b7d3faf7665537ba94e090d7dd2))",
+  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.18.0-dev.2/patches-1.18.0-dev.2.mpp",
   "signature_download_url": "",
-  "version": "1.18.0-dev.1"
+  "version": "1.18.0-dev.2"
 }
