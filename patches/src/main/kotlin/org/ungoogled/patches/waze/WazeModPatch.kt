@@ -73,6 +73,7 @@ val wazeModPatch = bytecodePatch(
 
     execute {
         applyWazeHooks(loadWazeHooks())
+        applyTrafficHooks()
 
         // Media3 assigns the prompt player's session asynchronously after the VoiceBoost.attach hook.
         findWazeMethod("androidx/media3/exoplayer/ExoPlayerImpl", "onAudioSessionIdChanged(II)V")

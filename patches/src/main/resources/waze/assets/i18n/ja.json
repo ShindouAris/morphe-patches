@@ -805,6 +805,8 @@
   "settings.show_the_minimum_speed_sign_on": "高速道路で最低速度標識を表示",
   "settings.show_the_safe_speed_on_the": "車載画面に安全速度を表示",
   "settings.show_the_speed_and_upcoming_alert": "速度と前方警告のリストを表示",
+  "settings.use_alternative_traffic_data": "Google マップの交通情報を使用",
+  "settings.show_normal_traffic_green": "順調な交通を緑で表示",
   "settings.show_the_wazemod_quick_report": "WazeModのクイック報告を表示",
   "settings.show_wazes_original_speedometer": "Waze標準の速度計を表示",
   "settings.show_wme_data_signs_on_the": "WMEデータの標識を地図に表示",

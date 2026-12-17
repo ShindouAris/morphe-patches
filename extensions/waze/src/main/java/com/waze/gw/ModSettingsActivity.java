@@ -860,6 +860,8 @@ public class ModSettingsActivity extends Activity {
 
         LinearLayout mapDisplay = addCategory(root, I18n.tr("settings.map_display"),
                 I18n.tr("settings.information_layers_shown_directly_on_the"));
+        addSwitch(mapDisplay, I18n.tr("settings.use_alternative_traffic_data"), AlternativeTraffic.PREF_ENABLED, false, AlternativeTraffic::setEnabled);
+        addSwitch(mapDisplay, I18n.tr("settings.show_normal_traffic_green"), AlternativeTraffic.PREF_SHOW_GREEN, false, AlternativeTraffic::setShowGreen);
         addSwitch(mapDisplay, I18n.tr("settings.show_the_wazemod_quick_report"), "mod_reports_enabled", true);
         addSwitch(mapDisplay, I18n.tr("settings.floating_speedometer_on_the_map_drag"), "float_speedo", true);
         addSlider(mapDisplay, I18n.tr("settings.floating_gauge_size"), "fs_size", 80, 220, 10, 130, "%", false, null, null);
@@ -1586,6 +1588,8 @@ public class ModSettingsActivity extends Activity {
             addSection(root, I18n.tr("settings.theme_color"));
             addAmbientColorChoice(root);
             addSection(root, I18n.tr("settings.map"));
+            addSwitch(root, I18n.tr("settings.use_alternative_traffic_data"), AlternativeTraffic.PREF_ENABLED, false, AlternativeTraffic::setEnabled);
+            addSwitch(root, I18n.tr("settings.show_normal_traffic_green"), AlternativeTraffic.PREF_SHOW_GREEN, false, AlternativeTraffic::setShowGreen);
             addSwitch(root, I18n.tr("settings.show_the_wazemod_quick_report"), "mod_reports_enabled", true);
             addSwitch(root, I18n.tr("settings.center_the_map_in_landscape"), "center_landscape_map", true);
             addSwitch(root, I18n.tr("settings.show_wme_data_signs_on_the"),

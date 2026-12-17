@@ -54,5 +54,22 @@ internal val wazeAssetsPatch = resourcePatch(
         // Segment, traffic light and Android Auto overlay bridge; Waze 5.27.90.900 on arm64 only.
         get("lib/arm64-v8a/libwazegw.so", copy = false).apply { parentFile.mkdirs() }
             .writeBytes(wazeFile("lib/arm64-v8a/libwazegw.so"))
+
+        // V18 ARM64 delta records contain a big-endian offset and four replacement bytes.
+        val dir = "lib/arm64-v8a"
+        val stock = get("$dir/libwaze.so")
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        fun hash(bytes: ByteArray) = digest.digest(bytes).joinToString("") { "%02x".format(it) }
+        if (stock.isFile) {
+            val data = stock.readBytes()
+            if (hash(data) == "5782f43674bb71db7a84e631860d9367b566d4cb7af5f678ae89ca8eb8212d59") {
+                val delta = java.nio.ByteBuffer.wrap(wazeFile("$dir/traffic.delta"))
+                while (delta.hasRemaining()) delta.get(data, delta.int, 4)
+                if (hash(data) != "9279bd32b32dc6221817dfb9166499da9e1f7b7f268404c11ee2664a33038376")
+                    throw PatchException("Invalid Waze traffic delta")
+                stock.writeBytes(data)
+                get("$dir/libgwtraffic.so", copy = false).writeBytes(wazeFile("$dir/libgwtraffic.so"))
+            }
+        }
     }
 }

@@ -805,6 +805,8 @@
   "settings.show_the_minimum_speed_sign_on": "Hiển thị biển tốc độ tối thiểu trên cao tốc",
   "settings.show_the_safe_speed_on_the": "Hiển thị tốc độ an toàn trên màn hình xe",
   "settings.show_the_speed_and_upcoming_alert": "Hiển thị danh sách tốc độ và cảnh báo phía trước",
+  "settings.use_alternative_traffic_data": "Dùng dữ liệu giao thông từ Google Maps",
+  "settings.show_normal_traffic_green": "Hiện đường thông thoáng màu xanh",
   "settings.show_the_wazemod_quick_report": "Hiển thị báo cáo nhanh WazeMod",
   "settings.show_wazes_original_speedometer": "Hiển thị đồng hồ tốc độ gốc Waze",
   "settings.show_wme_data_signs_on_the": "Hiển thị biển báo dữ liệu WME trên bản đồ",

@@ -805,6 +805,8 @@
   "settings.show_the_minimum_speed_sign_on": "Show the minimum speed sign on expressways",
   "settings.show_the_safe_speed_on_the": "Show the safe speed on the car display",
   "settings.show_the_speed_and_upcoming_alert": "Show the speed and upcoming alert list",
+  "settings.use_alternative_traffic_data": "Use Google Maps traffic data",
+  "settings.show_normal_traffic_green": "Show free-flowing traffic in green",
   "settings.show_the_wazemod_quick_report": "Show the WazeMod quick report",
   "settings.show_wazes_original_speedometer": "Show Waze's original speedometer",
   "settings.show_wme_data_signs_on_the": "Show WME data signs on the map",

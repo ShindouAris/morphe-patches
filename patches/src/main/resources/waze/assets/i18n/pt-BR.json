@@ -805,6 +805,8 @@
   "settings.show_the_minimum_speed_sign_on": "Mostrar a placa de velocidade mínima em rodovias",
   "settings.show_the_safe_speed_on_the": "Mostrar a velocidade segura na tela do carro",
   "settings.show_the_speed_and_upcoming_alert": "Mostrar a lista de velocidade e alertas à frente",
+  "settings.use_alternative_traffic_data": "Usar dados de trânsito do Google Maps",
+  "settings.show_normal_traffic_green": "Mostrar trânsito livre em verde",
   "settings.show_the_wazemod_quick_report": "Mostrar o relatório rápido do WazeMod",
   "settings.show_wazes_original_speedometer": "Mostrar o velocímetro original do Waze",
   "settings.show_wme_data_signs_on_the": "Mostrar placas de dados WME no mapa",
