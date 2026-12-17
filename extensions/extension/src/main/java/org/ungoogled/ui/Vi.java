@@ -155,6 +155,16 @@ public final class Vi {
         p("Speed limit on phone", "Biển giới hạn trên điện thoại");
         p("Show on phone map", "Hiện trên bản đồ điện thoại");
         p("Open %s", "Mở %s");
+        p("Starting %s…", "Đang khởi động %s…");
+        p("Auto-start Waze Mod in background", "Tự động chạy Waze Mod ngầm");
+        p("Start Waze when Maps opens on the phone. Only sessions started by Maps stop automatically.",
+                "Tự mở Waze khi vào Maps trên điện thoại. Chỉ tự dừng phiên do Maps mở.");
+        p("Mute Waze Mod in background", "Tắt tiếng Waze Mod khi chạy ngầm");
+        p("Silence only the Waze session started by Maps", "Chỉ tắt tiếng phiên Waze do Maps mở");
+        p("Read only · Tap to allow background startup", "Chỉ đọc · Chạm để cấp quyền chạy nền");
+        p("Read only · Update Waze Mod for background startup", "Chỉ đọc · Cập nhật Waze Mod để chạy nền");
+        p("Enable %s in background", "Cho %s chạy nền");
+        p("Connect %s", "Kết nối %s");
         p("Could not open the alert source", "Không thể mở ứng dụng nguồn cảnh báo");
         p("Upcoming alerts", "Cảnh báo phía trước");
         p(" min", " phút");

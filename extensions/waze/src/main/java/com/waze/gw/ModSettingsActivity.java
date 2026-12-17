@@ -2360,7 +2360,8 @@ public class ModSettingsActivity extends Activity {
             CharSequence label = pkg;
             try { label = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)); }
             catch (Throwable ignored) { }
-            LinearLayout r = row(root, label.toString());
+            String scope = I18n.tr(DataApiGrants.canControl(this, pkg) ? "api.read_and_control" : "api.read_only");
+            LinearLayout r = row(root, label + "\n" + scope);
             TextView revoke = rowValue(I18n.tr("settings.revoke"));
             revoke.setClickable(true);
             revoke.setOnClickListener(new View.OnClickListener() {

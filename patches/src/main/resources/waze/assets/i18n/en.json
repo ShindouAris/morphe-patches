@@ -4,6 +4,9 @@
  "strings": {
   "api.allow": "Allow",
   "api.allow_it_make_sure_you_trust": "Allow it? Make sure you trust this app.",
+  "api.background_session": "This app can start Waze in the background using Waze’s location access, and mute or stop only the session it starts.",
+  "api.read_and_control": "Read data and manage background sessions",
+  "api.read_only": "Read data only",
   "api.data_shared": "Data shared",
   "api.deny": "Deny",
   "api.does_not_include_gps_location_you": "Does not include GPS location. You can revoke access at any time in WazeMod Settings → Connected apps.",

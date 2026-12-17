@@ -4,6 +4,9 @@
  "strings": {
   "api.allow": "Cho phép",
   "api.allow_it_make_sure_you_trust": "Cho phép chứ? Đảm bảo bạn tin tưởng ứng dụng này.",
+  "api.background_session": "Ứng dụng này được phép chạy Waze dưới nền bằng quyền vị trí của Waze, chỉ được tắt tiếng hoặc dừng phiên do chính ứng dụng mở.",
+  "api.read_and_control": "Đọc dữ liệu và điều khiển phiên nền",
+  "api.read_only": "Chỉ đọc dữ liệu",
   "api.data_shared": "Dữ liệu được chia sẻ",
   "api.deny": "Từ chối",
   "api.does_not_include_gps_location_you": "Không bao gồm vị trí GPS. Có thể thu hồi bất cứ lúc nào trong Cài đặt WazeMod → Ứng dụng đã kết nối.",

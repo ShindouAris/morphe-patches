@@ -317,6 +317,27 @@ public final class CustomizationActivity extends Activity {
         body.addView(wazeRow);
         wazeSub = (TextView) ((LinearLayout) wazeRow.getChildAt(0)).getChildAt(1);
 
+        autoStartWaze = new Switch(this);
+        autoStartWaze.setChecked(PhoneSpeedLimit.autoStartWaze(this));
+        autoStartWaze.setOnCheckedChangeListener((button, checked) -> {
+            if (updatingWazeSwitch) return;
+            PhoneSpeedLimit.setAutoStartWaze(this, checked);
+            muteWazeRow.setVisibility(checked ? View.VISIBLE : View.GONE);
+            if (checked && (wazeAccess == org.ungoogled.car.AccessCheck.READ_ONLY
+                    || wazeAccess == org.ungoogled.car.AccessCheck.NOT_ALLOWED)) wazeRow.performClick();
+        });
+        autoStartRow = toggleRow("Auto-start Waze Mod in background",
+                "Start Waze when Maps opens on the phone. Only sessions started by Maps stop automatically.",
+                autoStartWaze);
+        body.addView(autoStartRow);
+
+        Switch muteBackgroundWaze = new Switch(this);
+        muteBackgroundWaze.setChecked(PhoneSpeedLimit.muteBackgroundWaze(this));
+        muteBackgroundWaze.setOnCheckedChangeListener((button, checked) -> PhoneSpeedLimit.setMuteBackgroundWaze(this, checked));
+        muteWazeRow = toggleRow("Mute Waze Mod in background",
+                "Silence only the Waze session started by Maps", muteBackgroundWaze);
+        body.addView(muteWazeRow);
+
         if (Screens.declared(this, org.ungoogled.car.MapsCarAppService.class)) {
             LinearLayout xadasRow = rowBase("Request xADAS permission", XADAS_DESC);
             xadasRow.setOnClickListener(v -> requestXadas());
@@ -448,6 +469,10 @@ public final class CustomizationActivity extends Activity {
     }
 
     private TextView wazeSub, xadasSub;
+    private View autoStartRow, muteWazeRow;
+    private int wazeAccess;
+    private Switch autoStartWaze;
+    private boolean updatingWazeSwitch;
     private int accessCheckGeneration;
     private static final String WAZE_DESC = "Lets Maps read speed, speed limit and alerts from Waze Mod";
     private static final String XADAS_DESC = "Distance to the vehicle ahead. In xADAS Pro turn on sharing with other apps, then allow Maps";
@@ -456,6 +481,11 @@ public final class CustomizationActivity extends Activity {
     private void refreshAccess() {
         if (wazeSub == null) return;
         String source = WazeModSource.selected(this);
+        boolean waze = source.isEmpty() || WazeModSource.isWaze(source);
+        wazeAccess = org.ungoogled.car.AccessCheck.PENDING;
+        autoStartRow.setVisibility(waze ? View.VISIBLE : View.GONE);
+        autoStartWaze.setEnabled(false);
+        muteWazeRow.setVisibility(View.GONE);
         String description = WazeModSource.isWyn(source) ? "Lets Maps read speed, speed limit and alerts from WYN"
                 : WazeModSource.VIETMAP.equals(source) ? "Lets Maps read the VIETMAP LIVE 3.4.3 widget"
                 : WAZE_DESC;
@@ -463,6 +493,17 @@ public final class CustomizationActivity extends Activity {
         wazeSub.setText(Vi.t("Checking access…") + "\n" + Vi.t(description));
         org.ungoogled.car.AccessCheck.waze(this, access -> {
             if (generation != accessCheckGeneration) return;
+            wazeAccess = access;
+            boolean connected = access == org.ungoogled.car.AccessCheck.ALLOWED;
+            boolean supported = waze && (connected || access == org.ungoogled.car.AccessCheck.READ_ONLY
+                    || access == org.ungoogled.car.AccessCheck.NOT_ALLOWED);
+            // Display the effective state. Reflecting a denied grant must never re-open consent.
+            updatingWazeSwitch = true;
+            autoStartWaze.setChecked(connected && PhoneSpeedLimit.autoStartWaze(this));
+            updatingWazeSwitch = false;
+            autoStartWaze.setEnabled(supported);
+            autoStartRow.setVisibility(supported ? View.VISIBLE : View.GONE);
+            muteWazeRow.setVisibility(supported && autoStartWaze.isChecked() ? View.VISIBLE : View.GONE);
             showAccess(wazeSub, access, description, "Not allowed yet", org.ungoogled.car.AccessCheck.wazeInstalled(this));
         });
         if (xadasSub != null) {
@@ -480,6 +521,10 @@ public final class CustomizationActivity extends Activity {
         String status;
         switch (access) {
             case org.ungoogled.car.AccessCheck.ALLOWED: status = "✓ " + Vi.t("Allowed"); break;
+            case org.ungoogled.car.AccessCheck.READ_ONLY:
+                status = Vi.t("Read only · Tap to allow background startup"); break;
+            case org.ungoogled.car.AccessCheck.LEGACY:
+                status = Vi.t("Read only · Update Waze Mod for background startup"); break;
             case org.ungoogled.car.AccessCheck.NOT_ALLOWED: status = "✗ " + Vi.t(notAllowed); break;
             case org.ungoogled.car.AccessCheck.NO_DATA_API:
                 status = "✗ " + Vi.t(WazeModSource.VIETMAP.equals(WazeModSource.selected(this))

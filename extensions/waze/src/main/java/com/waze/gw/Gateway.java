@@ -55,6 +55,8 @@ public final class Gateway {
     private static java.lang.reflect.Method aaMatcherStreetMethod;
     /** Set only by Waze's explicit "Close Waze" action. It remains true until this process exits. */
     private static volatile boolean explicitShutdownRequested = false;
+    /** Set when an API-managed background session shuts down cleanly on lease expiry. */
+    private static volatile boolean backgroundSessionShutdown = false;
     private static final Object taskRemovalShutdownLock = new Object();
     private static boolean taskRemovalShutdownStarted;
 
@@ -433,6 +435,29 @@ public final class Gateway {
         return explicitShutdownRequested;
     }
 
+    static void beginBackgroundSessionShutdown() {
+        backgroundSessionShutdown = true;
+        voiceQueue.clear();
+        try {
+            Context c = ctx();
+            Bubble.hide();
+            if (c != null) {
+                c.stopService(new android.content.Intent(c, BubbleKeepAliveService.class));
+                HudLinkService.stop(c);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Unable to stop services during background session shutdown", t);
+        }
+    }
+
+    static void clearBackgroundSessionShutdown() {
+        backgroundSessionShutdown = false;
+    }
+
+    static void clearVoiceQueue() {
+        voiceQueue.clear();
+    }
+
     /**
      * Removing the task from Recents is an explicit user shutdown. Both Mod foreground services
      * receive the callback when enabled, so serialize the native shutdown and final process exit.
@@ -471,6 +496,10 @@ public final class Gateway {
         try {
             if (explicitShutdownRequested) {
                 Log.i(TAG, "Shutdown gate open for explicit user shutdown");
+                return false;
+            }
+            if (backgroundSessionShutdown) {
+                Log.i(TAG, "Shutdown gate open for background session expiry");
                 return false;
             }
             // Waze only asks to shut down after an Android Auto disconnect when AA launched it.

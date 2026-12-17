@@ -4,6 +4,9 @@
  "strings": {
   "api.allow": "許可",
   "api.allow_it_make_sure_you_trust": "許可しますか？このアプリを信頼できることを確認してください。",
+  "api.background_session": "このアプリは Waze の位置情報権限を使って Waze をバックグラウンドで起動し、自ら開始したセッションのみを消音または停止できます。",
+  "api.read_and_control": "データの読み取りとバックグラウンドセッションの管理",
+  "api.read_only": "データの読み取りのみ",
   "api.data_shared": "共有されるデータ",
   "api.deny": "拒否",
   "api.does_not_include_gps_location_you": "GPSの位置情報は含まれません。WazeMod設定 → 接続済みアプリでいつでも取り消せます。",

@@ -4,6 +4,9 @@
  "strings": {
   "api.allow": "Permitir",
   "api.allow_it_make_sure_you_trust": "Permitir? Confirme que você confia neste app.",
+  "api.background_session": "Este app pode iniciar o Waze em segundo plano usando a localização do Waze e silenciar ou encerrar apenas a sessão que iniciou.",
+  "api.read_and_control": "Ler dados e gerenciar sessões em segundo plano",
+  "api.read_only": "Somente leitura de dados",
   "api.data_shared": "Dados compartilhados",
   "api.deny": "Negar",
   "api.does_not_include_gps_location_you": "Não inclui a localização GPS. Pode ser revogado a qualquer momento em Configurações do WazeMod → Apps conectados.",
