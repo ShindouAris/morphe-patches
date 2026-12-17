@@ -1,3 +1,10 @@
+## [1.18.0-dev.3](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0-dev.2...v1.18.0-dev.3) (2026-12-17)
+
+### ✨ New Features
+
+* **Google Maps:** make current speed optional and tighten V3 alert spacing ([9500c54](https://github.com/ShindouAris/morphe-patches/commit/9500c54d36a0c28a640ae004a976d3109bde8d8f))
+* **Google Maps:** support Waze Mod autostart on Android Auto and show location permission status ([da391e3](https://github.com/ShindouAris/morphe-patches/commit/da391e306d501f1844102be5df377ec49b8edae6))
+
 ## [1.18.0-dev.2](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0-dev.1...v1.18.0-dev.2) (2026-12-17)
 
 ### ✨ New Features
