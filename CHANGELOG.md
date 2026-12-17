@@ -1,3 +1,10 @@
+## [1.18.0-dev.2](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0-dev.1...v1.18.0-dev.2) (2026-12-17)
+
+### ✨ New Features
+
+* **maps:** auto-start Waze Mod in background from phone overlay ([55b9b8e](https://github.com/ShindouAris/morphe-patches/commit/55b9b8eb0ddf171ad472a7e1df7a3dc77c942106))
+* **waze:** support silent headless background startup and audio muting ([f6bddb6](https://github.com/ShindouAris/morphe-patches/commit/f6bddb61cfa49b7d3faf7665537ba94e090d7dd2))
+
 ## [1.18.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.17.0...v1.18.0-dev.1) (2026-12-17)
 
 ### ✨ New Features
