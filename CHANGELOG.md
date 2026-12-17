@@ -1,3 +1,10 @@
+## [1.18.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.17.0...v1.18.0-dev.1) (2026-12-17)
+
+### ✨ New Features
+
+* add support for YouTube Music variants in Waze audio SDK ([d41e865](https://github.com/ShindouAris/morphe-patches/commit/d41e865697d169f46fdd732406db42dd4e9c8b69))
+* **waze:** sync V18 traffic rendering and gRPC close guard from 882fdc2 ([597a034](https://github.com/ShindouAris/morphe-patches/commit/597a034327e63a3efe966794e6bf25805bd10985))
+
 ## [1.17.0](https://github.com/ShindouAris/morphe-patches/compare/v1.16.0...v1.17.0) (2026-12-16)
 
 ### ✨ New Features
