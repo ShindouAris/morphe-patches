@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-16T04:14:46",
-  "description": "## [1.17.0](https://github.com/ShindouAris/morphe-patches/compare/v1.16.0...v1.17.0) (2026-12-16)\n\n### ✨ New Features\n\n* **maps:** integrate upcoming alerts into the V3 speedometer on phone and Android Auto ([4251052](https://github.com/ShindouAris/morphe-patches/commit/425105294bc0b88d83c568b8d6f37fa350d5e465))\n\n### 🐛 Bug Fixes\n\n* **maps:** explain missing microG sign-in requirements and support in-place updates ([af2bd09](https://github.com/ShindouAris/morphe-patches/commit/af2bd09b0ee5d0ac8510a6aea51d61f3f6546309))\n* **maps:** hide the extra microphone button on Android Auto ([d0af65c](https://github.com/ShindouAris/morphe-patches/commit/d0af65c041e148609e7face4e6fc58a4dd203e4f))",
-  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.17.0/patches-1.17.0.mpp",
+  "created_at": "2026-12-17T03:34:34",
+  "description": "## [1.18.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.17.0...v1.18.0-dev.1) (2026-12-17)\n\n### ✨ New Features\n\n* add support for YouTube Music variants in Waze audio SDK ([d41e865](https://github.com/ShindouAris/morphe-patches/commit/d41e865697d169f46fdd732406db42dd4e9c8b69))\n* **waze:** sync V18 traffic rendering and gRPC close guard from 882fdc2 ([597a034](https://github.com/ShindouAris/morphe-patches/commit/597a034327e63a3efe966794e6bf25805bd10985))",
+  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.18.0-dev.1/patches-1.18.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.17.0"
+  "version": "1.18.0-dev.1"
 }
