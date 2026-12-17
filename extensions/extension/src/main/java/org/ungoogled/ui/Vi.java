@@ -200,6 +200,7 @@ public final class Vi {
         p("Speedometer size", "Cỡ đồng hồ tốc độ");
         p("Speed dial beside the sign", "Đồng hồ tốc độ cạnh biển báo");
         p("Small speed badge on the sign", "Huy hiệu tốc độ nhỏ trên biển báo");
+        p("Show current speed", "Hiện tốc độ hiện tại");
         p("Signs only", "Chỉ biển báo");
         p("Speedometer with alerts (V3)", "Đồng hồ tích hợp cảnh báo (V3)");
         p("Left", "Bên trái");

@@ -360,7 +360,7 @@ public final class CustomizationActivity extends Activity {
                 Uri.fromParts("package", getPackageName(), null))));
         body.addView(locationRow);
 
-        LinearLayout alerts = addSpeedometerStyle(body, OverlaySettings.style(this),
+        LinearLayout alerts = addSpeedometerStyle(body, OverlaySettings.style(this), false,
                 style -> OverlaySettings.setStyle(this, style));
         addChoiceRow(alerts, "Upcoming alerts", OverlaySettings.ALERT_STYLE_LABELS, OverlaySettings.alertRail(this) ? 0 : 1,
                 which -> OverlaySettings.setAlertRail(this, which == 0));
@@ -425,7 +425,7 @@ public final class CustomizationActivity extends Activity {
 
         addChoiceRow(body, "Position", PhoneSpeedLimit.POSITION_LABELS, PhoneSpeedLimit.position(this),
                 which -> PhoneSpeedLimit.setPosition(this, which));
-        LinearLayout alerts = addSpeedometerStyle(body, PhoneSpeedLimit.style(this),
+        LinearLayout alerts = addSpeedometerStyle(body, PhoneSpeedLimit.style(this), true,
                 style -> PhoneSpeedLimit.setStyle(this, style));
         addChoiceRow(alerts, "Upcoming alerts", OverlaySettings.ALERT_STYLE_LABELS, PhoneSpeedLimit.alertRail(this) ? 0 : 1,
                 which -> PhoneSpeedLimit.setAlertRail(this, which == 0));
@@ -538,15 +538,22 @@ public final class CustomizationActivity extends Activity {
     }
 
     /** Hide the independent overlay's controls without changing its saved preferences. */
-    private LinearLayout addSpeedometerStyle(LinearLayout body, int style, Choice apply) {
+    private LinearLayout addSpeedometerStyle(LinearLayout body, int style, boolean phone, Choice apply) {
+        Switch speed = new Switch(this);
+        speed.setChecked(OverlaySettings.showV3Speed(this, phone));
+        speed.setOnCheckedChangeListener((button, checked) -> OverlaySettings.setShowV3Speed(this, phone, checked));
+        View speedRow = toggleRow("Show current speed", null, speed);
+        speedRow.setVisibility(style == OverlaySettings.STYLE_INTEGRATED ? View.VISIBLE : View.GONE);
         LinearLayout alerts = new LinearLayout(this);
         alerts.setOrientation(LinearLayout.VERTICAL);
         alerts.setVisibility(style == OverlaySettings.STYLE_INTEGRATED ? View.GONE : View.VISIBLE);
         addChoiceRow(body, "Style", OverlaySettings.STYLE_LABELS, styleIndex(style), which -> {
             int selected = OverlaySettings.STYLES[which];
             apply.chosen(selected);
+            speedRow.setVisibility(selected == OverlaySettings.STYLE_INTEGRATED ? View.VISIBLE : View.GONE);
             alerts.setVisibility(selected == OverlaySettings.STYLE_INTEGRATED ? View.GONE : View.VISIBLE);
         });
+        body.addView(speedRow);
         body.addView(alerts);
         return alerts;
     }

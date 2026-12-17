@@ -75,7 +75,7 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
         slop = ViewConfiguration.get(context).getScaledTouchSlop();
         WazeOverlayIcons icons = new WazeOverlayIcons(context.getAssets());
         integrated = style == OverlaySettings.STYLE_INTEGRATED
-                ? new IntegratedSpeedometer(icons) : null;
+                ? new IntegratedSpeedometer(icons, OverlaySettings.showV3Speed(context, true)) : null;
         speedometer = integrated == null ? new WazeSpeedometer(context.getAssets()) : null;
         renderer = integrated == null ? new WazeAlertRail(icons::alert) : null;
         speedView = new View(context) {
@@ -85,11 +85,11 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
                 if (integrated == null) {
                     speedometer.draw(canvas, 0, 0, diameter, style, data.limit, data.speed, data.overspeed);
                 } else {
-                    boolean collapsing = integrated.visibleHeight(diameter) > diameter && data.nearest.isEmpty();
+                    boolean collapsing = integrated.hasVisibleRows() && data.nearest.isEmpty();
                     if (integrated.draw(canvas, 0, diameter, data, 2)) {
                         postInvalidateOnAnimation();
                     }
-                    if (collapsing && integrated.visibleHeight(diameter) <= diameter && openSource != null && !hasData(data)) {
+                    if (collapsing && !integrated.hasVisibleRows() && openSource != null && !hasData(data)) {
                         scheduleLayout();
                     }
                 }
@@ -262,13 +262,13 @@ final class PhoneOverlay extends FrameLayout implements WazeModClient.Listener, 
 
     private Rect layoutSpeedometer(String suffix, boolean manual) {
         int width = (int) Math.ceil(integrated == null ? WazeSpeedometer.width(style, diameter)
-                : IntegratedSpeedometer.width(diameter));
+                : integrated.width(diameter));
         int height = (int) Math.ceil(integrated == null ? WazeSpeedometer.height(style, diameter)
-                : IntegratedSpeedometer.height(diameter, 2));
+                : integrated.height(diameter, 2));
         int gap = Math.round(6 * density);
         int footerWidth = 0, footerHeight = 0;
         if (openSource != null && !hasData(data)
-                && (integrated == null || integrated.visibleHeight(diameter) <= diameter)) {
+                && (integrated == null || !integrated.hasVisibleRows())) {
             openSource.measure(MeasureSpec.makeMeasureSpec(viewport.width(), MeasureSpec.AT_MOST),
                     MeasureSpec.UNSPECIFIED);
             if (openSource.getMeasuredHeight() + gap < viewport.height()) {

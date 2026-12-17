@@ -115,6 +115,16 @@ public final class OverlaySettings implements SharedPreferences.OnSharedPreferen
     public static final String[] STYLE_LABELS = {"Speed dial beside the sign", "Small speed badge on the sign",
             "Signs only", "Speedometer with alerts (V3)"};
 
+    private static final String V3_SPEED = "v3_current_speed", PHONE_V3_SPEED = "phone_v3_current_speed";
+
+    public static boolean showV3Speed(Context context, boolean phone) {
+        return preferences(context).getBoolean(phone ? PHONE_V3_SPEED : V3_SPEED, true);
+    }
+
+    public static void setShowV3Speed(Context context, boolean phone, boolean show) {
+        preferences(context).edit().putBoolean(phone ? PHONE_V3_SPEED : V3_SPEED, show).apply();
+    }
+
     public static int style(Context context) {
         int style = preferences(context).getInt(STYLE, STYLE_DIAL);
         return style == STYLE_BADGE || style == STYLE_SIGNS || style == STYLE_INTEGRATED ? style : STYLE_DIAL;
@@ -160,6 +170,7 @@ public final class OverlaySettings implements SharedPreferences.OnSharedPreferen
     volatile int position;
     volatile int scale;
     volatile int style;
+    volatile boolean showV3Speed;
     volatile boolean xadas;
     volatile boolean alertRail;
     volatile int alertPosition;
@@ -185,6 +196,7 @@ public final class OverlaySettings implements SharedPreferences.OnSharedPreferen
         position = position(context);
         scale = scale(context);
         style = style(context);
+        showV3Speed = showV3Speed(context, false);
         xadas = xadas(context);
         alertRail = alertRail(context);
         alertPosition = alertPosition(context);
