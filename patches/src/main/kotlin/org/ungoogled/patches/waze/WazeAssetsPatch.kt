@@ -34,9 +34,9 @@ internal val wazeAssetsPatch = resourcePatch(
 
         // The Settings page shows these; there is no build server behind them, so a plain label.
         val info = mapOf(
-            "wz_mod_version.txt" to "Waze Mod for Morphe",
+            "wz_mod_version.txt" to "V18-dev.2 (Morphe)",
             "wz_build_channel.txt" to "morphe",
-            "wz_build_commit.txt" to "-",
+            "wz_build_commit.txt" to "3fb2764",
             "wz_build_time.txt" to "-",
             "wz_ota_build_id.txt" to "0",
         )
@@ -65,7 +65,7 @@ internal val wazeAssetsPatch = resourcePatch(
             if (hash(data) == "5782f43674bb71db7a84e631860d9367b566d4cb7af5f678ae89ca8eb8212d59") {
                 val delta = java.nio.ByteBuffer.wrap(wazeFile("$dir/traffic.delta"))
                 while (delta.hasRemaining()) delta.get(data, delta.int, 4)
-                if (hash(data) != "9279bd32b32dc6221817dfb9166499da9e1f7b7f268404c11ee2664a33038376")
+                if (hash(data) != "4abb573ce75c6f93755104d5d139c540fd9cde6a8494e301888429254ca43409")
                     throw PatchException("Invalid Waze traffic delta")
                 stock.writeBytes(data)
                 get("$dir/libgwtraffic.so", copy = false).writeBytes(wazeFile("$dir/libgwtraffic.so"))

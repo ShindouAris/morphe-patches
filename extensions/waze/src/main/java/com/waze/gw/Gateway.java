@@ -4619,68 +4619,14 @@ public final class Gateway {
             // The id of settingsLinearLayout changes every Waze build (5.23: 0x7f0a06fa -> 0x7f0a06df,
             // 5.27: 0x7f0a06da), so resolve it by name and keep the known ids as fallbacks.
             android.view.View listView = null;
-            int byName = settingsPage.getResources().getIdentifier("settingsLinearLayout", "id",
-                    settingsPage.getContext().getPackageName());
+            int byName = modResourceId(settingsPage.getContext(), "settingsLinearLayout", "id");
             for (int id : new int[]{byName, 0x7f0a06da, 0x7f0a06df, 0x7f0a06fa}) {
                 if (id == 0) continue;
                 listView = settingsPage.findViewById(id);
                 if (listView instanceof android.widget.LinearLayout) break;
             }
             if (!(listView instanceof android.widget.LinearLayout)) return;
-            android.widget.LinearLayout list = (android.widget.LinearLayout) listView;
-            if (list.findViewWithTag("mod_settings_row") != null) return;
-
-            final Context c = settingsPage.getContext();
-            float d = c.getResources().getDisplayMetrics().density;
-            android.widget.LinearLayout row = new android.widget.LinearLayout(c);
-            row.setTag("mod_settings_row");
-            row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            row.setPadding((int) (10 * d), 0, (int) (16 * d), 0);
-            row.setClickable(true);
-            row.setFocusable(true);
-            row.setContentDescription(I18n.tr("core.mod_settings"));
-            android.graphics.drawable.GradientDrawable rowBg = new android.graphics.drawable.GradientDrawable();
-            rowBg.setColor(0xFF29202B);
-            rowBg.setCornerRadius(12 * d);
-            rowBg.setStroke((int) (2 * d), 0xE6FF0D7D);
-            row.setBackground(new android.graphics.drawable.RippleDrawable(
-                    android.content.res.ColorStateList.valueOf(0x33FFFFFF), rowBg, null));
-
-            android.widget.TextView icon = new android.widget.TextView(c);
-            icon.setText("⚙");
-            icon.setTextColor(0xFFFFFFFF);
-            icon.setTextSize(20);
-            icon.setGravity(android.view.Gravity.CENTER);
-            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-            bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            bg.setColor(0xE6FF0D7D);
-            bg.setStroke((int) (2 * d), 0x66FFFFFF);
-            icon.setBackground(bg);
-            int iconSize = (int) (40 * d + 0.5f);
-            row.addView(icon, new android.widget.LinearLayout.LayoutParams(iconSize, iconSize));
-
-            android.widget.TextView label = new android.widget.TextView(c);
-            label.setText(I18n.tr("core.mod_settings"));
-            label.setTextColor(0xFFFFFFFF);
-            label.setTextSize(16);
-            label.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            android.widget.LinearLayout.LayoutParams labelParams =
-                    new android.widget.LinearLayout.LayoutParams(0,
-                            android.view.ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-            labelParams.leftMargin = (int) (16 * d + 0.5f);
-            row.addView(label, labelParams);
-            row.setOnClickListener(new android.view.View.OnClickListener() {
-                @Override public void onClick(android.view.View view) { openModSettings(c); }
-            });
-
-            android.widget.LinearLayout.LayoutParams rowParams =
-                    new android.widget.LinearLayout.LayoutParams(
-                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                            (int) (60 * d + 0.5f));
-            rowParams.setMargins((int) (12 * d), (int) (6 * d),
-                    (int) (12 * d), (int) (6 * d));
-            list.addView(row, Math.min(1, list.getChildCount()), rowParams);
+            ModSettingsEntry.attach((android.widget.LinearLayout) listView);
         } catch (Throwable t) { /* never crash Waze settings */ }
     }
 
