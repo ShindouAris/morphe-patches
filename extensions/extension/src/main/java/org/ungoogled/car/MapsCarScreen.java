@@ -12,9 +12,11 @@ import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.car.app.AppManager;
 import androidx.car.app.CarContext;
@@ -62,11 +64,25 @@ final class MapsCarScreen extends Screen {
     private final Handler main = new Handler(Looper.getMainLooper());
     private boolean hasSurface;
     private boolean showRotaryControls;
+    private final boolean nativeRotary;
+    private boolean needsInitialFocus;
+    private boolean moving;
+    private boolean zooming;
 
     /** Refreshes overlay placement when Maps adds, moves or removes a card. */
     private final Runnable watchPanels = new Runnable() {
         @Override
         public void run() {
+            if (needsInitialFocus && hasSurface && maps.focusNativeControl()) needsInitialFocus = false;
+            if (nativeRotary && hasSurface) {
+                boolean move = maps.moveOpen();
+                boolean zoom = move || maps.zoomOpen();
+                if (moving != move || zooming != zoom) {
+                    moving = move;
+                    zooming = zoom;
+                    invalidate();
+                }
+            }
             if (overlay.setCards(maps.overlayCards())) maps.redraw();
             updateOverspeedBorder();
             main.postDelayed(this, 250);
@@ -78,6 +94,7 @@ final class MapsCarScreen extends Screen {
         public void onSurfaceAvailable(@NonNull SurfaceContainer container) {
             Log.i(TAG, "surface available " + container.getWidth() + "x" + container.getHeight() + " dpi " + container.getDpi());
             maps.attach(container);
+            needsInitialFocus = nativeRotary;
             hasSurface = container.getSurface() != null && container.getSurface().isValid();
             updateOverspeedBorder();
         }
@@ -114,7 +131,27 @@ final class MapsCarScreen extends Screen {
 
     MapsCarScreen(@NonNull CarContext context) {
         super(context);
-        maps = new ProjectionHost(context);
+        // CarUiInfo is negotiated once, when Maps creates the projected display.
+        nativeRotary = defaultRotaryControls() && OverlaySettings.nativeRotary(context);
+        maps = new ProjectionHost(context, nativeRotary);
+        if (nativeRotary) {
+            var dispatcher = context.getOnBackPressedDispatcher();
+            dispatcher.addCallback(this, new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                    if (getScreenManager().getTop() == MapsCarScreen.this && (maps.zoomOpen() || maps.moveOpen())) {
+                        maps.key(KeyEvent.KEYCODE_BACK);
+                        return;
+                    }
+                    setEnabled(false);
+                    try {
+                        dispatcher.onBackPressed();
+                    } finally {
+                        setEnabled(true);
+                    }
+                }
+            });
+        }
         guidance = new MapsCarNavigation(context, maps::stopNavigation);
         overspeedBorder = new OverspeedBorder(maps::redraw);
         settings = new OverlaySettings(context, this::onOverlaySettingsChanged);
@@ -253,6 +290,7 @@ final class MapsCarScreen extends Screen {
     }
 
     private void updateRotaryControls() {
+        if (nativeRotary) return;
         boolean enabled = OverlaySettings.rotaryControls(getCarContext(), defaultRotaryControls());
         if (showRotaryControls == enabled) return;
         showRotaryControls = enabled;
@@ -352,6 +390,8 @@ final class MapsCarScreen extends Screen {
     @NonNull
     @Override
     public Template onGetTemplate() {
+        // The old map-controls preference only governs the touch-based fallback.
+        if (nativeRotary) return nativeControls();
         ActionStrip.Builder actions = new ActionStrip.Builder();
         if (showRotaryControls || defaultRotaryControls()) {
             // Keep an entry to turn the controls back on when the head unit cannot tap Maps' settings.
@@ -380,6 +420,51 @@ final class MapsCarScreen extends Screen {
                 .setMapActionStrip(mapActions)
                 .setPanModeListener(maps::panModeChanged)
                 .build();
+    }
+
+    // CAL hosts can consume rotation and center before Maps sees them. Keep explicit
+    // actions for those hosts, and leave focus traversal and zoom state to Maps.
+    private Template nativeControls() {
+        ActionStrip actions = new ActionStrip.Builder()
+                .addAction(zooming ? zoomAction(true) : command("gs_chevron_left_vd_theme_24", android.R.drawable.ic_media_previous,
+                        () -> maps.rotate(1)))
+                .addAction(zooming ? zoomAction(false) : command("gs_chevron_right_vd_theme_24", android.R.drawable.ic_media_next,
+                        () -> maps.rotate(-1)))
+                .addAction(command("gs_check_vd_theme_24", android.R.drawable.checkbox_on_background,
+                        () -> maps.key(KeyEvent.KEYCODE_DPAD_CENTER)))
+                .addAction(command("gs_arrow_back_vd_theme_24", android.R.drawable.ic_menu_revert,
+                        () -> maps.key(KeyEvent.KEYCODE_BACK)))
+                .build();
+        // Action.PAN hides the action strips on some hosts without forwarding input or Back.
+        // Keep navigation in the template and send individual directions to Maps instead.
+        ActionStrip.Builder tools = new ActionStrip.Builder();
+        if (moving) {
+            tools.addAction(direction("gs_keyboard_arrow_up_vd_theme_24", KeyEvent.KEYCODE_DPAD_UP))
+                    .addAction(direction("gs_chevron_left_vd_theme_24", KeyEvent.KEYCODE_DPAD_LEFT))
+                    .addAction(direction("gs_chevron_right_vd_theme_24", KeyEvent.KEYCODE_DPAD_RIGHT))
+                    .addAction(direction("gs_keyboard_arrow_down_vd_theme_24", KeyEvent.KEYCODE_DPAD_DOWN));
+        } else {
+            tools.addAction(command("traffic_widget_icon_zoom_in", android.R.drawable.ic_menu_zoom,
+                    () -> maps.openNativeControl(false)))
+                    .addAction(command("car_only_ic_pan", android.R.drawable.ic_menu_directions,
+                            () -> maps.openNativeControl(true)));
+        }
+        return new NavigationTemplate.Builder().setActionStrip(actions).setMapActionStrip(tools.build()).build();
+    }
+
+    private Action zoomAction(boolean in) {
+        return command(in ? "gs_add_vd_theme_24" : "quantum_gm_ic_remove_black_24",
+                in ? android.R.drawable.ic_menu_add : android.R.drawable.ic_menu_zoom, () -> {
+            if (maps.zoomOpen() || maps.moveOpen()) maps.rotate(in ? 1 : -1);
+        });
+    }
+
+    private Action direction(String name, int keyCode) {
+        return command(name, android.R.drawable.ic_menu_directions, () -> maps.moveMap(keyCode));
+    }
+
+    private Action command(String name, int fallback, Runnable handler) {
+        return new Action.Builder().setIcon(icon(name, fallback)).setOnClickListener(handler::run).build();
     }
 
     private CarIcon icon(String name, int fallback) {

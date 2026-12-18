@@ -423,6 +423,12 @@ public final class CustomizationActivity extends Activity {
         overspeedBorder.setChecked(OverlaySettings.overspeedBorder(this));
         overspeedBorder.setOnCheckedChangeListener((button, enabled) -> OverlaySettings.setOverspeedBorder(this, enabled));
         body.addView(toggleRow("Flash red border when speeding", null, overspeedBorder));
+        Switch nativeRotary = new Switch(this);
+        nativeRotary.setChecked(OverlaySettings.nativeRotary(this));
+        nativeRotary.setOnCheckedChangeListener((button, enabled) -> OverlaySettings.setNativeRotary(this, enabled));
+        body.addView(toggleRow("Native Maps controls (experimental)",
+                "Non-touch displays only. Restart Android Auto. Use the arrows, select and back if the host captures the dial.",
+                nativeRotary));
     }
 
     private String autoLocationSummary() {

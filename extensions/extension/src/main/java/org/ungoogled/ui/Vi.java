@@ -140,6 +140,9 @@ public final class Vi {
         p("Flash red border when speeding", "Nháy viền đỏ khi quá tốc độ");
         p("Map controls", "Điều khiển bản đồ");
         p("Rotary controls", "Điều khiển bằng núm xoay");
+        p("Native Maps controls (experimental)", "Điều khiển gốc của Maps (thử nghiệm)");
+        p("Non-touch displays only. Restart Android Auto. Use the arrows, select and back if the host captures the dial.",
+                "Chỉ cho màn hình không cảm ứng. Khởi động lại Android Auto. Dùng các nút mũi tên, chọn và quay lại nếu Android Auto giữ sự kiện xoay.");
         p("Search map", "Tìm kiếm trên bản đồ");
         p("Recenter map", "Về vị trí hiện tại");
         p("Start navigation", "Bắt đầu dẫn đường");

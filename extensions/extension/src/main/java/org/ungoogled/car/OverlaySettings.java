@@ -16,6 +16,7 @@ public final class OverlaySettings implements SharedPreferences.OnSharedPreferen
     private static final String ALERT_SCALE = "alert_scale";
     private static final String OVERSPEED_BORDER = "overspeed_border";
     private static final String ROTARY_CONTROLS = "rotary_controls";
+    private static final String NATIVE_ROTARY = "native_rotary";
     private static final String DYNAMIC_SPEEDOMETER = "dynamic_speedometer";
     private static final String IGNORE_SPEEDOMETER_SAFE_ZONE = "ignore_speedometer_safe_zone";
 
@@ -61,6 +62,14 @@ public final class OverlaySettings implements SharedPreferences.OnSharedPreferen
 
     static boolean rotaryControls(Context context, boolean defaultEnabled) {
         return preferences(context).getBoolean(ROTARY_CONTROLS, defaultEnabled);
+    }
+
+    public static boolean nativeRotary(Context context) {
+        return preferences(context).getBoolean(NATIVE_ROTARY, false);
+    }
+
+    public static void setNativeRotary(Context context, boolean enabled) {
+        preferences(context).edit().putBoolean(NATIVE_ROTARY, enabled).apply();
     }
 
     static void setRotaryControls(Context context, boolean enabled, boolean defaultEnabled) {
