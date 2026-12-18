@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-17T08:52:17",
-  "description": "## [1.18.0-dev.3](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0-dev.2...v1.18.0-dev.3) (2026-12-17)\n\n### ✨ New Features\n\n* **Google Maps:** make current speed optional and tighten V3 alert spacing ([9500c54](https://github.com/ShindouAris/morphe-patches/commit/9500c54d36a0c28a640ae004a976d3109bde8d8f))\n* **Google Maps:** support Waze Mod autostart on Android Auto and show location permission status ([da391e3](https://github.com/ShindouAris/morphe-patches/commit/da391e306d501f1844102be5df377ec49b8edae6))",
-  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.18.0-dev.3/patches-1.18.0-dev.3.mpp",
+  "created_at": "2026-12-18T08:25:28",
+  "description": "## [1.18.0-dev.4](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0-dev.3...v1.18.0-dev.4) (2026-12-18)\n\n### ✨ New Features\n\n* **Google Maps:** add Android Auto rotary controls and improve split-screen route previews ([a29de8e](https://github.com/ShindouAris/morphe-patches/commit/a29de8ec65000a2fd4a3c9fef9f2242150a7cfff))\n* **waze:** redesign mod settings and sync V18-dev.2 traffic and night themes ([2f72368](https://github.com/ShindouAris/morphe-patches/commit/2f723688acc063ed12fe5fa355f36e96f36958f7))",
+  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.18.0-dev.4/patches-1.18.0-dev.4.mpp",
   "signature_download_url": "",
-  "version": "1.18.0-dev.3"
+  "version": "1.18.0-dev.4"
 }
