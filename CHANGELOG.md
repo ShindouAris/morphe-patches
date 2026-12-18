@@ -1,3 +1,10 @@
+## [1.18.0-dev.4](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0-dev.3...v1.18.0-dev.4) (2026-12-18)
+
+### ✨ New Features
+
+* **Google Maps:** add Android Auto rotary controls and improve split-screen route previews ([a29de8e](https://github.com/ShindouAris/morphe-patches/commit/a29de8ec65000a2fd4a3c9fef9f2242150a7cfff))
+* **waze:** redesign mod settings and sync V18-dev.2 traffic and night themes ([2f72368](https://github.com/ShindouAris/morphe-patches/commit/2f723688acc063ed12fe5fa355f36e96f36958f7))
+
 ## [1.18.0-dev.3](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0-dev.2...v1.18.0-dev.3) (2026-12-17)
 
 ### ✨ New Features
