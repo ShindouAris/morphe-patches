@@ -21,6 +21,7 @@ import java.nio.ByteBuffer
 import org.ungoogled.patches.maps.ui.activityContextHookPatch
 import org.ungoogled.patches.maps.ui.markPatched
 import org.ungoogled.patches.maps.ui.sharedExtensionPatch
+import org.ungoogled.patches.maps.ui.turnpreview.navigationGuidanceHookPatch
 import org.ungoogled.patches.shared.Constants.COMPATIBILITY_MAPS
 import org.w3c.dom.Element
 
@@ -235,24 +236,6 @@ private object ProjectionCallerCheckFingerprint : Fingerprint(
 
 private object ExtensionResource
 
-/** Map guidance already publishes a guided route (null when stopped) before notifying its own listeners. */
-private fun BytecodePatchContext.forwardCarGuidance() {
-    val publish = mutableClassDefBy("Lblrr;").methods.singleOrNull {
-        it.name == "b" && it.parameterTypes.map(CharSequence::toString) == listOf("Lblqy;") && it.returnType == "V"
-    } ?: throw PatchException("Maps' guidance state publisher was not found")
-    val instructions = publish.implementation!!.instructions.toList()
-    val lookup = instructions.indices.singleOrNull { index ->
-        val ref = (instructions[index] as? ReferenceInstruction)?.reference as? MethodReference
-        ref?.definingClass == "Lcagw;" && ref.name == "br" && ref.returnType == "Lbmgp;" &&
-            ref.parameterTypes.map(CharSequence::toString) == listOf("Lblqy;")
-    } ?: throw PatchException("Maps' guidance publisher no longer reads the guided route")
-    val result = instructions.getOrNull(lookup + 1)
-    if (result?.opcode != Opcode.MOVE_RESULT_OBJECT) throw PatchException("Maps' guided route result was not found")
-    val route = (result as OneRegisterInstruction).registerA
-    publish.addInstructions(lookup + 2,
-        "invoke-static/range {v$route .. v$route}, Lorg/ungoogled/car/MapsCarNavigation;->publish(Ljava/lang/Object;)V")
-}
-
 /**
  * Maps carries its own copy of the Car App Library: most of it renamed by R8, but 217 classes of the
  * `androidx.car.app` package keep their names (the ones the host's binder interfaces and parcelables need).
@@ -297,7 +280,7 @@ val carAppServicePatch = bytecodePatch(
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_MAPS)
-    dependsOn(sharedExtensionPatch, activityContextHookPatch, carAppManifestPatch)
+    dependsOn(sharedExtensionPatch, activityContextHookPatch, carAppManifestPatch, navigationGuidanceHookPatch)
 
     execute {
         markPatched("phoneSpeedLimitPatched")
@@ -306,7 +289,6 @@ val carAppServicePatch = bytecodePatch(
         addCarSettings()
         useBundledCarAppLibrary()
         bridgeCarIconCompat()
-        forwardCarGuidance()
 
         // AppInfo.create reads the library version from a string resource of the Car App Library's AAR.
         // The extension carries code only, so that resource id does not exist in Maps and the host's
