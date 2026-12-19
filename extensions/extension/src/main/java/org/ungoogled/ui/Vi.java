@@ -189,6 +189,9 @@ public final class Vi {
         p("Allows the speedometer to cover cards and buttons", "Cho phép ô tốc độ đè lên thẻ và nút");
         p("Rail (V2)", "Dải (V2)");
         p("List (V1)", "Danh sách (V1)");
+        p("Alert cards", "Thẻ cảnh báo");
+        p("Hide navigation zoom buttons", "Ẩn nút thu phóng khi dẫn đường");
+        p("Hide reset, zoom in and zoom out", "Ẩn nút đặt lại, phóng to và thu nhỏ");
         p("Request Waze Mod permission", "Yêu cầu quyền Waze Mod");
         p("Lets Maps read speed, speed limit and alerts from Waze Mod",
                 "Cho Maps đọc tốc độ, giới hạn tốc độ và cảnh báo từ Waze Mod");

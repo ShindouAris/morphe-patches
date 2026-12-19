@@ -9,6 +9,8 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.text.TextPaint;
+import android.text.TextUtils;
 
 import org.ungoogled.ui.Vi;
 
@@ -20,17 +22,20 @@ import java.util.function.Function;
 final class WazeAlertRail {
     private static final float WIDTH = 82, HEIGHT = 320;
     private static final int PAD = 5, ITEM_WIDTH = 66, ITEM_HEIGHT = 85, GAP = 7, HANDLE = 12;
+    private static final int CARD_WIDTH = 236, CARD_PADDING = 12, CARD_ROW_HEIGHT = 70, CARD_TEXT_LEFT = 75;
 
     enum Layout {
-        RAIL, COLUMN, ROW;
+        RAIL, COLUMN, ROW, CARDS;
 
         float width(int count) {
             if (this == RAIL) return WIDTH;
+            if (this == CARDS) return CARD_WIDTH;
             int columns = this == ROW ? count : 1;
             return PAD * 2 + columns * ITEM_WIDTH + (columns - 1) * GAP + (this == ROW ? HANDLE : 0);
         }
 
         float height(int count, boolean phone) {
+            if (this == CARDS) return PAD * 2 + count * CARD_ROW_HEIGHT;
             int rows = this == COLUMN ? count : 1;
             float height = this == RAIL ? HEIGHT : PAD * 2 + rows * ITEM_HEIGHT + (rows - 1) * GAP;
             return height + (phone && this != ROW ? HANDLE : 0);
@@ -41,7 +46,7 @@ final class WazeAlertRail {
     private static final int[] JAM_COLORS = {0xFFF6C945, 0xFFF5842B, 0xFFE53935, 0xFF9E1B1B};
     private static final int ACCENT = 0xFF19A9E8;
 
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final RectF shape = new RectF();
     private final Path car = new Path();
     private final LinearGradient route = new LinearGradient(CENTER, TOP, CENTER, BOTTOM,
@@ -52,8 +57,9 @@ final class WazeAlertRail {
     private final float[] offsets = new float[WazeData.RAIL_ALERT_LIMIT];
     private final boolean[] zoomed = new boolean[WazeData.RAIL_ALERT_LIMIT];
     private List<WazeData.Alert> lastAlerts;
-    private boolean lastTrack;
+    private Layout lastLayout;
     private final String[] labels = new String[WazeData.RAIL_ALERT_LIMIT];
+    private final CharSequence[] titles = new CharSequence[WazeData.RAIL_ALERT_LIMIT];
 
     WazeAlertRail(Function<WazeData.Alert, Bitmap> icon) {
         this.icon = icon;
@@ -62,24 +68,34 @@ final class WazeAlertRail {
     void draw(Canvas canvas, List<WazeData.Alert> alerts, Layout layout, float unit, boolean phone, int jamLevel) {
         if (alerts.isEmpty()) return;
         boolean track = layout == Layout.RAIL;
-        if (alerts != lastAlerts || track != lastTrack) {
+        if (alerts != lastAlerts || layout != lastLayout) {
             if (track) {
                 layout(alerts, radius, offsets, zoomed);
                 labels[0] = distance(alerts.get(0).distance);
             } else {
+                boolean cards = layout == Layout.CARDS;
+                paint.setTypeface(Typeface.DEFAULT);
+                paint.setTextSize(17);
                 for (int i = 0; i < alerts.size(); i++) {
                     WazeData.Alert alert = alerts.get(i);
-                    labels[i] = alert.type == 6 && alert.delayMinutes > 0
+                    labels[i] = !cards && alert.type == 6 && alert.delayMinutes > 0
                             ? "+" + alert.delayMinutes + Vi.t(" min") : distance(alert.distance);
+                    if (cards) titles[i] = TextUtils.ellipsize(WazeAlertTitles.title(alert.type),
+                            paint, CARD_WIDTH - CARD_TEXT_LEFT - CARD_PADDING, TextUtils.TruncateAt.END);
                 }
             }
             lastAlerts = alerts;
-            lastTrack = track;
+            lastLayout = layout;
         }
         int saved = canvas.save();
         canvas.scale(unit, unit);
         float width = layout.width(alerts.size());
         float height = layout.height(alerts.size(), phone);
+        if (layout == Layout.CARDS) {
+            drawCards(canvas, alerts, height);
+            canvas.restoreToCount(saved);
+            return;
+        }
         drawPanel(canvas, width, height, !track || phone);
         if (phone) {
             boolean row = layout == Layout.ROW;
@@ -94,6 +110,31 @@ final class WazeAlertRail {
         if (track) drawTrack(canvas, alerts, jamLevel);
         else drawList(canvas, alerts, layout == Layout.ROW);
         canvas.restoreToCount(saved);
+    }
+
+    private void drawCards(Canvas canvas, List<WazeData.Alert> alerts, float height) {
+        fill(0xF2111B25);
+        shape.set(0, 0, CARD_WIDTH, height);
+        canvas.drawRoundRect(shape, 16, 16, paint);
+        for (int i = 0; i < alerts.size(); i++) {
+            float top = PAD + i * CARD_ROW_HEIGHT;
+            if (i > 0) {
+                stroke(0x46CDD9E5, 1);
+                canvas.drawLine(CARD_PADDING, top, CARD_WIDTH - CARD_PADDING, top, paint);
+            }
+            WazeData.Alert alert = alerts.get(i);
+            drawMarker(canvas, alert, 39, top + CARD_ROW_HEIGHT / 2f, 27);
+            fill(0xFFE7EDF4);
+            paint.setTextAlign(Paint.Align.LEFT);
+            paint.setTypeface(Typeface.DEFAULT);
+            paint.setTextSize(17);
+            CharSequence title = titles[i];
+            canvas.drawText(title, 0, title.length(), CARD_TEXT_LEFT, top + 23, paint);
+            fill(Color.WHITE);
+            paint.setTypeface(Typeface.DEFAULT_BOLD);
+            paint.setTextSize(32);
+            canvas.drawText(labels[i], CARD_TEXT_LEFT, top + 56, paint);
+        }
     }
 
     /** V1 uses a grey ring for upcoming limits and a separate label beneath each icon. */
@@ -138,7 +179,7 @@ final class WazeAlertRail {
             }
         }
         for (int i = 0; i < alerts.size(); i++) {
-            drawMarker(canvas, alerts.get(i), BOTTOM - offsets[i], radius[i]);
+            drawMarker(canvas, alerts.get(i), CENTER, BOTTOM - offsets[i], radius[i]);
         }
         drawCar(canvas);
         text(canvas, labels[0], CENTER, BOTTOM + 35, 18, 0xFFF3F3F5);
@@ -211,16 +252,16 @@ final class WazeAlertRail {
         text(canvas, value, CENTER, middle, 11, 0xFFF3F3F5);
     }
 
-    private void drawMarker(Canvas canvas, WazeData.Alert alert, float y, float radius) {
+    private void drawMarker(Canvas canvas, WazeData.Alert alert, float x, float y, float radius) {
         if (alert.type == 8) {
             fill(0xFFE52329);
-            canvas.drawCircle(CENTER, y, radius, paint);
+            canvas.drawCircle(x, y, radius, paint);
             fill(Color.WHITE);
-            canvas.drawCircle(CENTER, y, radius * 0.8f, paint);
-            text(canvas, String.valueOf(alert.value), CENTER, y, radius * (alert.value >= 100 ? 0.65f : 0.8f), Color.BLACK);
+            canvas.drawCircle(x, y, radius * 0.8f, paint);
+            text(canvas, String.valueOf(alert.value), x, y, radius * (alert.value >= 100 ? 0.65f : 0.8f), Color.BLACK);
             return;
         }
-        drawIcon(canvas, alert, CENTER, y, radius);
+        drawIcon(canvas, alert, x, y, radius);
     }
 
     private void drawIcon(Canvas canvas, WazeData.Alert alert, float x, float y, float radius) {

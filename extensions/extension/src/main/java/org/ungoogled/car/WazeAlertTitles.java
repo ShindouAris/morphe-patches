@@ -1,0 +1,101 @@
+package org.ungoogled.car;
+
+import org.ungoogled.ui.Vi;
+
+/** Short titles for the numeric alert types supplied by the Waze Mod Data API. */
+final class WazeAlertTitles {
+    private static final String[][] TITLES = {
+            {"Road alert", "Cảnh báo trên đường"},
+            {"Police", "Cảnh sát"},
+            {"Speed camera", "Camera tốc độ"},
+            {"Red light camera", "Camera đèn đỏ"},
+            {"Road hazard", "Nguy hiểm trên đường"},
+            {"Crash", "Tai nạn"},
+            {"Traffic jam", "Ùn tắc giao thông"},
+            {"Road closed", "Đường bị đóng"},
+            {"Speed limit ahead", "Giới hạn tốc độ mới"},
+            {"No passing", "Cấm vượt"},
+            {"End of no passing", "Hết cấm vượt"},
+            {"Railway crossing", "Giao cắt đường sắt"},
+            {"Toll booth", "Trạm thu phí"},
+            {"Stopped vehicle", "Xe đang dừng"},
+            {"Roadwork", "Công trường"},
+            {"Pothole", "Ổ gà"},
+            {"Bad weather", "Thời tiết xấu"},
+            {"Blocked lane", "Làn đường bị chặn"},
+            {"Dangerous road", "Đoạn đường nguy hiểm"},
+            {"Expressway exit", "Lối ra cao tốc"},
+            {"Expressway rest area", "Trạm nghỉ cao tốc"},
+            {"Rest area", "Trạm dừng nghỉ"},
+            {"End of speed limit", "Hết hạn chế tốc độ"},
+            {"Residential area", "Vào khu dân cư"},
+            {"End of residential area", "Hết khu dân cư"},
+            {"End of restrictions", "Hết các lệnh cấm"},
+            {"No cars", "Cấm ô tô"},
+            {"No motorcycles", "Cấm xe máy"},
+            {"No left turn", "Cấm rẽ trái"},
+            {"No right turn", "Cấm rẽ phải"},
+            {"No U-turn", "Cấm quay đầu"},
+            {"No straight ahead", "Cấm đi thẳng"},
+            {"Straight only", "Chỉ được đi thẳng"},
+            {"Right turn only", "Chỉ được rẽ phải"},
+            {"Left turn only", "Chỉ được rẽ trái"},
+            {"Car lane", "Làn ô tô"},
+            {"Motorcycle lane", "Làn xe máy"},
+            {"One-way road", "Đường một chiều"},
+            {"Restricted road", "Đường cấm"},
+            {"Turn restriction", "Hạn chế rẽ"},
+            {"Phone use camera", "Camera dùng điện thoại"},
+            {"Dummy camera", "Camera giả"},
+            {"Seat belt camera", "Camera dây an toàn"},
+            {"Following distance camera", "Camera khoảng cách"},
+            {"Bus lane camera", "Camera làn xe buýt"},
+            {"Noise camera", "Camera tiếng ồn"},
+            {"Stop sign camera", "Camera biển STOP"},
+            {"Animal on road", "Động vật trên đường"},
+            {"Object on road", "Vật cản trên đường"},
+            {"Roadkill", "Xác động vật trên đường"},
+            {"Flooding", "Đường ngập"},
+            {"Fog", "Sương mù"},
+            {"Hail", "Mưa đá"},
+            {"Snow", "Tuyết"},
+            {"Ice on road", "Đường đóng băng"},
+            {"Slippery road", "Đường trơn"},
+            {"Speed bump", "Gờ giảm tốc"},
+            {"School zone", "Khu vực trường học"},
+            {"Merging lanes", "Nhập làn"},
+            {"Sharp curve", "Khúc cua nguy hiểm"},
+            {"Fork ahead", "Đường phân nhánh"},
+            {"Broken traffic light", "Đèn tín hiệu bị hỏng"},
+            {"Cyclist", "Xe đạp trên đường"},
+            {"Emergency vehicle", "Xe ưu tiên"},
+            {"Personal safety alert", "Cảnh báo an toàn"},
+            {"No straight or right", "Cấm đi thẳng và rẽ phải"},
+            {"No left or U-turn", "Cấm rẽ trái và quay đầu"},
+            {"No straight or left", "Cấm đi thẳng và rẽ trái"},
+            {"No left or right", "Cấm rẽ trái và rẽ phải"},
+            {"Cars cannot turn left or U-turn", "Ô tô cấm rẽ trái, quay đầu"},
+            {"Cars cannot turn right or U-turn", "Ô tô cấm rẽ phải, quay đầu"},
+            {"No right or U-turn", "Cấm rẽ phải và quay đầu"},
+            {"No left turn for cars", "Cấm ô tô rẽ trái"},
+            {"No right turn for cars", "Cấm ô tô rẽ phải"},
+            {"No U-turn for cars", "Cấm ô tô quay đầu"},
+            {"Traffic light", "Đèn giao thông"},
+            {"Left lane ends", "Thu hẹp làn bên trái"},
+            {"Right lane ends", "Thu hẹp làn bên phải"},
+            {"Shoulder ends", "Thu hẹp lề đường"},
+            {"Narrow bridge", "Cầu hẹp"},
+            {"Raised crosswalk", "Vạch qua đường nổi cao"},
+            {"Pedestrian crossing", "Vạch đi bộ qua đường"},
+    };
+
+    private WazeAlertTitles() { }
+
+    static String title(int type) {
+        boolean vietnamese = Vi.on();
+        if (type == 1001) return vietnamese ? "Cấm dừng và đỗ xe" : "No stopping or parking";
+        if (type == 1002) return vietnamese ? "Cấm đỗ xe" : "No parking";
+        if (type < 0 || type >= TITLES.length) type = 0;
+        return TITLES[type][vietnamese ? 1 : 0];
+    }
+}

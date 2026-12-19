@@ -1,5 +1,7 @@
 package org.ungoogled.car;
 
+import android.view.View;
+
 import androidx.annotation.NonNull;
 import androidx.car.app.CarContext;
 import androidx.car.app.Screen;
@@ -35,6 +37,11 @@ public final class CarDisplayPreference {
         if (screen == null) return;
         if (rotaryControls) screen.setRotaryControlsEnabled(checked);
         else OverlaySettings.setOverspeedBorder(screen.getCarContext(), checked);
+    }
+
+    public static boolean hidesNavigationZoom(View root) {
+        MapsCarScreen screen = CarVehicle.activeScreen();
+        return screen != null && screen.hidesNavigationZoom(root);
     }
 
     public static CharSequence alertPositionTitle() {

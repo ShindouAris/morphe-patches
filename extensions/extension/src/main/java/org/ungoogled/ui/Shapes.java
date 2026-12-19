@@ -19,6 +19,8 @@ import android.view.View;
 import android.view.Window;
 import android.widget.TextView;
 
+import org.ungoogled.car.CarDisplayPreference;
+
 /**
  * Runtime half of the Ungoogled Maps UI patches, merged into Maps as a patch
  * extension. Ported from the ungoogled-maps build tooling's classes11.dex.
@@ -1879,7 +1881,7 @@ public final class Shapes {
     // EQUAL and the re-attach never fired. The decor is the screen either way.
     private static boolean navLandscape;
 
-    static void attachTiles(android.view.ViewGroup decor) {
+    static void attachTiles(android.view.ViewGroup decor, boolean zoom, boolean power) {
         if (navTiles != null && navTiles.getParent() == decor) { repositionTiles(decor); return; }
         Context ctx = decor.getContext();
         float d = ctx.getResources().getDisplayMetrics().density;
@@ -1925,7 +1927,6 @@ public final class Shapes {
         }
         ClipColumn col = new ClipColumn(ctx);
         col.setOrientation(android.widget.LinearLayout.VERTICAL);
-        boolean zoom = NAV_ZOOM_BUTTONS, power = PowerSaving.navButton();
         java.util.List<android.view.View> tiles = new java.util.ArrayList<>();
         // Top to bottom reset / + / -: "+" is the one nearer the top, as on Maps' own controls.
         // Power saving (Open without locking) goes on top of them in portrait, and below them
@@ -2132,14 +2133,8 @@ public final class Shapes {
     }
 
     static void detachTiles() {
-        unwatchCovers();
-        android.view.View t = navTiles;
-        navTiles = null;
-        if (t == null) return;
-        try {
-            android.view.ViewParent p = t.getParent();
-            if (p instanceof android.view.ViewGroup) ((android.view.ViewGroup) p).removeView(t);
-        } catch (Throwable th) { }
+        if (navTiles == null && navZoom == null) return;
+        hideTiles();
         navZoom = null;
         navApply(null);          // clear the override BEFORE dropping the controller
         speedUnit = null;        // a static View reference would pin the Activity
@@ -2273,9 +2268,9 @@ public final class Shapes {
                 // which resolves to 0 on some installs (see idOf) and left the
                 // tiles permanently un-attached on a real phone.
                 java.util.List<android.view.View> roots = rootViews();
-                boolean navUp = (android.os.SystemClock.uptimeMillis() - navCamAt) < 3000L;
-                android.view.ViewGroup decor = navUp ? pickDecor(roots) : null;
-                if (decor == null) navUp = false;
+                boolean guidance = (android.os.SystemClock.uptimeMillis() - navCamAt) < 3000L;
+                android.view.ViewGroup decor = guidance ? pickDecor(roots) : null;
+                boolean navUp = decor != null;
                 // One line that answers "why are there no tiles": whether the
                 // toggle is on, whether any window was enumerated at all, whether
                 // the nav screen was recognised, and how big that window is.
@@ -2288,27 +2283,24 @@ public final class Shapes {
                 // Power Saving Options: lower frame rate in navigation, auto-switch when idle.
                 PowerSaving.navTick(decor, navUp);
                 boolean power = PowerSaving.navButton();
-                boolean any = NAV_ZOOM_BUTTONS || power;
+                boolean hideZoom = phoneSpeedLimitPatched() && navUp && CarDisplayPreference.hidesNavigationZoom(decor);
+                boolean zoom = NAV_ZOOM_BUTTONS && !hideZoom;
+                boolean any = zoom || power;
                 if (!any && navTiles == null) { reschedule(); return; }  // nothing to do
-                boolean guidance = (android.os.SystemClock.uptimeMillis() - navCamAt) < 3000L;
-                if (navUp && any && decor != null) {
+                if (navUp && any) {
                     // Maps does not recreate the navigation Activity on rotation,
                     // so the DecorView and our margins survive it. Rebuild -- and when
                     // a switch adds or removes tiles.
-                    if (navTiles != null && ((decor.getWidth() > 0
+                    if (navTiles != null && (navTiles.getParent() != decor || (decor.getWidth() > 0
                             && (decor.getWidth() > decor.getHeight()) != navLandscape)
-                            || navTilesZoom != NAV_ZOOM_BUTTONS || navTilesPower != power)) {
-                        android.view.ViewParent p = navTiles.getParent();
-                        if (p instanceof android.view.ViewGroup) ((android.view.ViewGroup) p).removeView(navTiles);
-                        navTiles = null;                    // keep navZoom: the override still stands
+                            || navTilesZoom != zoom || navTilesPower != power)) {
+                        hideTiles();
                     }
-                    attachTiles(decor);
+                    attachTiles(decor, zoom, power);
                     if (navTiles != null) findCovers(decor);
                 } else if (navTiles != null) {
-                    // Guidance still live but no usable window = picture-in-picture:
-                    // take the tiles away without dropping the user's zoom, so it
-                    // is still there when the full screen comes back.
-                    if (guidance && any) hideTiles();
+                    // Keep the zoom override when the current window hides its controls.
+                    if (guidance && (NAV_ZOOM_BUTTONS || power)) hideTiles();
                     else detachTiles();                     // nav ended, or toggle off
                 }
             } catch (Throwable t) { if (NAV_TRACE) android.util.Log.w("UA", "NAVZOOM tick " + t); }

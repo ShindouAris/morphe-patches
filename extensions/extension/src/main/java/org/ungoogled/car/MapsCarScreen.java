@@ -13,6 +13,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 
@@ -272,6 +273,10 @@ final class MapsCarScreen extends Screen {
     void carConfigurationChanged() {
         maps.carConfigurationChanged();
         updateRotaryControls();
+    }
+
+    boolean hidesNavigationZoom(View root) {
+        return settings.hideMapButtons && maps.ownsWindow(root);
     }
 
     boolean rotaryControlsEnabled() {

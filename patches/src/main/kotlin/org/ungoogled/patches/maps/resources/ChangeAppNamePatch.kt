@@ -1,8 +1,8 @@
 package org.ungoogled.patches.maps.resources
 
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.stringOption
-import org.ungoogled.patches.maps.microg.MicrogSelection
 import org.ungoogled.patches.shared.Constants.COMPATIBILITY_MAPS
 import org.w3c.dom.Element
 
@@ -17,31 +17,39 @@ import org.w3c.dom.Element
  */
 private const val STOCK_LABEL = "@string/MAPS_APP_NAME"
 private const val NEW_LABEL = "@string/ungoogled_app_name"
-private const val UNGOOGLED_NAME = "Ungoogled Maps"
-private const val MICROG_NAME = "microG Maps"
+private const val MIMAP_NAME = "MiMap"
+private const val MIMAP_BUILD = 1
 
 @Suppress("unused")
 val changeAppNamePatch = resourcePatch(
     name = "Change app name",
-    description = "Sets the launcher and in-app app name.",
+    description = "Sets the launcher name and app switcher label. The default MiMap name also applies the MiMap build version.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MAPS)
 
     val appName = stringOption(
         key = "appName",
-        default = UNGOOGLED_NAME,
+        default = MIMAP_NAME,
         title = "App name",
-        description = "The name shown under the launcher icon and in the app switcher. Left at " +
-            "$UNGOOGLED_NAME, Add microG-RE support names the app $MICROG_NAME instead.",
+        description = "The name shown under the launcher icon and in the app switcher.",
         required = true,
     )
 
     execute {
-        val microg = MicrogSelection.builds(this, "Change app name")
-        val name = appName.value!!.let { if (microg && it == UNGOOGLED_NAME) MICROG_NAME else it }
+        val name = appName.value!!
         var relabeled = 0
         document("AndroidManifest.xml").use { manifest ->
+            if (name == MIMAP_NAME) {
+                val root = manifest.documentElement
+                val baseCode = root.getAttribute("android:versionCode").toIntOrNull()
+                    ?: throw PatchException("Google Maps version code was not found")
+                val baseName = root.getAttribute("android:versionName").ifEmpty {
+                    throw PatchException("Google Maps version name was not found")
+                }
+                root.setAttribute("android:versionCode", (baseCode + MIMAP_BUILD).toString())
+                root.setAttribute("android:versionName", "$baseName-mimap.$MIMAP_BUILD")
+            }
             val elements = manifest.getElementsByTagName("*")
             for (i in 0 until elements.length) {
                 val element = elements.item(i) as Element
@@ -52,7 +60,7 @@ val changeAppNamePatch = resourcePatch(
             }
         }
         if (relabeled == 0) {
-            throw app.morphe.patcher.patch.PatchException("no manifest labels reference $STOCK_LABEL")
+            throw PatchException("no manifest labels reference $STOCK_LABEL")
         }
 
         document("res/values/strings.xml").use { strings ->

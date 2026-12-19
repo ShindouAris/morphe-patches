@@ -330,6 +330,11 @@ final class ProjectionHost implements ServiceConnection {
         return projection == null ? null : MapsViews.visibleControl(MapsViews.root(projection), name);
     }
 
+    boolean ownsWindow(View root) {
+        IBinder service = projection;
+        return root != null && service != null && MapsViews.root(service) == root;
+    }
+
     boolean hasControl(String name) {
         return control(name) != null;
     }

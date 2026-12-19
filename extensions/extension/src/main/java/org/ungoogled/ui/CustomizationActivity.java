@@ -377,8 +377,8 @@ public final class CustomizationActivity extends Activity {
 
         LinearLayout alerts = addSpeedometerStyle(body, OverlaySettings.style(this), false,
                 style -> OverlaySettings.setStyle(this, style));
-        addChoiceRow(alerts, "Upcoming alerts", OverlaySettings.ALERT_STYLE_LABELS, OverlaySettings.alertRail(this) ? 0 : 1,
-                which -> OverlaySettings.setAlertRail(this, which == 0));
+        addChoiceRow(alerts, "Upcoming alerts", OverlaySettings.CAR_ALERT_STYLE_LABELS, OverlaySettings.alertStyle(this),
+                which -> OverlaySettings.setAlertStyle(this, which));
         addChoiceRow(alerts, OverlaySettings.ALERT_POSITION_TITLE, OverlaySettings.ALERT_POSITION_LABELS,
                 OverlaySettings.alertPosition(this), which -> OverlaySettings.setAlertPosition(this, which));
         addPercentageRow(alerts, "Alert size", OverlaySettings.ALERT_SCALES, OverlaySettings.alertScale(this),
@@ -418,6 +418,13 @@ public final class CustomizationActivity extends Activity {
         ignoreSafeZone.setChecked(OverlaySettings.ignoreSpeedometerSafeZone(this));
         ignoreSafeZone.setOnCheckedChangeListener((button, enabled) -> OverlaySettings.setIgnoreSpeedometerSafeZone(this, enabled));
         body.addView(toggleRow("Ignore speedometer SafeZone", "Allows the speedometer to cover cards and buttons", ignoreSafeZone));
+
+        if (Shapes.navZoomPatched()) {
+            Switch hideMapButtons = new Switch(this);
+            hideMapButtons.setChecked(OverlaySettings.hideMapButtons(this));
+            hideMapButtons.setOnCheckedChangeListener((button, hide) -> OverlaySettings.setHideMapButtons(this, hide));
+            body.addView(toggleRow("Hide navigation zoom buttons", "Hide reset, zoom in and zoom out", hideMapButtons));
+        }
 
         overspeedBorder = new Switch(this);
         overspeedBorder.setChecked(OverlaySettings.overspeedBorder(this));
