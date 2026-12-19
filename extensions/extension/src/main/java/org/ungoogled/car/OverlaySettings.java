@@ -12,26 +12,34 @@ public final class OverlaySettings implements SharedPreferences.OnSharedPreferen
     private static final String ENABLED = "enabled", POSITION = "position", SCALE = "scale", STYLE = "style";
     private static final String XADAS = "xadas";
     private static final String ALERT_RAIL = "alert_rail";
+    private static final String ALERT_STYLE = "alert_style";
     private static final String ALERT_POSITION = "alert_rail_position";
     private static final String ALERT_SCALE = "alert_scale";
     private static final String OVERSPEED_BORDER = "overspeed_border";
     private static final String ROTARY_CONTROLS = "rotary_controls";
+    private static final String NATIVE_ROTARY = "native_rotary";
+    private static final String HIDE_MAP_BUTTONS = "hide_map_buttons";
     private static final String DYNAMIC_SPEEDOMETER = "dynamic_speedometer";
     private static final String IGNORE_SPEEDOMETER_SAFE_ZONE = "ignore_speedometer_safe_zone";
 
     public static final String[] ALERT_STYLE_LABELS = {"Rail (V2)", "List (V1)"};
+    public static final String[] CAR_ALERT_STYLE_LABELS = {"Alert cards", "Rail (V2)", "List (V1)"};
+    static final int ALERT_CARDS = 0, ALERT_TRACK = 1, ALERT_LIST = 2;
     public static final String ALERT_POSITION_TITLE = "Alert position";
     public static final String[] ALERT_POSITION_LABELS = {"Automatic", "Left", "Right"};
     static final int ALERTS_AUTO = 0, ALERTS_LEFT = 1, ALERTS_RIGHT = 2;
     public static final int[] ALERT_SCALES = {40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180};
     static final int DEFAULT_ALERT_SCALE = 80;
 
-    public static boolean alertRail(Context context) {
-        return preferences(context).getBoolean(ALERT_RAIL, true);
+    public static int alertStyle(Context context) {
+        SharedPreferences preferences = preferences(context);
+        int previousStyle = preferences.getBoolean(ALERT_RAIL, true) ? ALERT_CARDS : ALERT_LIST;
+        int style = preferences.getInt(ALERT_STYLE, previousStyle);
+        return style == ALERT_TRACK || style == ALERT_LIST ? style : ALERT_CARDS;
     }
 
-    public static void setAlertRail(Context context, boolean enabled) {
-        preferences(context).edit().putBoolean(ALERT_RAIL, enabled).apply();
+    public static void setAlertStyle(Context context, int style) {
+        preferences(context).edit().putInt(ALERT_STYLE, style).apply();
     }
 
     public static int alertPosition(Context context) {
@@ -61,6 +69,22 @@ public final class OverlaySettings implements SharedPreferences.OnSharedPreferen
 
     static boolean rotaryControls(Context context, boolean defaultEnabled) {
         return preferences(context).getBoolean(ROTARY_CONTROLS, defaultEnabled);
+    }
+
+    public static boolean nativeRotary(Context context) {
+        return preferences(context).getBoolean(NATIVE_ROTARY, false);
+    }
+
+    public static void setNativeRotary(Context context, boolean enabled) {
+        preferences(context).edit().putBoolean(NATIVE_ROTARY, enabled).apply();
+    }
+
+    public static boolean hideMapButtons(Context context) {
+        return preferences(context).getBoolean(HIDE_MAP_BUTTONS, false);
+    }
+
+    public static void setHideMapButtons(Context context, boolean hide) {
+        preferences(context).edit().putBoolean(HIDE_MAP_BUTTONS, hide).apply();
     }
 
     static void setRotaryControls(Context context, boolean enabled, boolean defaultEnabled) {
@@ -115,6 +139,16 @@ public final class OverlaySettings implements SharedPreferences.OnSharedPreferen
     public static final String[] STYLE_LABELS = {"Speed dial beside the sign", "Small speed badge on the sign",
             "Signs only", "Speedometer with alerts (V3)"};
 
+    private static final String V3_SPEED = "v3_current_speed", PHONE_V3_SPEED = "phone_v3_current_speed";
+
+    public static boolean showV3Speed(Context context, boolean phone) {
+        return preferences(context).getBoolean(phone ? PHONE_V3_SPEED : V3_SPEED, true);
+    }
+
+    public static void setShowV3Speed(Context context, boolean phone, boolean show) {
+        preferences(context).edit().putBoolean(phone ? PHONE_V3_SPEED : V3_SPEED, show).apply();
+    }
+
     public static int style(Context context) {
         int style = preferences(context).getInt(STYLE, STYLE_DIAL);
         return style == STYLE_BADGE || style == STYLE_SIGNS || style == STYLE_INTEGRATED ? style : STYLE_DIAL;
@@ -160,11 +194,13 @@ public final class OverlaySettings implements SharedPreferences.OnSharedPreferen
     volatile int position;
     volatile int scale;
     volatile int style;
+    volatile boolean showV3Speed;
     volatile boolean xadas;
-    volatile boolean alertRail;
+    volatile int alertStyle;
     volatile int alertPosition;
     volatile int alertScale;
     volatile boolean overspeedBorder;
+    volatile boolean hideMapButtons;
     volatile boolean dynamicSpeedometer;
     volatile boolean ignoreSpeedometerSafeZone;
 
@@ -185,11 +221,13 @@ public final class OverlaySettings implements SharedPreferences.OnSharedPreferen
         position = position(context);
         scale = scale(context);
         style = style(context);
+        showV3Speed = showV3Speed(context, false);
         xadas = xadas(context);
-        alertRail = alertRail(context);
+        alertStyle = alertStyle(context);
         alertPosition = alertPosition(context);
         alertScale = alertScale(context);
         overspeedBorder = overspeedBorder(context);
+        hideMapButtons = hideMapButtons(context);
         dynamicSpeedometer = dynamicSpeedometer(context);
         ignoreSpeedometerSafeZone = ignoreSpeedometerSafeZone(context);
     }

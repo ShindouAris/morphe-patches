@@ -74,7 +74,11 @@ final class WazeOverlay implements FrameRelay.Overlay {
         WazeData data = this.data;
         int style = settings.style;
         boolean v3 = style == OverlaySettings.STYLE_INTEGRATED;
+        boolean showSpeed = settings.showV3Speed;
         if (!v3) integrated = null;
+        else if (integrated == null || integrated.showSpeed != showSpeed) {
+            integrated = new IntegratedSpeedometer(icons, showSpeed);
+        }
         int leadMeters = settings.xadas ? this.leadMeters : -1;
         if (!settings.enabled || (!v3 && data == null && leadMeters < 0)) return false;
         if (data == null) data = WazeData.NONE;
@@ -83,7 +87,7 @@ final class WazeOverlay implements FrameRelay.Overlay {
         float diameter = Math.max(48, 88 * density * scale);
 
         // The cluster, as AaSpeedo lays it out.
-        float clusterWidth = v3 ? IntegratedSpeedometer.width(diameter)
+        float clusterWidth = v3 ? integrated.width(diameter)
                 : waze ? WazeSpeedometer.width(style, diameter) : 0;
         Bitmap average = data.averageZone ? icons.icon("alerts/no_passing_in.png") : null;
         float gap = Math.max(3, 6 * density * scale);
@@ -115,7 +119,7 @@ final class WazeOverlay implements FrameRelay.Overlay {
         int capacity = v3 ? 2 : 0;
         OverlayPlacement.Result placement;
         while (true) {
-            float tail = v3 ? IntegratedSpeedometer.height(diameter, capacity) - diameter : 0;
+            float tail = v3 ? integrated.height(diameter, capacity) - diameter : 0;
             // OverlayPlacement retains the request as its cache key.
             requested = new Rect(x, y, x + boxWidth, y + (int) Math.ceil(leadTop + leadSize + tail));
             placement = speedometerPlacements[capacity].fit(viewport, requested, right, minimum, overlayGap, speedometerCards);
@@ -123,21 +127,26 @@ final class WazeOverlay implements FrameRelay.Overlay {
             capacity--;
         }
         int alertPosition = settings.alertPosition;
-        boolean useRail = settings.alertRail;
-        List<WazeData.Alert> alerts = useRail ? data.upcoming : data.upcomingList;
+        WazeAlertRail.Layout layout;
+        switch (settings.alertStyle) {
+            case OverlaySettings.ALERT_TRACK: layout = WazeAlertRail.Layout.RAIL; break;
+            case OverlaySettings.ALERT_LIST: layout = WazeAlertRail.Layout.COLUMN; break;
+            default: layout = WazeAlertRail.Layout.CARDS;
+        }
+        List<WazeData.Alert> alerts = layout == WazeAlertRail.Layout.RAIL ? data.upcoming : data.upcomingList;
         if (!v3 && !alerts.isEmpty()) {
-            WazeAlertRail.Layout layout = useRail ? WazeAlertRail.Layout.RAIL : WazeAlertRail.Layout.COLUMN;
             float alertWidth = layout.width(alerts.size());
             float alertHeight = layout.height(alerts.size(), false);
             boolean alertRight = alertPosition == OverlaySettings.ALERTS_AUTO
                     ? !right : alertPosition == OverlaySettings.ALERTS_RIGHT;
+            boolean topAligned = layout == WazeAlertRail.Layout.CARDS;
             Rect alertViewport = alertViewport(area, safe, density, alertRight);
             Rect speedBounds = placement == null ? null : placement.bounds;
             int center = safe.centerX() - area.left;
             boolean sameSide = speedBounds != null && (right == alertRight
                     || (speedBounds.centerX() >= center) == alertRight);
             OverlayPlacement.Result railPosition = placeRail(alertViewport, safe, alertWidth, alertHeight,
-                    density, alertRight, overlayGap, cards, sameSide ? null : speedBounds);
+                    density, alertRight, topAligned, overlayGap, cards, sameSide ? null : speedBounds);
             if (sameSide && railPosition != null) {
                 // Give the rail the edge first, then fit the speedometer toward the map.
                 Rect inner = new Rect(viewport);
@@ -153,7 +162,7 @@ final class WazeOverlay implements FrameRelay.Overlay {
                     if (alertRight) outer.left = Math.max(outer.left, speedBounds.right + overlayGap);
                     else outer.right = Math.min(outer.right, speedBounds.left - overlayGap);
                     railPosition = placeRail(outer, safe, alertWidth, alertHeight,
-                            density, alertRight, overlayGap, cards, null);
+                            density, alertRight, topAligned, overlayGap, cards, null);
                 }
             }
             if (railPosition != null) {
@@ -172,7 +181,6 @@ final class WazeOverlay implements FrameRelay.Overlay {
         boolean animating = false;
         if (waze) {
             if (v3) {
-                if (integrated == null) integrated = new IntegratedSpeedometer(icons);
                 animating = integrated.draw(canvas, signsLeft, diameter, data, capacity);
                 leadTop = integrated.visibleHeight(diameter) + gap;
             } else {
@@ -205,13 +213,14 @@ final class WazeOverlay implements FrameRelay.Overlay {
     }
 
     private OverlayPlacement.Result placeRail(Rect viewport, Rect safe, float alertWidth, float alertHeight,
-                                              float density, boolean right, int gap, List<Rect> cards, Rect occupied) {
+                                              float density, boolean right, boolean topAligned, int gap,
+                                              List<Rect> cards, Rect occupied) {
         if (viewport.isEmpty()) return null;
         float unit = Math.min(density * settings.alertScale / 100f, Math.min(viewport.width() / alertWidth,
                 Math.min(viewport.height(), safe.height() * 0.72f) / alertHeight));
         int width = (int) Math.ceil(alertWidth * unit), height = (int) Math.ceil(alertHeight * unit);
         int left = right ? viewport.right - width : viewport.left;
-        int top = viewport.top + (viewport.height() - height) / 2;
+        int top = topAligned ? viewport.top : viewport.top + (viewport.height() - height) / 2;
         Rect requested = new Rect(left, top, left + width, top + height);
         float minimum = Math.min(1f, density * (OverlaySettings.ALERT_SCALES[0] / 100f) / unit);
         OverlayPlacement.Result placement = alertPlacement.fit(viewport, requested, right, minimum, gap, cards, occupied);

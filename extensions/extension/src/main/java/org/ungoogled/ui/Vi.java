@@ -128,11 +128,21 @@ public final class Vi {
 
         // Android Auto.
         p("Background location for Android Auto", "Vị trí nền cho Android Auto");
+        p("Waze Mod background location", "Vị trí nền của Waze Mod");
+        p("Tap to open Permissions > Location and select Allow all the time for Waze Mod.",
+                "Chưa cấp vị trí nền. Chạm để mở cài đặt Waze Mod, chọn Quyền > Vị trí > Luôn cho phép.");
+        p("Background location allowed. Tap to enable precise location for Waze Mod.",
+                "Đã cấp vị trí nền. Chạm để bật vị trí chính xác cho Waze Mod.");
+        p("Allowed all the time with precise location", "Đã cấp vị trí chính xác và luôn cho phép");
+        p("Could not open app settings", "Không thể mở cài đặt ứng dụng");
         p("In Android settings, open Permissions > Location. Choose Allow all the time and enable precise location.",
                 "Trong cài đặt Android, mở Quyền > Vị trí. Chọn Luôn cho phép và bật Vị trí chính xác.");
         p("Flash red border when speeding", "Nháy viền đỏ khi quá tốc độ");
         p("Map controls", "Điều khiển bản đồ");
         p("Rotary controls", "Điều khiển bằng núm xoay");
+        p("Native Maps controls (experimental)", "Điều khiển gốc của Maps (thử nghiệm)");
+        p("Non-touch displays only. Restart Android Auto. Use the arrows, select and back if the host captures the dial.",
+                "Chỉ cho màn hình không cảm ứng. Khởi động lại Android Auto. Dùng các nút mũi tên, chọn và quay lại nếu Android Auto giữ sự kiện xoay.");
         p("Search map", "Tìm kiếm trên bản đồ");
         p("Recenter map", "Về vị trí hiện tại");
         p("Start navigation", "Bắt đầu dẫn đường");
@@ -155,6 +165,20 @@ public final class Vi {
         p("Speed limit on phone", "Biển giới hạn trên điện thoại");
         p("Show on phone map", "Hiện trên bản đồ điện thoại");
         p("Open %s", "Mở %s");
+        p("Starting %s…", "Đang khởi động %s…");
+        p("Auto-start Waze Mod in background", "Tự động chạy Waze Mod ngầm");
+        p("Start Waze when Maps opens on the phone or Android Auto. Only sessions started by Maps stop automatically.",
+                "Tự mở Waze khi vào Maps trên điện thoại hoặc Android Auto. Chỉ tự dừng phiên do Maps mở.");
+        p("Open Waze Mod for Android Auto alerts", "Mở Waze Mod để nhận cảnh báo trên Android Auto");
+        p("Allow location access in Waze Mod when parked", "Khi đã đỗ xe, hãy cấp quyền vị trí cho Waze Mod");
+        p("Waze Mod could not start automatically. Tap when parked to open it.",
+                "Waze Mod không thể tự khởi động. Khi đã đỗ xe, chạm để mở ứng dụng.");
+        p("Mute Waze Mod in background", "Tắt tiếng Waze Mod khi chạy ngầm");
+        p("Silence only the Waze session started by Maps", "Chỉ tắt tiếng phiên Waze do Maps mở");
+        p("Read only · Tap to allow background startup", "Chỉ đọc · Chạm để cấp quyền chạy nền");
+        p("Read only · Update Waze Mod for background startup", "Chỉ đọc · Cập nhật Waze Mod để chạy nền");
+        p("Enable %s in background", "Cho %s chạy nền");
+        p("Connect %s", "Kết nối %s");
         p("Could not open the alert source", "Không thể mở ứng dụng nguồn cảnh báo");
         p("Upcoming alerts", "Cảnh báo phía trước");
         p(" min", " phút");
@@ -165,6 +189,9 @@ public final class Vi {
         p("Allows the speedometer to cover cards and buttons", "Cho phép ô tốc độ đè lên thẻ và nút");
         p("Rail (V2)", "Dải (V2)");
         p("List (V1)", "Danh sách (V1)");
+        p("Alert cards", "Thẻ cảnh báo");
+        p("Hide navigation zoom buttons", "Ẩn nút thu phóng khi dẫn đường");
+        p("Hide reset, zoom in and zoom out", "Ẩn nút đặt lại, phóng to và thu nhỏ");
         p("Request Waze Mod permission", "Yêu cầu quyền Waze Mod");
         p("Lets Maps read speed, speed limit and alerts from Waze Mod",
                 "Cho Maps đọc tốc độ, giới hạn tốc độ và cảnh báo từ Waze Mod");
@@ -190,6 +217,7 @@ public final class Vi {
         p("Speedometer size", "Cỡ đồng hồ tốc độ");
         p("Speed dial beside the sign", "Đồng hồ tốc độ cạnh biển báo");
         p("Small speed badge on the sign", "Huy hiệu tốc độ nhỏ trên biển báo");
+        p("Show current speed", "Hiện tốc độ hiện tại");
         p("Signs only", "Chỉ biển báo");
         p("Speedometer with alerts (V3)", "Đồng hồ tích hợp cảnh báo (V3)");
         p("Left", "Bên trái");

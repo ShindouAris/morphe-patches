@@ -5,6 +5,7 @@ import android.os.Looper;
 import android.util.Log;
 
 import androidx.car.app.CarContext;
+import androidx.car.app.model.CarText;
 import androidx.car.app.model.DateTimeWithZone;
 import androidx.car.app.model.Distance;
 import androidx.car.app.navigation.NavigationManager;
@@ -31,6 +32,8 @@ public final class MapsCarNavigation implements NavigationManagerCallback {
     private boolean started;
     private boolean stoppedByHost;
     private boolean readError;
+    private int speedLimit;
+    private Trip latestTrip; // Maps' guidance before adding the live speed limit.
     private Trip lastTrip;
 
     MapsCarNavigation(CarContext context, Runnable stopNavigation) {
@@ -58,6 +61,7 @@ public final class MapsCarNavigation implements NavigationManagerCallback {
         // The host has ended its session. Suppress trip updates until Maps clears the route.
         started = false;
         stoppedByHost = true;
+        latestTrip = null;
         lastTrip = null;
         Log.i(TAG, "Android Auto requested to stop navigation");
         stopNavigation.run();
@@ -69,7 +73,19 @@ public final class MapsCarNavigation implements NavigationManagerCallback {
         if (target == null) return;
         Trip trip = target.read(route);
         target.main.post(() -> {
-            if (connected == target) target.send(trip);
+            if (connected != target) return;
+            target.latestTrip = trip;
+            target.send();
+        });
+    }
+
+    /** Update the vehicle display even when Maps has not published new guidance. */
+    void setSpeedLimit(int limit) {
+        int kmh = Math.max(0, limit);
+        main.post(() -> {
+            if (connected != this || speedLimit == kmh) return;
+            speedLimit = kmh;
+            if (latestTrip != null) send();
         });
     }
 
@@ -88,13 +104,15 @@ public final class MapsCarNavigation implements NavigationManagerCallback {
         }
     }
 
-    private void send(Trip trip) {
-        if (trip == null) {
+    private void send() {
+        if (latestTrip == null) {
             stoppedByHost = false;
             end();
             return;
         }
-        if (stoppedByHost || trip.equals(lastTrip)) return;
+        if (stoppedByHost) return;
+        Trip trip = withSpeedLimit(latestTrip, speedLimit);
+        if (trip.equals(lastTrip)) return;
         try {
             if (!started) {
                 started = true;
@@ -110,6 +128,7 @@ public final class MapsCarNavigation implements NavigationManagerCallback {
     }
 
     private void end() {
+        latestTrip = null;
         lastTrip = null;
         if (!started) return;
         started = false;
@@ -119,6 +138,22 @@ public final class MapsCarNavigation implements NavigationManagerCallback {
         } catch (RuntimeException e) {
             Log.w(TAG, "Android Auto could not end guidance", e);
         }
+    }
+
+    private static Trip withSpeedLimit(Trip trip, int limit) {
+        if (limit <= 0 || trip.isLoading() || trip.getSteps().isEmpty()) return trip;
+        Step current = trip.getSteps().get(0);
+        CarText cue = current.getCue();
+        if (CarText.isNullOrEmpty(cue)) return trip;
+
+        String text = limit + "-" + cue;
+        // Populate the existing cue and the road field intended for vehicle displays.
+        Step step = new Step.Builder(text).setRoad(text).setManeuver(current.getManeuver()).build();
+        Trip.Builder updated = new Trip.Builder().addStep(step, trip.getStepTravelEstimates().get(0));
+        for (int i = 0; i < trip.getDestinations().size(); i++) {
+            updated.addDestination(trip.getDestinations().get(i), trip.getDestinationTravelEstimates().get(i));
+        }
+        return updated.build();
     }
 
     private static TravelEstimate estimate(int meters, long seconds, long now) {
