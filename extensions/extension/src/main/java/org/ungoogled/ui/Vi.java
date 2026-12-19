@@ -229,6 +229,10 @@ public final class Vi {
         p("Allow Maps to read Waze Mod data", "Cho phép Maps đọc dữ liệu Waze Mod");
         p("Tap to open Waze Mod's permission screen", "Chạm để mở màn hình cấp quyền của Waze Mod");
         p("Open the phone to let Maps read Waze Mod data", "Mở điện thoại để cho phép Maps đọc dữ liệu Waze Mod");
+        p("Turn preview card", "Thẻ dẫn đường vẽ ngã rẽ");
+        p("Compact card; long-press while navigating to switch with stock", "Thẻ nổi gọn; nhấn giữ khi dẫn đường để đổi với mẫu gốc");
+        p("Junction diagram (V1)", "Biểu đồ ngã rẽ (V1)");
+        p("Map snapshot (V2, online tiles)", "Ảnh giao lộ (V2, tải tile online)");
     }
 
     /** Whether the app's language is Vietnamese. */
