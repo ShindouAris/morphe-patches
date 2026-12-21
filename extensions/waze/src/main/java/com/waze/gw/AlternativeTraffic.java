@@ -342,6 +342,7 @@ public final class AlternativeTraffic {
     }
 
     public static void onViewport(Object manager, Object event, String mapId) {
+        SatelliteMap.viewport(event,mapId);
         RendererState state = stateFor(manager, mapId);
         if (enabled) state.lastViewportMs = SystemClock.elapsedRealtime();
         synchronized (state) {

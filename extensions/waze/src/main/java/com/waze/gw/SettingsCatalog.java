@@ -26,7 +26,7 @@ final class SettingsCatalog {
                 "upcoming_alert_display_style number_of_alerts_shown alert_list_size icon_size_in_the_list_v2"),
         new Page("display", "map", "map",
                 "m3_mode m3_appearance m3_traffic m3_signs m3_gauge m3_guidance accent_color map " +
-                "use_alternative_traffic_data show_normal_traffic_green oled_map show_the_wazemod_quick_report " +
+                "use_alternative_traffic_data show_normal_traffic_green satellite satellite_show satellite_source satellite_token satellite_google_token oled_map show_the_wazemod_quick_report " +
                 "center_the_map_in_landscape show_wme_data_signs_on_the sign_icon_size_on_the_map " +
                 "show_wazes_original_speedometer use_the_accent_color_for_the " +
                 "wazes_original_gauge_large_limit_sign size_of_wazes_original_speedometer " +
@@ -66,7 +66,7 @@ final class SettingsCatalog {
                 "save_the_trip_black_box last_10_trips"),
         new Page("connections", "auto", "android_auto",
                 "android_auto_connection always_show_the_current_street_when_free destination_suggestion_widget " +
-                "keep_the_map_on_the_phone close_the_app_when_android_auto android_auto_speedometer " +
+                "satellite_auto keep_the_map_on_the_phone close_the_app_when_android_auto android_auto_speedometer " +
                 "speedometer_on_android_auto android_auto_gauge_position android_auto_gauge_size " +
                 "bold_the_maximum_minimum_speed_number upcoming_alert_list upcoming_alert_list_on_android_auto " +
                 "alert_list_style_on_android_auto number_of_alerts_shown_on_android " +
@@ -110,6 +110,9 @@ final class SettingsCatalog {
             String aliases = "";
             switch (key) {
                 case "boost_the_navigation_voice_volume": aliases = "tang am khuech dai am thanh 20 db volume boost"; break;
+                case "satellite": case "satellite_source": aliases = "ve tinh mapbox satellite google maps"; break;
+                case "satellite_auto": aliases = "android auto aa ve tinh mapbox satellite google maps"; break;
+                case "satellite_google_token": aliases = "google map tiles api key"; break;
                 case "use_alternative_traffic_data": aliases = "ket xe tac duong giao thong google maps traffic"; break;
                 case "bubble_background_opacity": aliases = "do mo trong suot bong bong transparency"; break;
                 case "oled_map": aliases = "amoled nen den ban dem night map black"; break;

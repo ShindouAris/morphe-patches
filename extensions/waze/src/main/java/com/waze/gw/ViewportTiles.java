@@ -232,7 +232,7 @@ public final class ViewportTiles {
         return Math.hypot(wrapLongitude(lon2 - lon1) / 360, mercatorY(lat2) - mercatorY(lat1));
     }
 
-    private static double mercatorY(double lat) {
+    static double mercatorY(double lat) {
         double radians = Math.toRadians(Math.max(-MAX_LATITUDE, Math.min(MAX_LATITUDE, lat)));
         double mercator = Math.log(Math.tan(Math.PI / 4 + radians / 2));
         return (1 - mercator / Math.PI) / 2;

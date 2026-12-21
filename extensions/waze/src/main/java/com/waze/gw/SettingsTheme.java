@@ -15,6 +15,10 @@ final class SettingsTheme {
     final int background, surface, raised, text, secondary, primary, onPrimary, container, outline, error;
     private final float density;
 
+    SettingsTheme(Activity host) {
+        this(host, host.getSharedPreferences(ModSettingsActivity.PREFS, Activity.MODE_PRIVATE));
+    }
+
     SettingsTheme(Activity host, SharedPreferences prefs) {
         density = host.getResources().getDisplayMetrics().density;
         int mode = prefs.getInt(MODE, DARK);
@@ -31,16 +35,15 @@ final class SettingsTheme {
         primary = readable(seed);
         onPrimary = primaryText(primary);
         container = blend(surface, primary, light ? .13f : .19f);
+    }
+
+    void applyWindow(Activity host) {
         android.view.Window window = host.getWindow();
         window.setStatusBarColor(background);
         window.setNavigationBarColor(background);
         View decor = window.getDecorView();
         int mask = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         decor.setSystemUiVisibility((decor.getSystemUiVisibility() & ~mask) | (light ? mask : 0));
-    }
-
-    int dialogStyle() {
-        return light ? android.R.style.Theme_Material_Light_Dialog_Alert : android.R.style.Theme_Material_Dialog_Alert;
     }
 
     int dp(int value) { return Math.round(density * value); }

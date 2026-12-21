@@ -68,6 +68,7 @@ settings_ui/close.png
 settings_ui/dashboard.png
 settings_ui/info.png
 settings_ui/map.png
+settings_ui/mapbox_logo.png
 settings_ui/my_location.png
 settings_ui/notifications_active.png
 settings_ui/picture_in_picture_alt.png

@@ -34,9 +34,9 @@ internal val wazeAssetsPatch = resourcePatch(
 
         // The Settings page shows these; there is no build server behind them, so a plain label.
         val info = mapOf(
-            "wz_mod_version.txt" to "V18-dev.2 (Morphe)",
+            "wz_mod_version.txt" to "V18 (Morphe)",
             "wz_build_channel.txt" to "morphe",
-            "wz_build_commit.txt" to "3fb2764",
+            "wz_build_commit.txt" to "f15ffbd",
             "wz_build_time.txt" to "-",
             "wz_ota_build_id.txt" to "0",
         )

@@ -3095,9 +3095,9 @@ public final class Gateway {
     }
 
     // ---- Floating map (smali hooks in MainActivity and the map view call these) ----
-    public static void floatOnPause(android.app.Activity a) { try { FloatMap.onPause(a); } catch (Throwable ignored) { } }
+    public static void floatOnPause(android.app.Activity a) { try { SatelliteMap.pause(a); } catch (RuntimeException ignored) { } try { FloatMap.onPause(a); } catch (Throwable ignored) { } }
     public static void floatOnStop(android.app.Activity a) { try { FloatMap.onStop(a); } catch (Throwable ignored) { } }
-    public static void floatOnResume(android.app.Activity a) { try { FloatMap.onResume(a); } catch (Throwable ignored) { } }
+    public static void floatOnResume(android.app.Activity a) { try { SatelliteMap.resume(a); } catch (RuntimeException ignored) { } try { FloatMap.onResume(a); } catch (Throwable ignored) { } }
     public static void floatOnDestroy(android.app.Activity a) { try { FloatMap.onDestroy(a); } catch (Throwable ignored) { } }
     /** True while the live map view lives in the floating window: the map must not pause itself then. */
     public static boolean floatMapHolding() { try { return FloatMap.holding(); } catch (Throwable t) { return false; } }

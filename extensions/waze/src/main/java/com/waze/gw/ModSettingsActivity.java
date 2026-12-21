@@ -17,7 +17,6 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
@@ -90,7 +89,7 @@ public class ModSettingsActivity extends Activity {
     };
     private SharedPreferences sp;
     private TextView mapBuildBadge, mapBuildEta, mapBuildDetails, mapBuildFetched;
-    private ProgressBar mapBuildProgress;
+    private SettingsProgress mapBuildProgress;
     private boolean mapBuildLoading;
     private boolean wideSettings;
     private String selectedCategory;
@@ -145,7 +144,7 @@ public class ModSettingsActivity extends Activity {
     private boolean pendingAlertRecordingPermission;
     private android.app.Dialog alertRecordDialog;
     private TextView alertRecordStatus;
-    private ProgressBar alertRecordProgress;
+    private SettingsProgress alertRecordProgress;
     private TextView alertRecordButton;
     private LinearLayout alertRecordReviewActions;
     private TextView alertRecordSaveButton;
@@ -215,6 +214,7 @@ public class ModSettingsActivity extends Activity {
             sp.edit().putInt("voice_preset", 2).apply();
         }
         theme = new SettingsTheme(this, sp);
+        theme.applyWindow(this);
         rows = new SettingsRows(this, theme);
         COLOR_BG = theme.background;
         COLOR_PANEL = COLOR_CONTROL = theme.surface;
@@ -289,8 +289,7 @@ public class ModSettingsActivity extends Activity {
     }
 
     private void showSettingsWelcome() {
-        android.app.Dialog dialog = new android.app.Dialog(this, theme.dialogStyle());
-        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        android.app.Dialog dialog = SettingsDialog.window(this, theme);
         LinearLayout content = rows.layout(false);
         content.setGravity(Gravity.CENTER_HORIZONTAL);
         content.setPadding(dp(24), dp(24), dp(24), dp(24));
@@ -325,12 +324,7 @@ public class ModSettingsActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(content);
         dialog.setContentView(scroll);
-        dialog.setCanceledOnTouchOutside(true);
-        android.view.Window window = dialog.getWindow();
-        window.setBackgroundDrawable(theme.shape(theme.surface, 28, 28));
-        window.setLayout(dp(Math.min(360, getResources().getConfiguration().screenWidthDp - 48)),
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        dialog.show();
+        SettingsDialog.present(this, dialog, theme);
         welcomeDialog = dialog;
     }
 
@@ -948,6 +942,13 @@ public class ModSettingsActivity extends Activity {
                 target = I18n.tr("settings.show_wme_data_signs_on_the");
             if ("show_normal_traffic_green".equals(hit.key) && !sp.getBoolean(AlternativeTraffic.PREF_ENABLED,false))
                 target = I18n.tr("settings.use_alternative_traffic_data");
+            if ("satellite_token".equals(hit.key) || "satellite_google_token".equals(hit.key)) {
+                SatelliteProvider selected=SatelliteProvider.selected(sp);
+                if ((selected==SatelliteProvider.GOOGLE)!="satellite_google_token".equals(hit.key))
+                    target=I18n.tr("settings.satellite_source");
+                else if ((!SatelliteSwitches.enabled(sp,false) && !SatelliteSwitches.enabled(sp,true)) || selected.saved(this)==null)
+                    target=I18n.tr("settings.satellite_show");
+            }
             if ("build".equals(hit.key)) {
                 TextView toggle = page.findViewWithTag("build_details");
                 if (toggle != null && !toggle.isSelected()) toggle.performClick();
@@ -1267,6 +1268,8 @@ public class ModSettingsActivity extends Activity {
         hint.setPadding(dp(16),dp(6),dp(16),dp(6));
         root.addView(hint);
 
+        if (android.os.Build.VERSION.SDK_INT >= 29) SatelliteSettings.add(this,root,rows);
+
         addSection(root, I18n.tr("settings.map"));
         addSwitch(root, I18n.tr("settings.oled_map"), ModAssets.OLED, ModAssets.OLED_DEFAULT,
                 on -> android.widget.Toast.makeText(this, I18n.tr("settings.applies_after_restarting_waze"),
@@ -1437,7 +1440,6 @@ public class ModSettingsActivity extends Activity {
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setGravity(Gravity.CENTER_HORIZONTAL);
-        body.setPadding(dp(18), dp(14), dp(18), dp(6));
 
         android.widget.ImageView qr = new android.widget.ImageView(this);
         qr.setAdjustViewBounds(true);
@@ -1450,7 +1452,8 @@ public class ModSettingsActivity extends Activity {
         } finally {
             if (in != null) try { in.close(); } catch (Throwable ignore) { }
         }
-        body.addView(qr, new LinearLayout.LayoutParams(dp(250), ViewGroup.LayoutParams.WRAP_CONTENT));
+        qr.setMaxWidth(dp(250));
+        body.addView(qr, new LinearLayout.LayoutParams(-2, -2));
 
         TextView info = new TextView(this);
         info.setText(I18n.f("settings.bank_0_account_holder_1_account", DONATE_BANK, DONATE_HOLDER, DONATE_ACCOUNT));
@@ -1465,7 +1468,7 @@ public class ModSettingsActivity extends Activity {
         note.setPadding(0, dp(8), 0, 0);
         body.addView(note);
 
-        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this, theme.dialogStyle());
+        SettingsDialog builder = new SettingsDialog(this, theme);
         builder.setTitle(I18n.tr("settings.support_the_author"));
         builder.setView(body);
         builder.setPositiveButton(I18n.tr("settings.copy_account_number"), new android.content.DialogInterface.OnClickListener() {
@@ -1932,7 +1935,7 @@ public class ModSettingsActivity extends Activity {
     }
 
     private void showSettingsImportConfirmation(final android.net.Uri source) {
-        new android.app.AlertDialog.Builder(this, theme.dialogStyle())
+        new SettingsDialog(this, theme)
                 .setTitle(I18n.tr("settings.import_mod_settings_2"))
                 .setMessage(I18n.tr("settings.the_current_configuration_will_be_replaced"))
                 .setNegativeButton(I18n.tr("hud_link.cancel"), null)
@@ -2005,7 +2008,7 @@ public class ModSettingsActivity extends Activity {
             revoke.setClickable(true);
             revoke.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    new android.app.AlertDialog.Builder(ModSettingsActivity.this, theme.dialogStyle())
+                    new SettingsDialog(ModSettingsActivity.this, theme)
                             .setMessage(I18n.f("settings.m3_revoke", pkg))
                             .setNegativeButton(I18n.tr("report.cancel"), null)
                             .setPositiveButton(I18n.tr("settings.revoke"), (dialog, which) -> {
@@ -2449,7 +2452,7 @@ public class ModSettingsActivity extends Activity {
             UsbSerialHudTransport.UsbDeviceInfo d = list.get(i);
             labels[i] = d.name + " • " + d.driverName + " • " + d.vidPidLabel();
         }
-        new android.app.AlertDialog.Builder(this, theme.dialogStyle())
+        new SettingsDialog(this, theme)
                 .setTitle(I18n.tr("settings.choose_a_usb_serial_device"))
                 .setItems(labels, new android.content.DialogInterface.OnClickListener() {
                     @Override public void onClick(android.content.DialogInterface dialog, int which) {
@@ -2817,26 +2820,15 @@ public class ModSettingsActivity extends Activity {
             labels[i] = item.options.get(i).label;
             if (item.options.get(i).value.equals(current)) selected = i;
         }
-        final android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this, theme.dialogStyle())
+        new SettingsDialog(this, theme)
                 .setTitle(item.label)
-                .setSingleChoiceItems(labels, selected, null)
+                .setSingleChoiceItems(labels, selected, (dialog, position) -> {
+                    HudDeviceConfig.Option option = item.options.get(position);
+                    updateHudDeviceDraft(item.id, option.value);
+                    valueView.setText(option.label);
+                })
                 .setNegativeButton(I18n.tr("hud_link.cancel"), null)
-                .create();
-        dialog.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
-            @Override public void onShow(android.content.DialogInterface ignored) {
-                android.widget.ListView list = dialog.getListView();
-                list.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
-                    @Override public void onItemClick(android.widget.AdapterView<?> parent,
-                                                      View view, int position, long id) {
-                        HudDeviceConfig.Option option = item.options.get(position);
-                        updateHudDeviceDraft(item.id, option.value);
-                        valueView.setText(option.label);
-                        dialog.dismiss();
-                    }
-                });
-            }
-        });
-        dialog.show();
+                .show();
     }
 
     private boolean hasHudPermissions() {
@@ -2921,7 +2913,7 @@ public class ModSettingsActivity extends Activity {
                 }
             }
             if (permanent) {
-                new android.app.AlertDialog.Builder(this, theme.dialogStyle())
+                new SettingsDialog(this, theme)
                         .setTitle(I18n.tr("settings.bluetooth_permission_needed"))
                         .setMessage(I18n.tr("settings.turn_on_the_nearby_devices_permission"))
                         .setPositiveButton(I18n.tr("settings.open_settings"), new android.content.DialogInterface.OnClickListener() {
@@ -3124,7 +3116,7 @@ public class ModSettingsActivity extends Activity {
             names.append(I18n.tr("settings.current_speed_voice_2"));
         if ((groups & CustomAlertAudio.GROUP_NEXT_SPEED) != 0)
             names.append(I18n.tr("settings.next_speed_voice_2"));
-        new android.app.AlertDialog.Builder(this, theme.dialogStyle())
+        new SettingsDialog(this, theme)
                 .setTitle(I18n.tr("settings.confirm_reset"))
                 .setMessage(I18n.f("settings.the_following_groups_will_lose_all", names))
                 .setNegativeButton(I18n.tr("report.cancel"), null)
@@ -3725,12 +3717,7 @@ public class ModSettingsActivity extends Activity {
         preview.setGravity(Gravity.CENTER_VERTICAL);
         previewBlock.addView(preview, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(48)));
-        final ProgressBar previewProgress = new ProgressBar(this, null,
-                android.R.attr.progressBarStyleHorizontal);
-        previewProgress.setMax(1000);
-        previewProgress.setProgress(0);
-        previewProgress.setIndeterminate(false);
-        previewProgress.setProgressDrawable(synthwaveRecordingProgressDrawable());
+        final SettingsProgress previewProgress = new SettingsProgress(this, theme, 1000);
         previewProgress.setVisibility(View.INVISIBLE);
         LinearLayout.LayoutParams previewProgressLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(6));
@@ -3738,8 +3725,8 @@ public class ModSettingsActivity extends Activity {
         previewProgressLp.rightMargin = dp(12);
         previewProgressLp.bottomMargin = dp(4);
         previewBlock.addView(previewProgress, previewProgressLp);
-        final android.animation.ObjectAnimator[] previewAnimator =
-                new android.animation.ObjectAnimator[1];
+        final android.animation.ValueAnimator[] previewAnimator =
+                new android.animation.ValueAnimator[1];
         preview.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
                 boolean started;
@@ -3767,8 +3754,8 @@ public class ModSettingsActivity extends Activity {
                 preview.setTextColor(COLOR_ACCENT);
                 previewProgress.setProgress(0);
                 previewProgress.setVisibility(View.VISIBLE);
-                android.animation.ObjectAnimator animator = android.animation.ObjectAnimator.ofInt(
-                        previewProgress, "progress", 0, 1000);
+                android.animation.ValueAnimator animator = android.animation.ValueAnimator.ofInt(0, 1000);
+                animator.addUpdateListener(a -> previewProgress.setProgress((int) a.getAnimatedValue()));
                 previewAnimator[0] = animator;
                 animator.setDuration(visualDuration);
                 animator.setInterpolator(new android.view.animation.LinearInterpolator());
@@ -3942,28 +3929,13 @@ public class ModSettingsActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(58));
         sheet.addView(alertRecordStatus, statusLp);
 
-        FrameLayout progressShell = new FrameLayout(this);
-        GradientDrawable shellBackground = new GradientDrawable();
-        shellBackground.setColor(theme.surface);
-        shellBackground.setCornerRadius(dp(10));
-        shellBackground.setStroke(dp(1), 0xAA8B5CFF);
-        progressShell.setBackground(shellBackground);
-        progressShell.setPadding(dp(3), dp(3), dp(3), dp(3));
-
-        alertRecordProgress = new ProgressBar(this, null,
-                android.R.attr.progressBarStyleHorizontal);
-        alertRecordProgress.setMax((int) MAX_RECORDING_MS);
-        alertRecordProgress.setProgress(0);
-        alertRecordProgress.setIndeterminate(false);
-        alertRecordProgress.setProgressDrawable(synthwaveRecordingProgressDrawable());
-        progressShell.addView(alertRecordProgress, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        alertRecordProgress = new SettingsProgress(this, theme, (int) MAX_RECORDING_MS);
         LinearLayout.LayoutParams progressLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(14));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(8));
         progressLp.leftMargin = dp(12);
         progressLp.rightMargin = dp(12);
         progressLp.bottomMargin = dp(18);
-        sheet.addView(progressShell, progressLp);
+        sheet.addView(alertRecordProgress, progressLp);
 
         alertRecordButton = customAudioAction(I18n.tr("settings.start_recording"), false);
         alertRecordButton.setGravity(Gravity.CENTER);
@@ -4047,26 +4019,6 @@ public class ModSettingsActivity extends Activity {
         showBottomSheet(dialog, sheet, dp(540));
     }
 
-    /** Neon cyan-to-magenta fill over a dark violet track, clipped by ProgressBar. */
-    private android.graphics.drawable.Drawable synthwaveRecordingProgressDrawable() {
-        GradientDrawable track = new GradientDrawable();
-        track.setColor(0xFF27223D);
-        track.setCornerRadius(dp(7));
-
-        GradientDrawable neon = new GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0xFF19E6FF, 0xFF7A5CFF, 0xFFFF2D95});
-        neon.setCornerRadius(dp(7));
-        android.graphics.drawable.ClipDrawable clipped =
-                new android.graphics.drawable.ClipDrawable(neon, Gravity.LEFT,
-                        android.graphics.drawable.ClipDrawable.HORIZONTAL);
-        android.graphics.drawable.LayerDrawable layers =
-                new android.graphics.drawable.LayerDrawable(
-                        new android.graphics.drawable.Drawable[]{track, clipped});
-        layers.setId(0, android.R.id.background);
-        layers.setId(1, android.R.id.progress);
-        return layers;
-    }
 
     private boolean startAlertRecording() {
         discardAlertRecording();
@@ -4481,6 +4433,7 @@ public class ModSettingsActivity extends Activity {
         addChoice(root, I18n.tr("settings.destination_suggestion_widget"), "aa_suggest_widget_mode",
                 new int[]{0, 1, 2, 3},
                 new String[]{I18n.tr("settings.always_hidden"), I18n.tr("settings.hide_after_10_seconds"), I18n.tr("settings.hide_after_1_minute"), I18n.tr("settings.waze_default")}, 1);
+        if (android.os.Build.VERSION.SDK_INT >= 29) SatelliteSettings.addAuto(this,root,rows);
         addSwitch(root, I18n.tr("settings.keep_the_map_on_the_phone"), "phone_map_while_projected", true);
         addSwitch(root, I18n.tr("settings.close_the_app_when_android_auto"),
                 "aa_close_on_disconnect", true);
@@ -5108,16 +5061,10 @@ public class ModSettingsActivity extends Activity {
         etaLp.topMargin = dp(12);
         card.addView(mapBuildEta, etaLp);
 
-        mapBuildProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        mapBuildProgress.setMax(100);
+        mapBuildProgress = new SettingsProgress(this, theme, 100);
         mapBuildProgress.setIndeterminate(true);
-        try {
-            mapBuildProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(COLOR_ACCENT));
-            mapBuildProgress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF34343E));
-            mapBuildProgress.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(COLOR_ACCENT));
-        } catch (Throwable ignore) { }
         LinearLayout.LayoutParams progressLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(7));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(8));
         progressLp.topMargin = dp(12);
         card.addView(mapBuildProgress, progressLp);
 
