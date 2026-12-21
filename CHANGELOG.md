@@ -1,3 +1,21 @@
+## [1.18.0](https://github.com/ShindouAris/morphe-patches/compare/v1.17.0...v1.18.0) (2026-12-21)
+
+### ✨ New Features
+
+* add support for YouTube Music variants in Waze audio SDK ([d41e865](https://github.com/ShindouAris/morphe-patches/commit/d41e865697d169f46fdd732406db42dd4e9c8b69))
+* **Google Maps:** add Android Auto rotary controls and improve split-screen route previews ([a29de8e](https://github.com/ShindouAris/morphe-patches/commit/a29de8ec65000a2fd4a3c9fef9f2242150a7cfff))
+* **Google Maps:** make current speed optional and tighten V3 alert spacing ([9500c54](https://github.com/ShindouAris/morphe-patches/commit/9500c54d36a0c28a640ae004a976d3109bde8d8f))
+* **Google Maps:** support Waze Mod autostart on Android Auto and show location permission status ([da391e3](https://github.com/ShindouAris/morphe-patches/commit/da391e306d501f1844102be5df377ec49b8edae6))
+* **maps:** auto-start Waze Mod in background from phone overlay ([55b9b8e](https://github.com/ShindouAris/morphe-patches/commit/55b9b8eb0ddf171ad472a7e1df7a3dc77c942106))
+* **waze:** add Google and Mapbox satellite layers and update V18 settings ([84c1daf](https://github.com/ShindouAris/morphe-patches/commit/84c1daff6b00bd1eada6602295c9a69811a77524))
+* **waze:** redesign mod settings and sync V18-dev.2 traffic and night themes ([2f72368](https://github.com/ShindouAris/morphe-patches/commit/2f723688acc063ed12fe5fa355f36e96f36958f7))
+* **waze:** support silent headless background startup and audio muting ([f6bddb6](https://github.com/ShindouAris/morphe-patches/commit/f6bddb61cfa49b7d3faf7665537ba94e090d7dd2))
+* **waze:** sync V18 traffic rendering and gRPC close guard from 882fdc2 ([597a034](https://github.com/ShindouAris/morphe-patches/commit/597a034327e63a3efe966794e6bf25805bd10985))
+
+### 🐛 Bug Fixes
+
+* **Google Maps:** tie the Waze data connection to the Android Auto session ([8bae651](https://github.com/ShindouAris/morphe-patches/commit/8bae651a8e97a3c4e93a2c3f1799475ef84aab6f))
+
 ## [1.18.0-dev.5](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0-dev.4...v1.18.0-dev.5) (2026-12-21)
 
 ### ✨ New Features
