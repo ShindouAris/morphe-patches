@@ -13,6 +13,7 @@ final class TurnPreviewMapRenderer {
     static final int TILES_READY = 0;
     static final int TILES_LOADING = 1;
     static final int TILES_FAILED = 2;
+    static final int TILES_PARTIAL_READY = 3;
 
     private static final float BASE_WIDTH_DP = 156f;
     private static final int MAX_TILES = 16;
@@ -91,6 +92,301 @@ final class TurnPreviewMapRenderer {
 
     static boolean shouldSuppressChevron(double dA) {
         return Math.abs(dA) > CHEVRON_MAX_TURN_RAD;
+    }
+
+    static int classifyTileStatesWithCoarse(int total, int crispHits, int crispLoading,
+            int crispFocusState, int effectiveHits, int anyLoading,
+            boolean effectiveFocusHit, boolean focusHardFailed) {
+        if (total <= 0) return TILES_FAILED;
+        if (crispHits >= total) return TILES_READY;
+        if (crispFocusState == TurnPreviewTileStore.STATE_HIT && crispHits * 2 >= total) {
+            return crispLoading == 0 ? TILES_READY : TILES_PARTIAL_READY;
+        }
+        if (effectiveFocusHit && effectiveHits * 2 >= total) {
+            return anyLoading > 0 ? TILES_PARTIAL_READY : TILES_READY;
+        }
+        if (focusHardFailed || (anyLoading == 0 && effectiveHits * 2 < total)) {
+            return TILES_FAILED;
+        }
+        return TILES_LOADING;
+    }
+
+    static boolean tileIntersectsRotatedRect(double u0, double v0, double tileSize,
+            double cosB, double sinB, float halfW, float topDy, float botDy) {
+        double u1 = u0 + tileSize;
+        double v1 = v0 + tileSize;
+        double dx00 = u0 * cosB + v0 * sinB;
+        double dy00 = -u0 * sinB + v0 * cosB;
+        double dx10 = u1 * cosB + v0 * sinB;
+        double dy10 = -u1 * sinB + v0 * cosB;
+        double dx01 = u0 * cosB + v1 * sinB;
+        double dy01 = -u0 * sinB + v1 * cosB;
+        double dx11 = u1 * cosB + v1 * sinB;
+        double dy11 = -u1 * sinB + v1 * cosB;
+        double minDx = Math.min(Math.min(dx00, dx10), Math.min(dx01, dx11));
+        double maxDx = Math.max(Math.max(dx00, dx10), Math.max(dx01, dx11));
+        double minDy = Math.min(Math.min(dy00, dy10), Math.min(dy01, dy11));
+        double maxDy = Math.max(Math.max(dy00, dy10), Math.max(dy01, dy11));
+        return maxDx > -halfW - 1.0 && minDx < halfW + 1.0
+                && maxDy > topDy - 1.0 && minDy < botDy + 1.0;
+    }
+
+    static int evaluatePlan(TilePlan plan, boolean mapNight, TurnPreviewTileStore store) {
+        if (plan == null || plan.visCount <= 0 || store == null) return TILES_FAILED;
+        int crispRamHits = 0;
+        int crispKnownLocal = 0;
+        boolean focusRamHit = false;
+        boolean focusKnownLocal = false;
+        for (int i = 0; i < plan.visCount; i++) {
+            boolean ramHit = store.peek(plan.zInt, plan.visWrappedTx[i], plan.visTy[i], mapNight) != null;
+            boolean knownLocal = ramHit
+                    || store.isKnownOnDisk(plan.zInt, plan.visWrappedTx[i], plan.visTy[i], mapNight, false);
+            if (ramHit) crispRamHits++;
+            if (knownLocal) crispKnownLocal++;
+            if (i == 0) {
+                focusRamHit = ramHit;
+                focusKnownLocal = knownLocal;
+            }
+        }
+        if (crispRamHits >= plan.visCount) return TILES_READY;
+        int coarseLoading = 0;
+        if (plan.zInt > 1 && !(focusRamHit && crispRamHits * 2 >= plan.visCount)) {
+            boolean needCoarseNetwork = !(focusKnownLocal && crispKnownLocal * 2 >= plan.visCount);
+            for (int p = 0; p < plan.coarseCount; p++) {
+                if (store.peekCoarse(plan.zInt - 1, plan.coarseWrappedPtx[p],
+                        plan.coarsePty[p], mapNight) != null) {
+                    plan.coarseStates[p] = TurnPreviewTileStore.STATE_HIT;
+                } else if (needCoarseNetwork) {
+                    int st = store.request(plan.zInt - 1, plan.coarseWrappedPtx[p],
+                            plan.coarsePty[p], mapNight, true,
+                            TurnPreviewTileStore.PRIO_COARSE + p, 0L);
+                    plan.coarseStates[p] = st;
+                    if (st == TurnPreviewTileStore.STATE_LOADING) coarseLoading++;
+                } else {
+                    plan.coarseStates[p] = -1;
+                }
+            }
+        }
+        int crispHits = 0;
+        int crispLoading = 0;
+        int crispFocusState = TurnPreviewTileStore.STATE_LOADING;
+        for (int i = 0; i < plan.visCount; i++) {
+            int priority = i == 0 ? TurnPreviewTileStore.PRIO_CURRENT_FOCUS
+                    : TurnPreviewTileStore.PRIO_CURRENT_BASE + i;
+            int st = store.request(plan.zInt, plan.visWrappedTx[i], plan.visTy[i], mapNight,
+                    false, priority, 0L);
+            plan.crispStates[i] = st;
+            if (i == 0) crispFocusState = st;
+            if (st == TurnPreviewTileStore.STATE_HIT) crispHits++;
+            else if (st == TurnPreviewTileStore.STATE_LOADING) crispLoading++;
+        }
+        int effectiveHits = 0;
+        boolean effectiveFocusHit = false;
+        for (int i = 0; i < plan.visCount; i++) {
+            int p = plan.visCoarseIdx[i];
+            boolean hit = plan.crispStates[i] == TurnPreviewTileStore.STATE_HIT
+                    || (p >= 0 && p < plan.coarseCount
+                    && plan.coarseStates[p] == TurnPreviewTileStore.STATE_HIT);
+            if (hit) {
+                effectiveHits++;
+                if (i == 0) effectiveFocusHit = true;
+            }
+        }
+        int p0 = plan.visCount > 0 ? plan.visCoarseIdx[0] : -1;
+        int p0State = (p0 >= 0 && p0 < plan.coarseCount) ? plan.coarseStates[p0] : -1;
+        boolean focusHardFailed = !effectiveFocusHit
+                && plan.crispStates[0] == TurnPreviewTileStore.STATE_FAILED
+                && (p0State == TurnPreviewTileStore.STATE_FAILED || p0State == -1);
+        int anyLoading = crispLoading + coarseLoading;
+        return classifyTileStatesWithCoarse(plan.visCount, crispHits, crispLoading,
+                crispFocusState, effectiveHits, anyLoading, effectiveFocusHit, focusHardFailed);
+    }
+
+    static void prewarm(TurnPreviewData.MapPreview map, float cardW, float density,
+            boolean mapNight, boolean isCurrent, int priorityBase, long validGen,
+            TurnPreviewTileStore store) {
+        if (map == null || cardW <= 0f || density <= 0f || store == null) return;
+        TilePlan plan = new TilePlan();
+        plan.compute(map, cardW, density);
+        if (plan.visCount <= 0) return;
+        if (isCurrent) {
+            evaluatePlan(plan, mapNight, store);
+            return;
+        }
+        for (int i = 0; i < plan.visCount; i++) {
+            store.request(plan.zInt, plan.visWrappedTx[i], plan.visTy[i], mapNight,
+                    false, priorityBase + i, validGen);
+        }
+    }
+
+    static final class TilePlan {
+        int zInt;
+        double focusWx;
+        double focusWy;
+        double metersPerWorld;
+        double tileSizePx;
+        float pxPerM;
+        int visCount;
+        final int[] visTx = new int[MAX_TILES];
+        final int[] visTy = new int[MAX_TILES];
+        final int[] visWrappedTx = new int[MAX_TILES];
+        final float[] visDistSq = new float[MAX_TILES];
+        final int[] visCoarseIdx = new int[MAX_TILES];
+        final int[] crispStates = new int[MAX_TILES];
+        int coarseCount;
+        final int[] coarsePtx = new int[MAX_TILES];
+        final int[] coarsePty = new int[MAX_TILES];
+        final int[] coarseWrappedPtx = new int[MAX_TILES];
+        final int[] coarseStates = new int[MAX_TILES];
+
+        void compute(TurnPreviewData.MapPreview map, float cardW, float densityF) {
+            visCount = 0;
+            coarseCount = 0;
+            if (map == null || cardW <= 0f) return;
+            float dens = densityF > 0f ? densityF : 1f;
+            float mapH = Math.max(1f, Math.round(cardW * 0.87f));
+            metersPerWorld = TurnPreviewData.metersPerWorld(map.focusY);
+            focusWx = TurnPreviewData.worldFracX(map.focusX);
+            focusWy = TurnPreviewData.worldFracY(map.focusY);
+            pxPerM = cardW / Math.max(1f, map.spanMeters);
+            float mapWDp = cardW / dens;
+            double zFrac = Math.log((metersPerWorld / Math.max(1f, map.spanMeters))
+                    * (mapWDp / 256.0)) / Math.log(2.0);
+            int z = (int) Math.round(zFrac);
+            if (z < 14) z = 14;
+            if (z > 19) z = 19;
+            zInt = z;
+            tileSizePx = (metersPerWorld / (double) (1 << zInt)) * pxPerM;
+            int totalVisible = collectVisible(map, cardW, mapH);
+            while (totalVisible > MAX_TILES && zInt > 14) {
+                zInt--;
+                tileSizePx = (metersPerWorld / (double) (1 << zInt)) * pxPerM;
+                totalVisible = collectVisible(map, cardW, mapH);
+            }
+            sortFocusFirst();
+            buildCoarseParents();
+        }
+
+        private int collectVisible(TurnPreviewData.MapPreview map, float mapW, float mapH) {
+            visCount = 0;
+            int totalVisible = 0;
+            int nTiles = 1 << zInt;
+            double rad = Math.toRadians(map.bearingDeg);
+            double sinB = Math.sin(rad);
+            double cosB = Math.cos(rad);
+            float halfW = mapW * 0.5f;
+            float topDy = -map.anchorYFrac * mapH;
+            float botDy = (1f - map.anchorYFrac) * mapH;
+            double denom = nTiles * tileSizePx;
+            double minWx = Double.MAX_VALUE;
+            double maxWx = -Double.MAX_VALUE;
+            double minWy = Double.MAX_VALUE;
+            double maxWy = -Double.MAX_VALUE;
+            for (int c = 0; c < 4; c++) {
+                float dxPx = (c == 0 || c == 3) ? -halfW : halfW;
+                float dyPx = (c < 2) ? topDy : botDy;
+                double uPx = dxPx * cosB - dyPx * sinB;
+                double vPx = dxPx * sinB + dyPx * cosB;
+                double wx = focusWx + uPx / denom;
+                double wy = focusWy + vPx / denom;
+                if (wx < minWx) minWx = wx;
+                if (wx > maxWx) maxWx = wx;
+                if (wy < minWy) minWy = wy;
+                if (wy > maxWy) maxWy = wy;
+            }
+            int minTx = (int) Math.floor(minWx * nTiles);
+            int maxTx = (int) Math.floor(maxWx * nTiles);
+            int minTy = Math.max(0, (int) Math.floor(minWy * nTiles));
+            int maxTy = Math.min(nTiles - 1, (int) Math.floor(maxWy * nTiles));
+            if (maxTx < minTx) maxTx = minTx;
+            if (maxTy < minTy) maxTy = minTy;
+            int focusTileTx = (int) Math.floor(focusWx * nTiles);
+            int focusTileTy = clampI((int) Math.floor(focusWy * nTiles), 0, nTiles - 1);
+            double fxPx = focusWx * nTiles * tileSizePx;
+            double fyPx = focusWy * nTiles * tileSizePx;
+            for (int ty = minTy; ty <= maxTy; ty++) {
+                for (int tx = minTx; tx <= maxTx; tx++) {
+                    boolean isFocus = tx == focusTileTx && ty == focusTileTy;
+                    if (!isFocus) {
+                        double u0 = tx * tileSizePx - fxPx;
+                        double v0 = ty * tileSizePx - fyPx;
+                        if (!tileIntersectsRotatedRect(u0, v0, tileSizePx, cosB, sinB,
+                                halfW, topDy, botDy)) {
+                            continue;
+                        }
+                    }
+                    totalVisible++;
+                    if (visCount < MAX_TILES) {
+                        int idx = visCount++;
+                        visTx[idx] = tx;
+                        visTy[idx] = ty;
+                        visWrappedTx[idx] = Math.floorMod(tx, nTiles);
+                        if (isFocus) {
+                            visDistSq[idx] = -1f;
+                        } else {
+                            double cx = (tx + 0.5) * tileSizePx - fxPx;
+                            double cy = (ty + 0.5) * tileSizePx - fyPx;
+                            visDistSq[idx] = (float) (cx * cx + cy * cy);
+                        }
+                    } else if (isFocus) {
+                        visTx[0] = tx;
+                        visTy[0] = ty;
+                        visWrappedTx[0] = Math.floorMod(tx, nTiles);
+                        visDistSq[0] = -1f;
+                    }
+                }
+            }
+            return totalVisible;
+        }
+
+        private void sortFocusFirst() {
+            for (int i = 1; i < visCount; i++) {
+                float d = visDistSq[i];
+                int tx = visTx[i];
+                int ty = visTy[i];
+                int wtx = visWrappedTx[i];
+                int j = i - 1;
+                while (j >= 0 && visDistSq[j] > d) {
+                    visDistSq[j + 1] = visDistSq[j];
+                    visTx[j + 1] = visTx[j];
+                    visTy[j + 1] = visTy[j];
+                    visWrappedTx[j + 1] = visWrappedTx[j];
+                    j--;
+                }
+                visDistSq[j + 1] = d;
+                visTx[j + 1] = tx;
+                visTy[j + 1] = ty;
+                visWrappedTx[j + 1] = wtx;
+            }
+        }
+
+        private void buildCoarseParents() {
+            coarseCount = 0;
+            for (int i = 0; i < MAX_TILES; i++) {
+                visCoarseIdx[i] = -1;
+                crispStates[i] = TurnPreviewTileStore.STATE_LOADING;
+                coarseStates[i] = -1;
+            }
+            if (zInt <= 1 || visCount <= 0) return;
+            int nTiles = 1 << zInt;
+            int parentTiles = Math.max(1, nTiles >> 1);
+            for (int i = 0; i < visCount; i++) {
+                int ptx = Math.floorDiv(visTx[i], 2);
+                int pty = Math.floorDiv(visTy[i], 2);
+                int found = -1;
+                for (int p = 0; p < coarseCount; p++) {
+                    if (coarsePtx[p] == ptx && coarsePty[p] == pty) { found = p; break; }
+                }
+                if (found < 0 && coarseCount < MAX_TILES) {
+                    found = coarseCount++;
+                    coarsePtx[found] = ptx;
+                    coarsePty[found] = pty;
+                    coarseWrappedPtx[found] = Math.floorMod(ptx, parentTiles);
+                    coarseStates[found] = -1;
+                }
+                visCoarseIdx[i] = found;
+            }
+        }
     }
 
     static float mapShapedUturnVehDispS(float vehCum, float startCum, float routeEndCum,
@@ -245,10 +541,7 @@ final class TurnPreviewMapRenderer {
     private float pxPerM;
     private double metersPerWorld;
     private double tileSizePx;
-    private int minTx;
-    private int maxTx;
-    private int minTy;
-    private int maxTy;
+    private final TilePlan uiPlan = new TilePlan();
 
     private int dispCount;
     private float dispTotalS;
@@ -372,93 +665,35 @@ final class TurnPreviewMapRenderer {
     }
 
     private void computeViewport(TurnPreviewData.MapPreview map, RectF card, float s) {
-        float mapW = card.width();
-        float mapH = Math.max(1f, Math.round(mapW * 0.87f));
-        metersPerWorld = TurnPreviewData.metersPerWorld(map.focusY);
-        focusWx = TurnPreviewData.worldFracX(map.focusX);
-        focusWy = TurnPreviewData.worldFracY(map.focusY);
-        pxPerM = mapW / Math.max(1f, map.spanMeters);
-        float mapWDp = mapW / density;
-        double zFrac = Math.log((metersPerWorld / Math.max(1f, map.spanMeters))
-                * (mapWDp / 256.0)) / Math.log(2.0);
-        int z = (int) Math.round(zFrac);
-        if (z < 14) z = 14;
-        if (z > 19) z = 19;
-        zInt = z;
-        tileSizePx = (metersPerWorld / (double) (1 << zInt)) * pxPerM;
-        computeTileRange(map, mapW, mapH);
-        while ((long) (maxTx - minTx + 1) * (long) (maxTy - minTy + 1) > MAX_TILES && zInt > 14) {
-            zInt--;
-            tileSizePx = (metersPerWorld / (double) (1 << zInt)) * pxPerM;
-            computeTileRange(map, mapW, mapH);
-        }
-    }
-
-    private void computeTileRange(TurnPreviewData.MapPreview map, float mapW, float mapH) {
-        int nTiles = 1 << zInt;
-        double fx = focusWx;
-        double fy = focusWy;
-        double rad = Math.toRadians(map.bearingDeg);
-        double sinB = Math.sin(rad);
-        double cosB = Math.cos(rad);
-        double minWx = Double.MAX_VALUE;
-        double maxWx = -Double.MAX_VALUE;
-        double minWy = Double.MAX_VALUE;
-        double maxWy = -Double.MAX_VALUE;
-        float hw = mapW * 0.5f;
-        float topDy = -map.anchorYFrac * mapH;
-        float botDy = (1f - map.anchorYFrac) * mapH;
-        double denom = nTiles * tileSizePx;
-        for (int c = 0; c < 4; c++) {
-            float dxPx = (c == 0 || c == 3) ? -hw : hw;
-            float dyPx = (c < 2) ? topDy : botDy;
-            double uPx = dxPx * cosB - dyPx * sinB;
-            double vPx = dxPx * sinB + dyPx * cosB;
-            double wx = fx + uPx / denom;
-            double wy = fy + vPx / denom;
-            if (wx < minWx) minWx = wx;
-            if (wx > maxWx) maxWx = wx;
-            if (wy < minWy) minWy = wy;
-            if (wy > maxWy) maxWy = wy;
-        }
-        minTx = (int) Math.floor(minWx * nTiles);
-        maxTx = (int) Math.floor(maxWx * nTiles);
-        minTy = (int) Math.floor(minWy * nTiles);
-        maxTy = (int) Math.floor(maxWy * nTiles);
-        if (maxTx < minTx) maxTx = minTx;
-        if (maxTy < minTy) maxTy = minTy;
-        if (minTy < 0) minTy = 0;
-        if (maxTy > nTiles - 1) maxTy = nTiles - 1;
-        if (maxTy < minTy) maxTy = minTy;
+        uiPlan.compute(map, card.width(), density);
+        zInt = uiPlan.zInt;
+        focusWx = uiPlan.focusWx;
+        focusWy = uiPlan.focusWy;
+        pxPerM = uiPlan.pxPerM;
+        metersPerWorld = uiPlan.metersPerWorld;
+        tileSizePx = uiPlan.tileSizePx;
     }
 
     int evaluateTiles(TurnPreviewData.MapPreview map, RectF card, float s,
             boolean mapNight, TurnPreviewTileStore store) {
         if (map == null || card == null || card.isEmpty() || store == null) return TILES_FAILED;
         computeViewport(map, card, s);
-        int nTiles = 1 << zInt;
-        boolean anyLoading = false;
-        for (int ty = minTy; ty <= maxTy; ty++) {
-            for (int tx = minTx; tx <= maxTx; tx++) {
-                int wrappedTx = Math.floorMod(tx, nTiles);
-                int st = store.request(zInt, wrappedTx, ty, mapNight);
-                if (st == TurnPreviewTileStore.STATE_FAILED) return TILES_FAILED;
-                if (st == TurnPreviewTileStore.STATE_LOADING) anyLoading = true;
-            }
-        }
-        return anyLoading ? TILES_LOADING : TILES_READY;
+        return evaluatePlan(uiPlan, mapNight, store);
     }
 
     void prefetch(TurnPreviewData.MapPreview map, RectF card, float s,
             boolean mapNight, TurnPreviewTileStore store) {
+        prefetch(map, card, s, mapNight, TurnPreviewTileStore.PRIO_PREFETCH_STEP1, 0L, store);
+    }
+
+    void prefetch(TurnPreviewData.MapPreview map, RectF card, float s,
+            boolean mapNight, int priorityBase, long validGen, TurnPreviewTileStore store) {
         if (map == null || card == null || card.isEmpty() || store == null) return;
-        computeViewport(map, card, s);
-        int nTiles = 1 << zInt;
-        for (int ty = minTy; ty <= maxTy; ty++) {
-            for (int tx = minTx; tx <= maxTx; tx++) {
-                int wrappedTx = Math.floorMod(tx, nTiles);
-                store.request(zInt, wrappedTx, ty, mapNight);
-            }
+        TilePlan plan = new TilePlan();
+        plan.compute(map, card.width(), density);
+        for (int i = 0; i < plan.visCount; i++) {
+            store.request(plan.zInt, plan.visWrappedTx[i], plan.visTy[i], mapNight,
+                    false, priorityBase + i, validGen);
         }
     }
 
@@ -862,22 +1097,40 @@ final class TurnPreviewMapRenderer {
         canvas.clipRect(mapRect);
         if (store != null) {
             int nTiles = 1 << zInt;
+            boolean anyMissingCrisp = false;
+            for (int i = 0; i < uiPlan.visCount; i++) {
+                if (store.peek(zInt, uiPlan.visWrappedTx[i], uiPlan.visTy[i], mapNight) == null) {
+                    anyMissingCrisp = true;
+                    break;
+                }
+            }
             canvas.save();
             canvas.translate(focusSx, focusSy);
             canvas.rotate(-map.bearingDeg);
             double fxPx = focusWx * nTiles * tileSizePx;
             double fyPx = focusWy * nTiles * tileSizePx;
-            for (int ty = minTy; ty <= maxTy; ty++) {
-                for (int tx = minTx; tx <= maxTx; tx++) {
-                    int wrappedTx = Math.floorMod(tx, nTiles);
-                    Bitmap bmp = store.peek(zInt, wrappedTx, ty, mapNight);
+            double parentFxPx = focusWx * (nTiles >> 1) * (tileSizePx * 2.0);
+            double parentFyPx = focusWy * (nTiles >> 1) * (tileSizePx * 2.0);
+            if (anyMissingCrisp && zInt > 1) {
+                for (int p = 0; p < uiPlan.coarseCount; p++) {
+                    Bitmap bmp = store.peekCoarse(zInt - 1, uiPlan.coarseWrappedPtx[p],
+                            uiPlan.coarsePty[p], mapNight);
                     if (bmp == null) continue;
-                    float leftPx = (float) (tx * tileSizePx - fxPx);
-                    float topPx = (float) (ty * tileSizePx - fyPx);
-                    tmpRect.set(leftPx, topPx, leftPx + (float) tileSizePx + 0.5f,
-                            topPx + (float) tileSizePx + 0.5f);
+                    float leftPx = (float) (uiPlan.coarsePtx[p] * tileSizePx * 2.0 - parentFxPx);
+                    float topPx = (float) (uiPlan.coarsePty[p] * tileSizePx * 2.0 - parentFyPx);
+                    float sizePx = (float) (tileSizePx * 2.0) + 0.5f;
+                    tmpRect.set(leftPx, topPx, leftPx + sizePx, topPx + sizePx);
                     canvas.drawBitmap(bmp, null, tmpRect, bitmapPaint);
                 }
+            }
+            for (int i = 0; i < uiPlan.visCount; i++) {
+                Bitmap bmp = store.peek(zInt, uiPlan.visWrappedTx[i], uiPlan.visTy[i], mapNight);
+                if (bmp == null) continue;
+                float leftPx = (float) (uiPlan.visTx[i] * tileSizePx - fxPx);
+                float topPx = (float) (uiPlan.visTy[i] * tileSizePx - fyPx);
+                tmpRect.set(leftPx, topPx, leftPx + (float) tileSizePx + 0.5f,
+                        topPx + (float) tileSizePx + 0.5f);
+                canvas.drawBitmap(bmp, null, tmpRect, bitmapPaint);
             }
             canvas.restore();
         }
