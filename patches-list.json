@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.18.0",
+  "version": "1.19.0-dev.1",
   "patches": [
     {
       "name": "120 refresh rate",
@@ -692,6 +692,33 @@
     {
       "name": "Media panel can be closed",
       "description": "Navigation's media button stays above the media controls, so they can be closed again.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FFFFFF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.44.06.1006895251",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Navigation turn preview",
+      "description": "Replaces the phone navigation turn banner with a compact turn-preview card (without street names) showing ahead junction geometry and distance, while keeping the next-step pill and native lane guidance. Two styles are selectable under Customization > UI: an offline junction diagram (V1, default) and a 2D heading-up map snapshot (V2, loads online map tiles via Maps' proxy setting if configured and falls back to V1 when offline). Long-press the card, pill, lane strip, or stock banner to temporarily switch back and forth for the current trip. Off by default: switch it on on the Customization screen.",
       "default": true,
       "category": null,
       "compatiblePackages": [

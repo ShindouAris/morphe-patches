@@ -1,3 +1,13 @@
+## [1.19.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0...v1.19.0-dev.1) (2026-12-21)
+
+### ✨ New Features
+
+* **Google Maps:** add navigation turn preview card (V1 and V2) ([64a5bf4](https://github.com/ShindouAris/morphe-patches/commit/64a5bf40aec6f1146a8ac5bc11ef383c8ea7deb3))
+
+### 🐛 Bug Fixes
+
+* **Google Maps:** disclose turn preview data use and bound tile requests and cache lifetime ([efff571](https://github.com/ShindouAris/morphe-patches/commit/efff571d39f26fc9e2de32a8ae257aaae79e91f9))
+
 ## [1.18.0](https://github.com/ShindouAris/morphe-patches/compare/v1.17.0...v1.18.0) (2026-12-21)
 
 ### ✨ New Features
