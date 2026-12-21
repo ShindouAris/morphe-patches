@@ -176,7 +176,8 @@ public final class CustomizationActivity extends Activity {
                 Shapes.blackThemePatched(), "Black theme",
                 Shapes.lightMapPatched(), "Light map",
                 Shapes.highRefreshPatched(), "120 refresh rate",
-                Shapes.phoneSpeedLimitPatched(), "Speed limit on phone"));
+                Shapes.phoneSpeedLimitPatched(), "Speed limit on phone",
+                Shapes.turnPreviewPatched(), "Turn preview card"));
         section(body, PAGE_HIDE, names(
                 Shapes.hideAdsPatched(), "Sponsored content",
                 Shapes.hideExplorePatched(), "Explore sheet",
@@ -626,6 +627,26 @@ public final class CustomizationActivity extends Activity {
     private void buildUiPage(LinearLayout body) {
         if (Shapes.phoneSpeedLimitPatched()) {
             section(body, PAGE_PHONE_SPEED, Vi.t("Position") + ", " + Vi.t("Style") + ", " + Vi.t("Speedometer size"));
+        }
+        if (Shapes.turnPreviewPatched()) {
+            Switch turn = new Switch(this);
+            turn.setChecked(TurnPreview.enabled(this));
+            body.addView(toggleRow("Turn preview card",
+                    "Compact card; long-press while navigating to switch with stock", turn));
+            LinearLayout styleRow = rowBase("Style", TurnPreview.STYLE_LABELS[TurnPreview.styleIndex(TurnPreview.style(this))]);
+            TextView styleSub = (TextView) ((LinearLayout) styleRow.getChildAt(0)).getChildAt(1);
+            styleRow.setVisibility(turn.isChecked() ? View.VISIBLE : View.GONE);
+            styleRow.setOnClickListener(v -> choose("Style", TurnPreview.STYLE_LABELS,
+                    TurnPreview.styleIndex(TurnPreview.style(this)), which -> {
+                        TurnPreview.setStyle(this, TurnPreview.STYLES[which]);
+                        styleSub.setText(Vi.t(TurnPreview.STYLE_LABELS[which]));
+                    }));
+            body.addView(styleRow);
+            turn.setOnCheckedChangeListener((CompoundButton b, boolean on) -> {
+                TurnPreview.setEnabled(this, on);
+                styleRow.setVisibility(on ? View.VISIBLE : View.GONE);
+                styleSub.setText(Vi.t(TurnPreview.STYLE_LABELS[TurnPreview.styleIndex(TurnPreview.style(this))]));
+            });
         }
         if (Shapes.rectShapesPatched()) {
             Switch rect = new Switch(this);
