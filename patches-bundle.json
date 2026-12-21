@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-18T08:25:28",
-  "description": "## [1.18.0-dev.4](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0-dev.3...v1.18.0-dev.4) (2026-12-18)\n\n### ✨ New Features\n\n* **Google Maps:** add Android Auto rotary controls and improve split-screen route previews ([a29de8e](https://github.com/ShindouAris/morphe-patches/commit/a29de8ec65000a2fd4a3c9fef9f2242150a7cfff))\n* **waze:** redesign mod settings and sync V18-dev.2 traffic and night themes ([2f72368](https://github.com/ShindouAris/morphe-patches/commit/2f723688acc063ed12fe5fa355f36e96f36958f7))",
-  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.18.0-dev.4/patches-1.18.0-dev.4.mpp",
+  "created_at": "2026-12-21T06:01:10",
+  "description": "## [1.18.0-dev.5](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0-dev.4...v1.18.0-dev.5) (2026-12-21)\n\n### ✨ New Features\n\n* **waze:** add Google and Mapbox satellite layers and update V18 settings ([84c1daf](https://github.com/ShindouAris/morphe-patches/commit/84c1daff6b00bd1eada6602295c9a69811a77524))\n\n### 🐛 Bug Fixes\n\n* **Google Maps:** tie the Waze data connection to the Android Auto session ([8bae651](https://github.com/ShindouAris/morphe-patches/commit/8bae651a8e97a3c4e93a2c3f1799475ef84aab6f))",
+  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.18.0-dev.5/patches-1.18.0-dev.5.mpp",
   "signature_download_url": "",
-  "version": "1.18.0-dev.4"
+  "version": "1.18.0-dev.5"
 }
