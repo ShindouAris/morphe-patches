@@ -130,6 +130,10 @@ private val carAppManifestPatch = resourcePatch(
             // Waze Mod's Data API (speed, limit and alerts over the car UI): Maps must see the service and the
             // permission screen (Android 11+ package visibility), and opens that screen from the phone.
             val queries = manifest.createElement("queries")
+            // CarConnection reads Android Auto's projection state through this provider.
+            queries.appendChild(manifest.createElement("provider").apply {
+                setAttribute("android:authorities", "androidx.car.app.connection")
+            })
             for (name in listOf(WAZE_MOD_BIND, WAZE_MOD_REQUEST_ACCESS,
                 "com.wynauto.wyn.sharealerts.BIND", "com.wynauto.wyn.sharealerts.REQUEST_ACCESS")) {
                 val intent = manifest.createElement("intent")

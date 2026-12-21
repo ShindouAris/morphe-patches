@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.17.0** (`main`) · **40 patches** across **3 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.18.0-dev.5** (`dev`) · **41 patches** across **3 apps** · back to [README](README.md)
 
 ---
 
@@ -53,6 +53,7 @@
 |---|---|
 | **Add microG-RE support for Waze** | Signs in to your Google account through microG-RE (MicroG-RE or ReVanced GmsCore) instead of Google Play services. Not for root installs; for original microG, use Add original microG support for Waze. |
 | **Add original microG support for Waze** | Signs in through original microG on ROMs with signature spoofing. Keeps Waze's own package name; allow signature spoofing for it. |
+| **Patched YouTube Music** | Adds installed Morphe or ReVanced YouTube Music builds that expose the Waze audio SDK. |
 | **Waze Mod** | Adds the Waze Mod to Waze: its alert lists, speed signs, HUD link, settings and more. |
 
 ---
