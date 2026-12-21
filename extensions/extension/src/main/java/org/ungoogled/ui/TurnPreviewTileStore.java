@@ -128,6 +128,7 @@ final class TurnPreviewTileStore {
         synchronized (lock) {
             listener = newListener;
         }
+        pool.execute(this::maybePruneDiskCache);
     }
 
     private static BitmapFactory.Options decodeOptions() {
@@ -219,9 +220,13 @@ final class TurnPreviewTileStore {
     int request(int z, int wrappedTx, int ty, final boolean night) {
         final long key = packKey(z, wrappedTx, ty, night);
         if (mem.get(key) != null) return STATE_HIT;
+        final Listener owner;
         synchronized (lock) {
             long now = SystemClock.uptimeMillis();
-            if (inFlight.contains(key)) return STATE_LOADING;
+            owner = listener;
+            if (owner == null) return STATE_FAILED;
+            // Allow three sets of 16 tiles (current, next and outgoing junction).
+            if (inFlight.contains(key) || inFlight.size() >= 48) return STATE_LOADING;
             Long failedUntil = failed.get(key);
             if (failedUntil != null) {
                 if (now < failedUntil) return STATE_FAILED;
@@ -237,7 +242,7 @@ final class TurnPreviewTileStore {
         final int fz = z;
         final int ftx = wrappedTx;
         final int fty = ty;
-        pool.execute(() -> loadTile(key, fz, ftx, fty, night));
+        pool.execute(() -> loadTile(owner, key, fz, ftx, fty, night));
         return STATE_LOADING;
     }
 
@@ -245,14 +250,17 @@ final class TurnPreviewTileStore {
         return new File(cacheDir, (night ? "n_" : "d_") + z + "_" + wrappedTx + "_" + ty + "_v1.png");
     }
 
-    private void loadTile(long key, int z, int wrappedTx, int ty, boolean night) {
+    private void loadTile(Listener owner, long key, int z, int wrappedTx, int ty, boolean night) {
         try {
+            synchronized (lock) {
+                if (owner != listener) return;
+            }
             File df = diskFile(z, wrappedTx, ty, night);
             if (df.isFile()) {
-                Bitmap bmp = decodeValidatedBitmap(df);
+                // Expire from download time, even on routes visited every day.
+                long age = System.currentTimeMillis() - df.lastModified();
+                Bitmap bmp = age >= 0 && age < DISK_TTL_MS ? decodeValidatedBitmap(df) : null;
                 if (bmp != null) {
-                    long now = System.currentTimeMillis();
-                    if (now - df.lastModified() > 3600_000L) df.setLastModified(now);
                     mem.put(key, bmp);
                     return;
                 }
@@ -270,6 +278,7 @@ final class TurnPreviewTileStore {
                 return;
             }
             synchronized (lock) {
+                if (owner != listener) return;
                 offlineMiss.clear();
             }
 
@@ -333,7 +342,7 @@ final class TurnPreviewTileStore {
                 int colon = hp.lastIndexOf(':');
                 if (colon <= 0 || colon == hp.length() - 1) {
                     if (proxyErrorLogged.compareAndSet(false, true)) {
-                        Log.w(TAG, "Invalid proxy for turn preview tiles: " + hp);
+                        Log.w(TAG, "Invalid proxy for turn preview tiles");
                     }
                     return null;
                 }
@@ -344,7 +353,7 @@ final class TurnPreviewTileStore {
                 host = host.trim();
                 if (host.isEmpty() || host.indexOf("://") >= 0 || hasWhitespace(host)) {
                     if (proxyErrorLogged.compareAndSet(false, true)) {
-                        Log.w(TAG, "Invalid proxy for turn preview tiles: " + hp);
+                        Log.w(TAG, "Invalid proxy for turn preview tiles");
                     }
                     return null;
                 }
@@ -353,13 +362,13 @@ final class TurnPreviewTileStore {
                     port = Integer.parseInt(hp.substring(colon + 1).trim());
                 } catch (NumberFormatException e) {
                     if (proxyErrorLogged.compareAndSet(false, true)) {
-                        Log.w(TAG, "Invalid proxy for turn preview tiles: " + hp, e);
+                        Log.w(TAG, "Invalid proxy for turn preview tiles");
                     }
                     return null;
                 }
                 if (port < 1 || port > 65535) {
                     if (proxyErrorLogged.compareAndSet(false, true)) {
-                        Log.w(TAG, "Invalid proxy for turn preview tiles: " + hp);
+                        Log.w(TAG, "Invalid proxy for turn preview tiles");
                     }
                     return null;
                 }

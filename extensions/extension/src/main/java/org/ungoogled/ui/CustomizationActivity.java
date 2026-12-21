@@ -632,7 +632,7 @@ public final class CustomizationActivity extends Activity {
             Switch turn = new Switch(this);
             turn.setChecked(TurnPreview.enabled(this));
             body.addView(toggleRow("Turn preview card",
-                    "Compact card; long-press while navigating to switch with stock", turn));
+                    "Long-press to restore the original banner. V2 sends map tile coordinates to Google and may use mobile data.", turn));
             LinearLayout styleRow = rowBase("Style", TurnPreview.STYLE_LABELS[TurnPreview.styleIndex(TurnPreview.style(this))]);
             TextView styleSub = (TextView) ((LinearLayout) styleRow.getChildAt(0)).getChildAt(1);
             styleRow.setVisibility(turn.isChecked() ? View.VISIBLE : View.GONE);
