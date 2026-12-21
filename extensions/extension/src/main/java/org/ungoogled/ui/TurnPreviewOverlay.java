@@ -53,7 +53,11 @@ final class TurnPreviewOverlay extends View implements SharedPreferences.OnShare
     private static final int TRANS_IDLE = 0;
     private static final int TRANS_EXITING = 1;
     private static final int TRANS_FADING = 2;
-    private static final long MAX_TOTAL_EXIT_MS = 8000L;
+    private static final long MAX_TOTAL_EXIT_MS = 4500L;
+
+    static boolean shouldCrossFadeToNext(boolean nextActiveUseV2, boolean nextHasMapPreview) {
+        return nextActiveUseV2 && nextHasMapPreview;
+    }
 
     private final TurnPreview host;
     private final Window window;
@@ -472,11 +476,14 @@ final class TurnPreviewOverlay extends View implements SharedPreferences.OnShare
             boolean nextReady = data.mapPreview == null || nextTileState != TurnPreviewMapRenderer.TILES_LOADING;
             boolean totalCap = (now - exitStartMs) >= MAX_TOTAL_EXIT_MS;
             boolean armDone = exitClearedAtMs > 0L && (armElapsed >= armTargetMs || mapRenderer.lastReachedEnd());
-            boolean waitDone = nextReady || armElapsed >= armTargetMs + TurnPreviewMapRenderer.EXIT_EXTRA_MS;
+            boolean waitDone = nextReady || armElapsed >= armTargetMs + TurnPreviewMapRenderer.computeExitExtraWaitMs(nextDistM);
             if (totalCap || (armDone && waitDone)) {
                 transPhase = TRANS_FADING;
                 fadeStartMs = now;
                 syncWithMapsTree();
+                if (!shouldCrossFadeToNext(activeUseV2, data != null && data.mapPreview != null)) {
+                    cancelTransition();
+                }
             }
             invalidate();
             scheduleAnimFrame();
@@ -1362,7 +1369,7 @@ final class TurnPreviewOverlay extends View implements SharedPreferences.OnShare
                     showNextPill, activeLaneView, night, rtl);
         }
 
-        if (transPhase == TRANS_FADING && exitData != null && exitData.mapPreview != null) {
+        if (transPhase == TRANS_FADING && activeUseV2 && data.mapPreview != null && exitData != null && exitData.mapPreview != null) {
             float fp = Math.max(0f, Math.min(1f,
                     (float) (now - fadeStartMs) / (float) TurnPreviewMapRenderer.FADE_MS));
             int oldAlpha = Math.round((1f - fp) * 255f);

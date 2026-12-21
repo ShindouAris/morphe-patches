@@ -38,7 +38,7 @@ final class TurnPreviewMapRenderer {
     static final float DEFAULT_SPEED_MPS = 10.0f;
     static final long EXIT_ARM_MS = 1800L;
     static final long EXIT_EXTRA_MS = 600L;
-    static final long EXIT_MIN_URGENT_MS = 700L;
+    static final long EXIT_MIN_URGENT_MS = 350L;
     static final long FADE_MS = 280L;
 
     static float interpolateDistM(float fromM, float toM, long elapsedMs, long durationMs) {
@@ -57,8 +57,12 @@ final class TurnPreviewMapRenderer {
     static long computeExitArmTargetMs(int nextStepDistM, float speedMps) {
         float sp = clampF(speedMps, MIN_SPEED_MPS, MAX_SPEED_MPS);
         if (nextStepDistM <= 0 || nextStepDistM >= 60) return EXIT_ARM_MS;
-        long urgentCap = Math.round(((nextStepDistM * 0.55f) / sp) * 1000f);
+        long urgentCap = Math.round(((nextStepDistM * 0.35f) / sp) * 1000f);
         return Math.max(EXIT_MIN_URGENT_MS, Math.min(EXIT_ARM_MS, urgentCap));
+    }
+
+    static long computeExitExtraWaitMs(int nextStepDistM) {
+        return (nextStepDistM > 0 && nextStepDistM < 60) ? 200L : EXIT_EXTRA_MS;
     }
 
     static boolean isExitCleared(TurnPreviewData.MapPreview map, float currentDistM) {
@@ -66,7 +70,105 @@ final class TurnPreviewMapRenderer {
         int aIdx = clampI(map.anchorIdx, 0, map.polyCount - 1);
         int eIdx = clampI(map.exitIdx, aIdx, map.polyCount - 1);
         float vehCum = map.polyCumM[aIdx] - currentDistM;
-        return vehCum >= map.polyCumM[eIdx] - 0.5f;
+        float clearCum = map.polyCumM[eIdx] - 0.5f;
+        if (aIdx == eIdx && (map.maneuver == TurnPreviewData.M_UTURN_LEFT
+                || map.maneuver == TurnPreviewData.M_UTURN_RIGHT)) {
+            clearCum = map.polyCumM[eIdx] + 4.0f;
+        }
+        return vehCum >= clearCum;
+    }
+
+    static final float CHEVRON_CURB_DIST_DP = 3.5f;
+    static final double CHEVRON_MAX_TURN_RAD = 1.05;
+
+    static float resolveDrivenStartS(float upcomingFrom, boolean startInPadded, boolean isExiting,
+            float minTrailPx) {
+        if (upcomingFrom <= minTrailPx || (!startInPadded && !isExiting)) {
+            return upcomingFrom;
+        }
+        return 0f;
+    }
+
+    static boolean shouldSuppressChevron(double dA) {
+        return Math.abs(dA) > CHEVRON_MAX_TURN_RAD;
+    }
+
+    static float mapShapedUturnVehDispS(float vehCum, float startCum, float routeEndCum,
+            float anchorS, float exitS, float dispAnchorS, float dispExitS,
+            float dispTotalS, float pxPerM) {
+        float archSpanM = Math.max(0f, exitS - anchorS);
+        float visualArchM = pxPerM > 0.01f ? (dispExitS - dispAnchorS) / pxPerM : 8f;
+        float vStart = anchorS;
+        float vEnd = exitS;
+        if (archSpanM < visualArchM) {
+            float targetSpanM = clampF(visualArchM, 6f, 16f);
+            float padM = Math.max(0f, (targetSpanM - archSpanM) * 0.5f);
+            vStart = Math.max(startCum, anchorS - padM);
+            vEnd = Math.min(routeEndCum, exitS + padM);
+        }
+        if (vehCum <= vStart) {
+            float inSpan = vStart - startCum;
+            float fIn = inSpan > 0.01f ? clampF((vehCum - startCum) / inSpan, 0f, 1f) : 1f;
+            return dispAnchorS * fIn;
+        } else if (vehCum >= vEnd) {
+            float outSpan = routeEndCum - vEnd;
+            float fOut = outSpan > 0.01f ? clampF((vehCum - vEnd) / outSpan, 0f, 1f) : 1f;
+            return dispExitS + (dispTotalS - dispExitS) * fOut;
+        } else {
+            float span = vEnd - vStart;
+            float fArc = span > 0.01f ? clampF((vehCum - vStart) / span, 0f, 1f) : 0.5f;
+            return dispAnchorS + (dispExitS - dispAnchorS) * fArc;
+        }
+    }
+
+    static boolean shouldTrimUturnVertex(float qy, float yClip, float distFromApexM,
+            float shiftedX, float cx, float maxDx) {
+        return qy <= yClip && (distFromApexM <= 20f || Math.abs(shiftedX - cx) <= maxDx);
+    }
+
+    static void nudgeBadgeOffRoute(float bx, float by, float[] dispX, float[] dispY, int dispCount,
+            float minClearance, float maxNudge, float left, float top, float right, float bottom,
+            float[] outXY) {
+        float bestD2 = Float.MAX_VALUE;
+        float nearX = bx;
+        float nearY = by;
+        for (int i = 1; i < dispCount; i++) {
+            float ax = dispX[i - 1], ay = dispY[i - 1];
+            float vx = dispX[i] - ax, vy = dispY[i] - ay;
+            float len2 = vx * vx + vy * vy;
+            float t = len2 > 1e-9f ? clampF(((bx - ax) * vx + (by - ay) * vy) / len2, 0f, 1f) : 0f;
+            float px = ax + vx * t, py = ay + vy * t;
+            float dx = bx - px, dy = by - py;
+            float d2 = dx * dx + dy * dy;
+            if (d2 < bestD2) {
+                bestD2 = d2;
+                nearX = px;
+                nearY = py;
+            }
+        }
+        float bx2 = bx, by2 = by;
+        float d = (float) Math.sqrt(bestD2);
+        if (dispCount >= 2 && d < minClearance && d > 1e-3f) {
+            float push = Math.min(maxNudge, minClearance - d);
+            bx2 = bx + (bx - nearX) / d * push;
+            by2 = by + (by - nearY) / d * push;
+        }
+        if (right > left) bx2 = clampF(bx2, left, right);
+        if (bottom > top) by2 = clampF(by2, top, bottom);
+        outXY[0] = bx2;
+        outXY[1] = by2;
+    }
+
+    static int resolveV2BorderColor(boolean uiNight, boolean mapNight) {
+        if (uiNight == mapNight) {
+            return uiNight ? TurnPreviewRenderer.CARD_BORDER_NIGHT : TurnPreviewRenderer.CARD_BORDER_DAY;
+        }
+        return uiNight ? 0x42000000 : 0x47FFFFFF;
+    }
+
+    static int resolveV2DividerColor(boolean uiNight, boolean mapNight) {
+        if (uiNight == mapNight) return DIVIDER;
+        return uiNight ? 0x59000000 : 0x40FFFFFF;
     }
 
     static boolean drawViewContentScaled(Canvas canvas, View view, float x, float y, float size) {
@@ -480,9 +582,20 @@ final class TurnPreviewMapRenderer {
                 float yClip = cy + dp(0.5f) * s;
                 for (int i = 0; i <= aI; i++) {
                     float qy = rawY[i];
-                    if (i > 0 && qy <= yClip) continue;
+                    float shiftedX = rawX[i] + dir * halfShift;
+                    boolean trim = i > 0 && shouldTrimUturnVertex(qy, yClip,
+                            map.polyCumM[aI] - map.polyCumM[i], shiftedX, cx, r + dp(4f) * s);
+                    if (trim) {
+                        if (rawY[i - 1] > yClip) {
+                            float denom = qy - rawY[i - 1];
+                            float t = denom != 0f ? clampF((yClip - rawY[i - 1]) / denom, 0f, 1f) : 1f;
+                            appendDisp((rawX[i - 1] + (rawX[i] - rawX[i - 1]) * t)
+                                    + dir * halfShift, yClip);
+                        }
+                        continue;
+                    }
                     if (i == aI && qy < cy) qy = cy;
-                    appendDisp(rawX[i] + dir * halfShift, qy);
+                    appendDisp(shiftedX, qy);
                 }
                 if (dispCount == 0 || Math.hypot(dispX[dispCount - 1] - xIn,
                         dispY[dispCount - 1] - cy) > dp(0.5f) * s) {
@@ -500,9 +613,19 @@ final class TurnPreviewMapRenderer {
                 for (int i = eI + 1; i < srcCount; i++) {
                     float qy = rawY[i];
                     boolean isLast = i == srcCount - 1;
-                    if (!isLast && qy <= yClip) continue;
+                    float shiftedX = rawX[i] - dir * halfShift;
+                    boolean trim = !isLast && shouldTrimUturnVertex(qy, yClip,
+                            map.polyCumM[i] - map.polyCumM[eI], shiftedX, cx, r + dp(4f) * s);
+                    if (trim) continue;
+                    if (!appendedOut && i > eI + 1 && rawY[i - 1] <= yClip
+                            && qy > yClip) {
+                        float denom = qy - rawY[i - 1];
+                        float t = denom != 0f ? clampF((yClip - rawY[i - 1]) / denom, 0f, 1f) : 0f;
+                        appendDisp((rawX[i - 1] + (rawX[i] - rawX[i - 1]) * t)
+                                - dir * halfShift, yClip);
+                    }
                     if (isLast && qy < cy + dp(1f) * s) qy = cy + dp(1f) * s;
-                    appendDisp(rawX[i] - dir * halfShift, qy);
+                    appendDisp(shiftedX, qy);
                     appendedOut = true;
                 }
                 if (!appendedOut && eI < srcCount - 1) {
@@ -598,24 +721,10 @@ final class TurnPreviewMapRenderer {
         if (!startInPadded && !isExiting) {
             return upcomingFrom;
         }
-        float step = Math.max(1f, dp(4f) * s);
-        boolean seenInside = startInPadded;
-        for (float sBack = upcomingFrom - step; sBack > 0f; sBack -= step) {
-            if (!sampleDispAtS(sBack, pt0)) continue;
-            if (isInPaddedMapRect(pt0[0], pt0[1], pad)) {
-                seenInside = true;
-            } else if (seenInside) {
-                return sBack;
-            }
-        }
-        if (sampleDispAtS(0f, pt0)) {
-            if (isInPaddedMapRect(pt0[0], pt0[1], pad)) {
-                seenInside = true;
-            } else if (seenInside) {
-                return 0f;
-            }
-        }
-        return seenInside ? 0f : upcomingFrom;
+        // Once the vehicle has entered the padded viewport (or is exiting), keep the whole
+        // driven trail: the caller already clips to mapRect, so loops that briefly leave the
+        // viewport must not truncate the already-driven segment.
+        return resolveDrivenStartS(upcomingFrom, startInPadded, isExiting, dp(0.5f) * s);
     }
 
     private void drawRouteChevrons(Canvas canvas, float fromS, float toS, float s, boolean mapNight,
@@ -627,7 +736,7 @@ final class TurnPreviewMapRenderer {
         float hw = dispFillW * 0.34f;
         float len = dispFillW * 0.40f;
         float inset = dp(4f) * s;
-        float curbDist = dp(5f) * s;
+        float curbDist = dp(CHEVRON_CURB_DIST_DP) * s;
         float vehR = dp(12f) * s;
         float badgeR = dp(14.5f) * s;
         float pinR = dp(11f) * s;
@@ -650,7 +759,7 @@ final class TurnPreviewMapRenderer {
             double dA = a2 - a1;
             while (dA > Math.PI) dA -= 2.0 * Math.PI;
             while (dA < -Math.PI) dA += 2.0 * Math.PI;
-            if (Math.abs(dA) > 0.72) continue;
+            if (shouldSuppressChevron(dA)) continue;
             if (vehIn && Math.hypot(pX - vx, pY - vy) < vehR) continue;
             if (hasBadge && Math.hypot(pX - bx, pY - by) < badgeR) continue;
             if (hasPin && (Math.hypot(pX - px, pY - py) < pinR
@@ -718,7 +827,7 @@ final class TurnPreviewMapRenderer {
             RectF card, float s, boolean night, boolean mapNight, boolean rtl,
             TurnPreviewTileStore store) {
         int cardBg = night ? TurnPreviewRenderer.CARD_BG_NIGHT : TurnPreviewRenderer.CARD_BG_DAY;
-        int cardBorder = night ? TurnPreviewRenderer.CARD_BORDER_NIGHT : TurnPreviewRenderer.CARD_BORDER_DAY;
+        int cardBorder = resolveV2BorderColor(night, mapNight);
         float rx = dp(18f) * s;
 
         TurnPreviewData.MapPreview map = data.mapPreview;
@@ -791,19 +900,8 @@ final class TurnPreviewMapRenderer {
             if (dispShapedUturn) {
                 float anchorS = map.polyCumM[map.anchorIdx];
                 float exitS = map.polyCumM[map.exitIdx];
-                if (vehCum <= anchorS) {
-                    float inSpan = anchorS - startCum;
-                    float fIn = inSpan > 0.01f ? clampF((vehCum - startCum) / inSpan, 0f, 1f) : 1f;
-                    vehDispS = dispAnchorS * fIn;
-                } else if (vehCum >= exitS) {
-                    float outSpan = routeEndCum - exitS;
-                    float fOut = outSpan > 0.01f ? clampF((vehCum - exitS) / outSpan, 0f, 1f) : 1f;
-                    vehDispS = dispExitS + (dispTotalS - dispExitS) * fOut;
-                } else {
-                    float fArc = exitS > anchorS
-                            ? clampF((vehCum - anchorS) / (exitS - anchorS), 0f, 1f) : 0f;
-                    vehDispS = dispAnchorS + (dispExitS - dispAnchorS) * fArc;
-                }
+                vehDispS = mapShapedUturnVehDispS(vehCum, startCum, routeEndCum,
+                        anchorS, exitS, dispAnchorS, dispExitS, dispTotalS, pxPerM);
             } else {
                 int n = Math.min(dispCount, map.polyCount);
                 if (n >= 2) {
@@ -841,7 +939,13 @@ final class TurnPreviewMapRenderer {
         float pinSy = 0f;
         if (map.hasPin) {
             project(map, map.pinX, map.pinY, focusSx, focusSy, cosB, sinB);
-            pinSx = projPts[0] + dispPinShiftX;
+            pinSx = projPts[0];
+            if (dispShapedUturn && map.polyCount > 0) {
+                int eIdx = clampI(map.exitIdx, 0, Math.min(map.polyCount, MAX_RAW_VERTS) - 1);
+                if (Math.abs(projPts[0] - rawX[eIdx]) <= dp(24f) * s) {
+                    pinSx += dispPinShiftX;
+                }
+            }
             pinSy = projPts[1];
             hasPinOnScreen = pinSx >= mapRect.left - dp(12f) * s
                     && pinSx <= mapRect.right + dp(12f) * s
@@ -851,6 +955,18 @@ final class TurnPreviewMapRenderer {
 
         boolean hasBadge = map.isRoundabout && map.roundaboutExit != null
                 && !map.roundaboutExit.isEmpty();
+        float badgeX = focusSx;
+        float badgeY = focusSy;
+        if (hasBadge) {
+            float badgeR0 = dp(11f) * s;
+            nudgeBadgeOffRoute(focusSx, focusSy, dispX, dispY, dispCount,
+                    badgeR0 + dispFillW * 0.35f, dp(14f) * s,
+                    mapRect.left + badgeR0 + dp(2f) * s, mapRect.top + badgeR0 + dp(2f) * s,
+                    mapRect.right - badgeR0 - dp(2f) * s, mapRect.bottom - badgeR0 - dp(2f) * s,
+                    ptC);
+            badgeX = ptC[0];
+            badgeY = ptC[1];
+        }
 
         int routeFill = mapNight ? ROUTE_NIGHT : ROUTE_DAY;
         int routeCasing = mapNight ? ROUTE_CASING_NIGHT : ROUTE_CASING_DAY;
@@ -869,7 +985,7 @@ final class TurnPreviewMapRenderer {
                 drawDispRange(canvas, upcomingFrom, dispTotalS, dispFillW, routeFill);
             }
             drawRouteChevrons(canvas, upcomingFrom, dispTotalS - dp(3f) * s, s, mapNight,
-                    vehIn, vx, vy, hasBadge, focusSx, focusSy,
+                    vehIn, vx, vy, hasBadge, badgeX, badgeY,
                     hasPinOnScreen, pinSx, pinSy);
         }
 
@@ -903,13 +1019,13 @@ final class TurnPreviewMapRenderer {
         if (hasBadge) {
             float badgeR = dp(11f) * s;
             fillPaint.setColor(SHADOW);
-            canvas.drawCircle(focusSx, focusSy + dp(1f) * s, badgeR, fillPaint);
+            canvas.drawCircle(badgeX, badgeY + dp(1f) * s, badgeR, fillPaint);
             fillPaint.setColor(cardBg);
-            canvas.drawCircle(focusSx, focusSy, badgeR, fillPaint);
+            canvas.drawCircle(badgeX, badgeY, badgeR, fillPaint);
             strokePaint.setColor(TurnPreviewRenderer.WHITE);
             strokePaint.setStrokeWidth(dp(2f) * s);
-            canvas.drawCircle(focusSx, focusSy, badgeR, strokePaint);
-            shared.drawFittedCenteredText(canvas, map.roundaboutExit, focusSx, focusSy,
+            canvas.drawCircle(badgeX, badgeY, badgeR, strokePaint);
+            shared.drawFittedCenteredText(canvas, map.roundaboutExit, badgeX, badgeY,
                     badgeR * 1.5f, sp(13f) * s, sp(9f) * s, TurnPreviewRenderer.WHITE, shared.boldFace);
         }
 
@@ -951,7 +1067,7 @@ final class TurnPreviewMapRenderer {
 
         fillPaint.setColor(cardBg);
         canvas.drawRect(stripRect, fillPaint);
-        fillPaint.setColor(DIVIDER);
+        fillPaint.setColor(resolveV2DividerColor(night, mapNight));
         canvas.drawRect(stripRect.left, stripRect.top, stripRect.right, stripRect.top + 1f, fillPaint);
         {
             String distStr = distOverride != null ? distOverride
