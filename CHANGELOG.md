@@ -1,3 +1,13 @@
+## [1.18.0-dev.5](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0-dev.4...v1.18.0-dev.5) (2026-12-21)
+
+### ✨ New Features
+
+* **waze:** add Google and Mapbox satellite layers and update V18 settings ([84c1daf](https://github.com/ShindouAris/morphe-patches/commit/84c1daff6b00bd1eada6602295c9a69811a77524))
+
+### 🐛 Bug Fixes
+
+* **Google Maps:** tie the Waze data connection to the Android Auto session ([8bae651](https://github.com/ShindouAris/morphe-patches/commit/8bae651a8e97a3c4e93a2c3f1799475ef84aab6f))
+
 ## [1.18.0-dev.4](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0-dev.3...v1.18.0-dev.4) (2026-12-18)
 
 ### ✨ New Features
