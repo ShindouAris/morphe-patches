@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-21T06:34:13",
-  "description": "## [1.19.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0...v1.19.0-dev.1) (2026-12-21)\n\n### ✨ New Features\n\n* **Google Maps:** add navigation turn preview card (V1 and V2) ([64a5bf4](https://github.com/ShindouAris/morphe-patches/commit/64a5bf40aec6f1146a8ac5bc11ef383c8ea7deb3))\n\n### 🐛 Bug Fixes\n\n* **Google Maps:** disclose turn preview data use and bound tile requests and cache lifetime ([efff571](https://github.com/ShindouAris/morphe-patches/commit/efff571d39f26fc9e2de32a8ae257aaae79e91f9))",
-  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.19.0-dev.1/patches-1.19.0-dev.1.mpp",
+  "created_at": "2026-12-21T06:57:38",
+  "description": "## [1.19.0](https://github.com/ShindouAris/morphe-patches/compare/v1.18.0...v1.19.0) (2026-12-21)\n\n### ✨ New Features\n\n* **Google Maps:** add navigation turn preview card (V1 and V2) ([64a5bf4](https://github.com/ShindouAris/morphe-patches/commit/64a5bf40aec6f1146a8ac5bc11ef383c8ea7deb3))\n\n### 🐛 Bug Fixes\n\n* **Google Maps:** disclose turn preview data use and bound tile requests and cache lifetime ([efff571](https://github.com/ShindouAris/morphe-patches/commit/efff571d39f26fc9e2de32a8ae257aaae79e91f9))",
+  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.19.0/patches-1.19.0.mpp",
   "signature_download_url": "",
-  "version": "1.19.0-dev.1"
+  "version": "1.19.0"
 }
