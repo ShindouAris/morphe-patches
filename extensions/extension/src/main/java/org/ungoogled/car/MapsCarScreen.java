@@ -53,7 +53,7 @@ final class MapsCarScreen extends Screen {
 
     private final ProjectionHost maps;
     private final MapsCarNavigation guidance;
-    private final WazeModClient waze;
+    private final CarWazeSession waze;
     private final Runnable reconnectWaze;
     private boolean wazeNoticeShown;
     private boolean destroyed;
@@ -129,7 +129,7 @@ final class MapsCarScreen extends Screen {
         }
     };
 
-    MapsCarScreen(@NonNull CarContext context) {
+    MapsCarScreen(@NonNull CarContext context, @NonNull LifecycleOwner session) {
         super(context);
         // CarUiInfo is negotiated once, when Maps creates the projected display.
         nativeRotary = defaultRotaryControls() && OverlaySettings.nativeRotary(context);
@@ -161,9 +161,8 @@ final class MapsCarScreen extends Screen {
             overspeedBorder.draw(canvas, area);
             return overlay.draw(canvas, area, safe, density);
         });
-        // Keep the session tied to the root screen, not the surface: changing split-screen
-        // layout or opening search can recreate the surface while Maps is still running.
-        waze = new WazeModClient(context, new WazeModClient.Listener() {
+        // Search and split-screen changes can replace a surface within the same car session.
+        waze = new CarWazeSession(context, session, new WazeModClient.Listener() {
             private String source;
 
             @Override public void onSourceChanged(String pkg) {
@@ -193,10 +192,10 @@ final class MapsCarScreen extends Screen {
             public void onAccessNeeded(Intent request) {
                 main.post(() -> askAccess(request));
             }
-        }, isAndroidAutoHost(context));
+        }, isAndroidAutoHost(context), this::clearWazeNotice);
         reconnectWaze = () -> {
             clearWazeNotice();
-            waze.connect();
+            waze.reconnect();
         };
         xadas = new XadasClient(context, (meters, verdict) -> {
             overlay.lead(meters, verdict);
@@ -228,7 +227,7 @@ final class MapsCarScreen extends Screen {
                 getCarContext().getCarService(AppManager.class).setSurfaceCallback(callback);
                 WazeModAccessActivity.onGranted = reconnectWaze;
                 main.post(watchPanels);
-                waze.connect();
+                waze.start();
                 xadas.start();
             }
 
@@ -330,7 +329,7 @@ final class MapsCarScreen extends Screen {
      * cannot open a phone screen from Android Auto itself).
      */
     private void askAccess(Intent request) {
-        if (destroyed || wazeNoticeShown) return;
+        if (destroyed || !waze.isActive() || wazeNoticeShown) return;
         Context app = getCarContext().getApplicationContext();
         if (!java.util.Objects.equals(request.getPackage(), WazeModSource.host(app))) return;
         boolean wyn = WazeModSource.isWyn(request.getPackage());
@@ -357,7 +356,7 @@ final class MapsCarScreen extends Screen {
 
     /** Never bring a phone activity to the foreground without a user tap. */
     private void offerWazeLaunch(String pkg, boolean needsLocation) {
-        if (destroyed || wazeNoticeShown) return;
+        if (destroyed || !waze.isActive() || wazeNoticeShown) return;
         Context app = getCarContext().getApplicationContext();
         if (!pkg.equals(WazeModSource.host(app)) || !PhoneSpeedLimit.autoStartWaze(app)) return;
         Intent launch = app.getPackageManager().getLaunchIntentForPackage(pkg);
