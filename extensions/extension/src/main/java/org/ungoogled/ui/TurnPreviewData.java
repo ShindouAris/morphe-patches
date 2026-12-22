@@ -74,8 +74,8 @@ final class TurnPreviewData {
                 || m == M_MERGE_LEFT || m == M_MERGE_RIGHT;
     }
 
-    private static boolean isChainableNext(int m) {
-        return m != M_ROUNDABOUT && m != M_DEPART && !isDestination(m)
+    static boolean isChainableNext(int m) {
+        return m != M_STRAIGHT && m != M_ROUNDABOUT && m != M_DEPART && !isDestination(m)
                 && m != M_UNSUPPORTED && m != M_UTURN_LEFT && m != M_UTURN_RIGHT;
     }
 
@@ -147,6 +147,35 @@ final class TurnPreviewData {
         outCenterDiam[1] = uy;
         outCenterDiam[2] = r * 2.0;
         return true;
+    }
+
+    static void estimateRoundaboutCenterFallback(double[] xs, double[] ys, int count,
+            boolean leftHand, double[] outCenterDiam) {
+        double minX = xs[0], maxX = xs[0], minY = ys[0], maxY = ys[0];
+        for (int i = 1; i < count; i++) {
+            if (xs[i] < minX) minX = xs[i];
+            if (xs[i] > maxX) maxX = xs[i];
+            if (ys[i] < minY) minY = ys[i];
+            if (ys[i] > maxY) maxY = ys[i];
+        }
+        double dx = xs[count - 1] - xs[0];
+        double dy = ys[count - 1] - ys[0];
+        double chord = Math.hypot(dx, dy);
+        if (chord >= 2.0) {
+            // RHT circles CCW -> interior is to the left (-dy, dx); LHT circles CW -> right (dy, -dx).
+            double nx = leftHand ? (dy / chord) : (-dy / chord);
+            double ny = leftHand ? (-dx / chord) : (dx / chord);
+            double mx = (xs[0] + xs[count - 1]) * 0.5;
+            double my = (ys[0] + ys[count - 1]) * 0.5;
+            double offset = Math.max(10.0, Math.min(28.0, chord * 0.42));
+            outCenterDiam[0] = mx + nx * offset;
+            outCenterDiam[1] = my + ny * offset;
+            outCenterDiam[2] = Math.max(chord, offset * 2.0);
+        } else {
+            outCenterDiam[0] = (minX + maxX) * 0.5;
+            outCenterDiam[1] = (minY + maxY) * 0.5;
+            outCenterDiam[2] = Math.hypot(maxX - minX, maxY - minY);
+        }
     }
 
     private static final double MAP_WINDOW_HALF_M = 240.0;
@@ -1041,22 +1070,11 @@ final class TurnPreviewData {
                     focusY = entryY + (int) Math.round(center[1] * upm);
                     diam = center[2];
                 } else {
-                    double minX = xs[0];
-                    double maxX = xs[0];
-                    double minY = ys[0];
-                    double maxY = ys[0];
-                    for (int i = 1; i < ringCount; i++) {
-                        if (xs[i] < minX) minX = xs[i];
-                        if (xs[i] > maxX) maxX = xs[i];
-                        if (ys[i] < minY) minY = ys[i];
-                        if (ys[i] > maxY) maxY = ys[i];
-                    }
-                    double cxM = (minX + maxX) * 0.5;
-                    double cyM = (minY + maxY) * 0.5;
+                    estimateRoundaboutCenterFallback(xs, ys, ringCount, leftHand, center);
                     double upm = WORLD_SIZE / metersPerWorld(entryY);
-                    focusX = entryX + (int) Math.round(cxM * upm);
-                    focusY = entryY + (int) Math.round(cyM * upm);
-                    diam = Math.hypot(maxX - minX, maxY - minY);
+                    focusX = entryX + (int) Math.round(center[0] * upm);
+                    focusY = entryY + (int) Math.round(center[1] * upm);
+                    diam = center[2];
                 }
                 spanMeters = clampFloat((float) (diam * 3.2), 140f, 260f);
             } else {
@@ -1133,6 +1151,18 @@ final class TurnPreviewData {
             }
         }
 
+        if (hasPin) {
+            double pinUpm = WORLD_SIZE / metersPerWorld(focusY);
+            double pinEastM = deltaX(pinX, focusX, pinUpm);
+            double pinNorthM = ((long) pinY - (long) focusY) / pinUpm;
+            double bRad = Math.toRadians(bearingDeg);
+            double forwardM = pinEastM * Math.sin(bRad) + pinNorthM * Math.cos(bRad);
+            float[] vpAdjust = new float[] {spanMeters, anchorYFrac};
+            adjustViewportForPinHeadroom(forwardM, vpAdjust);
+            spanMeters = vpAdjust[0];
+            anchorYFrac = vpAdjust[1];
+        }
+
         String rbExit = roundaboutExitStr != null ? roundaboutExitStr : "";
         long key = 1469598103934665603L;
         key = (key ^ (long) m) * 1099511628211L;
@@ -1189,6 +1219,26 @@ final class TurnPreviewData {
             }
         }
         return extractDigits(cueText(exitCue, f));
+    }
+
+    static void adjustViewportForPinHeadroom(double forwardM, float[] inOutSpanAndAnchorY) {
+        float baseSpan = inOutSpanAndAnchorY[0];
+        float anchorY = inOutSpanAndAnchorY[1];
+        if (!Double.isFinite(forwardM) || forwardM <= 0.0 || baseSpan <= 1f) return;
+        double mapH = 136.0; // round(156 * 0.87)
+        double pinSyDp = anchorY * mapH - forwardM * (156.0 / baseSpan);
+        // Only protect pins visible in / clipped at the top edge (-12dp matches hasPinOnScreen check).
+        if (pinSyDp < -12.0 || pinSyDp >= 30.0) return;
+        double availDp = anchorY * mapH - 30.0;
+        if (availDp <= 8.0) return;
+        float neededSpan = (float) (forwardM * 156.0 / availDp);
+        if (neededSpan <= 220f) {
+            inOutSpanAndAnchorY[0] = clampFloat(neededSpan, baseSpan, 220f);
+        } else {
+            inOutSpanAndAnchorY[0] = 220f;
+            double neededAnchorY = (30.0 + forwardM * (156.0 / 220.0)) / mapH;
+            inOutSpanAndAnchorY[1] = clampFloat((float) neededAnchorY, anchorY, 0.62f);
+        }
     }
 
     static int clampRoundaboutPolylineSweep(double sweep, int exitNum, boolean farSide) {
@@ -1689,7 +1739,14 @@ final class TurnPreviewData {
             if (firstSeg >= 22.0) {
                 double b0 = sampleBearing(xs, ys, k, k + 1);
                 int k2 = advanceArc(cum, count, k + 1, 15.0);
-                if (k2 < 0 || ringSign * wrap180(sampleBearing(xs, ys, k + 1, k2) - b0) < 18.0) {
+                if (k2 < 0) {
+                    return k;
+                }
+                double raw = wrap180(sampleBearing(xs, ys, k + 1, k2) - b0);
+                double dRing = ringSign * raw;
+                double span = (cum[k2] - cum[k]) * 0.5;
+                boolean continuesRing = dRing >= 18.0 || (dRing >= 0.48 * span && dRing >= 8.0);
+                if (!continuesRing) {
                     return k;
                 }
                 continue;
