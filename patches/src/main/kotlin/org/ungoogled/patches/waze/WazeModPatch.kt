@@ -173,11 +173,13 @@ val wazeModPatch = bytecodePatch(
         bindBackgroundStartup()
         bindBackgroundAudioGate()
         bindFamiliarHazardAudio()
+        bindHeadlessAlertAudio()
     }
 }
 
 private const val BG_AUDIO_GATE = "Lcom/waze/gw/BackgroundAudioGate;"
 private const val FAMILIAR_HAZARD_AUDIO = "Lcom/waze/gw/FamiliarHazardAudio;"
+private const val HEADLESS_ALERT_AUDIO = "Lcom/waze/gw/HeadlessAlertAudio;"
 
 private fun BytecodePatchContext.bindBackgroundStartup() {
     // Fail fast if Waze's headless startup / shutdown ABI drifted from 5.27.90.900.
@@ -378,5 +380,39 @@ private fun BytecodePatchContext.bindFamiliarHazardAudio() {
             throw PatchException("Register v$rejectedReg exceeds 4-bit invoke-static limit in $this")
         }
         addInstruction(idx + 1, "invoke-static {v$rejectedReg}, $FAMILIAR_HAZARD_AUDIO->onAlertRejected(Ljava/lang/Object;)V")
+    }
+}
+
+private fun BytecodePatchContext.bindHeadlessAlertAudio() {
+    // Fail fast if any AlerterNativeManagerBase callback method drifted from 5.27.90.900.
+    findWazeMethod("com/waze/alerters/AlerterNativeManagerBase", "d(Lcom/waze/jni/protos/alerters/AlerterId;)V")
+    findWazeMethod("com/waze/alerters/AlerterNativeManagerBase", "f(Lcom/waze/jni/protos/alerters/AlerterId;)V")
+    findWazeMethod("com/waze/alerters/AlerterNativeManagerBase", "h(Lcom/waze/jni/protos/alerters/AlerterId;)V")
+    findWazeMethod("com/waze/alerters/AlerterNativeManagerBase", "i()V")
+
+    val onAlertsRef = "Lcom/waze/gw/Gateway;->onAlerts(Ljava/lang/Object;)V"
+    findWazeMethod(
+        "com/waze/alerters/AlerterNativeManager",
+        "b(Lcom/waze/jni/protos/alerters/NativeAlertRepositoryUpdate;)V",
+    ).apply {
+        val matches = instructions.withIndex().filter {
+            (it.value as? ReferenceInstruction)?.reference.toString() == onAlertsRef
+        }
+        if (matches.size != 1) {
+            throw PatchException("Expected 1 call to $onAlertsRef in $this, found ${matches.size}")
+        }
+        val (index, insn) = matches.single()
+        val five = insn as? FiveRegisterInstruction
+            ?: throw PatchException("Expected five-register invoke for $onAlertsRef in $this, got $insn")
+        val thisReg = implementation!!.registerCount - 2
+        val repoReg = five.registerC
+        if (thisReg < 0 || thisReg == repoReg || thisReg >= 16 || repoReg >= 16) {
+            throw PatchException("Unexpected registers (this=v$thisReg, repo=v$repoReg) in $this")
+        }
+        // Runs immediately after Gateway.onAlerts and before AlerterNativeManager.b clobbers p0 with field a.
+        addInstruction(
+            index + 1,
+            "invoke-static {v$thisReg, v$repoReg}, $HEADLESS_ALERT_AUDIO->onRepositoryUpdate(Ljava/lang/Object;Ljava/lang/Object;)V",
+        )
     }
 }

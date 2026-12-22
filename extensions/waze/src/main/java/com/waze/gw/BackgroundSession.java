@@ -151,6 +151,7 @@ public final class BackgroundSession {
         activeClientUid = -1;
         until = 0;
         muteRequested = false;
+        HeadlessAlertAudio.clear();
         MAIN.removeCallbacks(EXPIRE);
         if (appContext != null) BackgroundAudioGate.sync(appContext);
     }
@@ -241,6 +242,11 @@ public final class BackgroundSession {
         return ownerToken != 0;
     }
 
+    static synchronized boolean isHeadlessAudioActive() {
+        return HeadlessAlertAudio.isSessionEligible(
+                ownerToken, remainingLeaseMs(), pendingShutdown, muteRequested, userPresent());
+    }
+
     static void setEngineStarting(boolean starting) {
         engineStarting = starting;
     }
@@ -317,6 +323,7 @@ public final class BackgroundSession {
         lastEngineState = "stopped";
         shutdownAction = null;
         pendingShutdown = false;
+        HeadlessAlertAudio.clear();
         MAIN.removeCallbacks(EXPIRE);
     }
 
