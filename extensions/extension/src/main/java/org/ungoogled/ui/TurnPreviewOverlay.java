@@ -1579,6 +1579,26 @@ final class TurnPreviewOverlay extends View implements SharedPreferences.OnShare
         return !customLaneRect.isEmpty() && customLaneRect.contains(ox, oy);
     }
 
+    int visibleTopCardBottom(int bandLeft, int bandRight) {
+        if (!isShown() || !bannerAvailable || customCardRect.isEmpty()) return 0;
+        if (host != null && host.temporaryStock) return 0;
+        int offX = getLeft();
+        int offY = getTop();
+        float bottom = 0f;
+        if (customCardRect.right + offX > bandLeft && customCardRect.left + offX < bandRight) {
+            bottom = Math.max(bottom, customCardRect.bottom + offY);
+        }
+        if (!customPillRect.isEmpty()
+                && customPillRect.right + offX > bandLeft && customPillRect.left + offX < bandRight) {
+            bottom = Math.max(bottom, customPillRect.bottom + offY);
+        }
+        if (!customLaneRect.isEmpty()
+                && customLaneRect.right + offX > bandLeft && customLaneRect.left + offX < bandRight) {
+            bottom = Math.max(bottom, customLaneRect.bottom + offY);
+        }
+        return Math.round(bottom);
+    }
+
     private boolean dispatchRemapped(MotionEvent ev, Window.Callback wrapped) {
         MotionEvent copy = MotionEvent.obtain(ev);
         copy.offsetLocation(remapOffsetX, remapOffsetY);
