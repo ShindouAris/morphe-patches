@@ -570,7 +570,7 @@ public class TurnPreviewTileSpeedTest {
     // ---------- 6. Prefetch selection + chaining ----------
 
     @Test
-    public void selectPrefetch_skipsStraightNameChangeAndPairsRoundaboutExit() {
+    public void selectPrefetch_includesStraightSkipsNameChangeAndPairsRoundaboutExit() {
         int[] maneuvers = {
                 TurnPreviewData.M_LEFT,
                 TurnPreviewData.M_STRAIGHT,
@@ -584,7 +584,18 @@ public class TurnPreviewTileSpeedTest {
                 "TURN", "STRAIGHT", "TURN", "NAME_CHANGE", "TURN", "TURN", "TURN"
         };
         int[] picked = TurnPreviewData.selectPrefetchStepIndices(maneuvers, types, 0, 3);
-        assertArrayEquals(new int[] {2, 4, 5}, picked);
+        assertArrayEquals(new int[] {1, 2, 4}, picked);
+
+        int[] skipNonRenderable = TurnPreviewData.selectPrefetchStepIndices(
+                new int[] {
+                        TurnPreviewData.M_LEFT,
+                        TurnPreviewData.M_DEPART,
+                        TurnPreviewData.M_UNSUPPORTED,
+                        TurnPreviewData.M_STRAIGHT,
+                },
+                new String[] {"TURN", "DEPART", "FERRY", "OFF_RAMP"},
+                0, 3);
+        assertArrayEquals(new int[] {3}, skipNonRenderable);
 
         int[] rbManeuvers = {
                 TurnPreviewData.M_LEFT,

@@ -348,6 +348,10 @@ final class TurnPreviewRenderer {
                     s0.turnDeg, baseSw, s, false, WHITE, DIM_BRANCH);
             return;
         }
+        if (m0 == TurnPreviewData.M_MERGE) {
+            drawSymmetricMergeFixedB(canvas, x, y, w, h, baseSw, s, false, WHITE);
+            return;
+        }
         if (data.allowDimBranch
                 && (m0 == TurnPreviewData.M_FORK_LEFT || m0 == TurnPreviewData.M_FORK_RIGHT)) {
             drawTurnFixedB(canvas, x, y, w, h, s0.turnDeg, baseSw, s, false,
@@ -589,6 +593,49 @@ final class TurnPreviewRenderer {
 
         fillPaint.setColor(mainColor);
         canvas.drawCircle(farX, farY, halfS, fillPaint);
+        drawCrispArrowPolygon(canvas, cx, tipY + alen, cx, tipY, alen, ahw, mainColor);
+    }
+
+    private void drawSymmetricMergeFixedB(
+            Canvas canvas,
+            float x,
+            float y,
+            float w,
+            float h,
+            float baseSw,
+            float s,
+            boolean isPill,
+            int mainColor) {
+        float cx = x + w * 0.5f;
+        float cy = y + h * 0.5f;
+        float arm = isPill ? dp(8.6f) * s : dp(43.5f) * s;
+        float sw = baseSw;
+        float halfS = sw * 0.5f;
+        float alen = sw * (isPill ? 1.90f : 1.85f);
+        float ahw = sw * (isPill ? 1.32f : 1.28f);
+        float entryY = cy + arm;
+        float tipY = cy - arm;
+        float trim = alen * 0.72f;
+        float mergeY = cy - arm * 0.08f;
+        float legSpread = arm * 0.56f;
+
+        polyPath.reset();
+        polyPath.moveTo(cx - legSpread, entryY);
+        polyPath.cubicTo(cx - legSpread, cy + arm * 0.36f, cx, cy + arm * 0.28f, cx, mergeY);
+        polyPath.lineTo(cx, tipY + trim);
+        polyPath.moveTo(cx + legSpread, entryY);
+        polyPath.cubicTo(cx + legSpread, cy + arm * 0.36f, cx, cy + arm * 0.28f, cx, mergeY);
+        polyPath.lineTo(cx, tipY + trim);
+        strokePaint.setColor(mainColor);
+        strokePaint.setStrokeWidth(sw);
+        strokePaint.setStrokeCap(Paint.Cap.BUTT);
+        strokePaint.setStrokeJoin(Paint.Join.ROUND);
+        canvas.drawPath(polyPath, strokePaint);
+        strokePaint.setStrokeCap(Paint.Cap.ROUND);
+
+        fillPaint.setColor(mainColor);
+        canvas.drawCircle(cx - legSpread, entryY, halfS, fillPaint);
+        canvas.drawCircle(cx + legSpread, entryY, halfS, fillPaint);
         drawCrispArrowPolygon(canvas, cx, tipY + alen, cx, tipY, alen, ahw, mainColor);
     }
 
@@ -1213,6 +1260,9 @@ final class TurnPreviewRenderer {
                 drawMergeFixedB(canvas, x, y, size, size,
                         step.maneuver == TurnPreviewData.M_MERGE_LEFT, step.turnDeg,
                         turnBaseSw, pillScale, true, mainColor, dimColor);
+                break;
+            case TurnPreviewData.M_MERGE:
+                drawSymmetricMergeFixedB(canvas, x, y, size, size, turnBaseSw, pillScale, true, mainColor);
                 break;
             case TurnPreviewData.M_ROUNDABOUT:
                 drawRoundaboutFixedB(canvas, x, y, size, size, step.roundaboutSweepDeg,
