@@ -311,6 +311,7 @@
   "road.rest_area": "休憩所",
   "road.rest_area_ahead": "この先、休憩所があります",
   "road.traffic_light": "信号",
+  "settings.share_drive_pin": "ドライブを共有中のドライバーを地図に表示",
   "settings.0_1_channel": "{0} · {1}チャンネル",
   "settings.0_background_1_size": "{0}% 背景  •  {1}% サイズ",
   "settings.0_isnt_installed_use_the_system": "{0}がインストールされていません — システムインストーラーを使用してください",

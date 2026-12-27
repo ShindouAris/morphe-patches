@@ -46,6 +46,7 @@ public final class SatelliteMap {
         try {
             SatelliteLayer previous=inCar?car:phone;
             if (previous!=null) release(previous.owner);
+            if (!inCar) DrivePin.open(owner);
             SatelliteSource provider=source(Gateway.ctx(),inCar);
             if (provider==null || surface==null || !surface.isValid()) return surface;
             next=new SatelliteLayer(owner,provider,inCar);
@@ -66,6 +67,7 @@ public final class SatelliteMap {
     }
 
     public static void attach(Object owner,String id) {
+        DrivePin.attach(owner,id);
         SatelliteLayer layer=ownedBy(owner);
         if (layer!=null) layer.id=id;
     }
@@ -76,6 +78,7 @@ public final class SatelliteMap {
     }
 
     public static synchronized void release(Object owner) {
+        DrivePin.release(owner);
         SatelliteLayer layer=ownedBy(owner);
         if (layer==null) return;
         if (layer==car) car=null;
@@ -88,6 +91,7 @@ public final class SatelliteMap {
     }
 
     public static void viewport(Object event,String id) {
+        DrivePin.viewport(event,id);
         if (id==null) return;
         SatelliteLayer p=phone, c=car;
         if (p!=null && id.equals(p.id)) p.viewport(event);

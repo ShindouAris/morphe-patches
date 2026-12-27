@@ -200,7 +200,7 @@ val wazeMicrogSupportPatch = bytecodePatch(
         }
         // The Google ID option Waze asks for, the credential class it reads the answer with, and the check of the type.
         if (idTypes != 3) throw PatchException("expected 3 Google ID credential types in Waze, found $idTypes")
-        // Measured on Waze 5.27.90.900: about 58 names in the bundled Play services client libraries.
+        // Check that the bundled Play services client libraries were routed.
         if (rewritten < 40) throw PatchException("rewrote only $rewritten Play services names; Waze changed shape")
         val missing = PUSH_ACTIONS_USED - pushActions
         if (missing.isNotEmpty()) throw PatchException("Waze's FCM client no longer uses $missing; push not routed to microG-RE")

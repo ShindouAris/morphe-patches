@@ -420,7 +420,7 @@ final class Bubble {
 
     private static boolean speedReportEnabled(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getBoolean("bubble_speed_report", true);
+                .getBoolean("bubble_speed_report", true) && Gateway.canReport();
     }
 
     /** Is this tap on the speed-limit sign? Screen coordinates, so dragging from the sign still works. */
@@ -1367,7 +1367,7 @@ final class Bubble {
 
         spd = new TextView(c);
         spd.setTextColor(0xFFFFFFFF);
-        spd.setTextSize(24 * scale); 
+        spd.setTextSize(24 * scale);
         spd.setGravity(Gravity.CENTER);
         spd.setIncludeFontPadding(false); // Xóa khoảng trắng thừa của font
         extraBold(spd);

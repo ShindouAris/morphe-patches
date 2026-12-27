@@ -311,6 +311,7 @@
   "road.rest_area": "Rest area",
   "road.rest_area_ahead": "Rest area ahead",
   "road.traffic_light": "Traffic light",
+  "settings.share_drive_pin": "Show drivers sharing their trip on the map",
   "settings.0_1_channel": "{0} · {1} channel",
   "settings.0_background_1_size": "{0}% background  •  {1}% size",
   "settings.0_isnt_installed_use_the_system": "{0} isn't installed — use the system installer",

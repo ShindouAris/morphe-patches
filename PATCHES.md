@@ -49,7 +49,7 @@
 
 ## Waze (com.waze)
 
-**Supported versions:** `5.27.90.900`
+**Supported versions:** `5.30.5.0`
 
 | Patch | Details |
 |---|---|
