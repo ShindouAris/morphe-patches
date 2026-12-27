@@ -154,7 +154,6 @@ final class Bubble {
                     dismissedForAppSession = false;
                     startedActivities++;
                     hide();                         // never trust a possibly under-counted late registration
-                    FloatMap.onAnyActivityStarted();
                 }
                 @Override public void onActivityStopped(Activity a) {
                     startedActivities = Math.max(0, startedActivities - 1);
@@ -196,14 +195,8 @@ final class Bubble {
                 @Override public void onActivityResumed(Activity a) {
                     cancelPendingShow();
                     hide();
-                    if (!isMapScreen(a)) FloatMap.onOtherScreenResumed();
                 }
-                @Override public void onActivityPaused(Activity a) {
-                    if (!isMapScreen(a)) FloatMap.onOtherScreenPaused();
-                }
-                private boolean isMapScreen(Activity a) {
-                    return "com.waze.MainActivity".equals(a.getClass().getName());
-                }
+                @Override public void onActivityPaused(Activity a) { }
                 @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
                 @Override public void onActivityDestroyed(Activity a) { }
             });
@@ -291,15 +284,6 @@ final class Bubble {
             tick.run();
             view.post(resizeR);                              // sizes the main window and places the side window
         } catch (Throwable t) { view = null; }
-    }
-
-    /** The floating map went away because the drive ended: show the bubble as if Waze had just been left. */
-    static synchronized void onFloatMapEnded(Context ctx) {
-        try {
-            Context app = ctx.getApplicationContext();
-            boolean enabled = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("bubble", false);
-            if (enabled && startedActivities == 0 && !dismissedForAppSession) show(app);
-        } catch (Throwable ignored) { }
     }
 
     static synchronized void hide() {

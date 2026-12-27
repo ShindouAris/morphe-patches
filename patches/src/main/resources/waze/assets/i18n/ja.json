@@ -586,7 +586,7 @@
   "settings.floating_gauge_size_2": "フローティングメーターのサイズ",
   "settings.floating_gauge_style": "フローティングメーターのスタイル",
   "settings.floating_information_when_you_switch_to": "他のアプリに切り替えたときに表示されるフローティング情報",
-  "settings.floating_map_while_navigating_when_not": "案内中はバブルの代わりに地図を表示",
+  "settings.floating_map_while_navigating_when_not": "案内中はピクチャー イン ピクチャーで2D地図を表示",
   "settings.floating_speedometer_on_the_map_drag": "フローティング速度計を表示（ドラッグで移動）",
   "settings.follow_waze": "Wazeに合わせる",
   "settings.follows_wazes_sound_mode_silent_when": "Wazeのサウンドモードに従います（Wazeがミュートのときは無音）",

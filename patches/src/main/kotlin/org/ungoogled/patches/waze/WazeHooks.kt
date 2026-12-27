@@ -165,10 +165,10 @@ private fun MutableMethod.applyInsert(hook: WazeInsert, applied: MutableList<Pai
 
 /** Adds a method to [cls], with [registers] registers (parameters included). */
 internal fun BytecodePatchContext.addWazeMethod(cls: String, access: Int, name: String, registers: Int, smali: String,
-    parameter: String? = null, result: String = "V",
+    parameter: String? = null, result: String = "V", secondParameter: String? = null,
 ) {
     val target = mutableClassDefBy("L$cls;")
-    val parameters = listOfNotNull(parameter)
+    val parameters = listOfNotNull(parameter, secondParameter)
     if (target.methods.any { it.name == name && it.parameterTypes.map { p -> p.toString() } == parameters }) {
         throw PatchException("$cls->$name exists: this is not the Waze build the hooks were made for")
     }

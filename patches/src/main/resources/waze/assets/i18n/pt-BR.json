@@ -586,7 +586,7 @@
   "settings.floating_gauge_size_2": "Tamanho do medidor flutuante",
   "settings.floating_gauge_style": "Estilo do medidor flutuante",
   "settings.floating_information_when_you_switch_to": "Informações flutuantes ao trocar para outro app",
-  "settings.floating_map_while_navigating_when_not": "Trocar a bolha pelo mapa na navegação",
+  "settings.floating_map_while_navigating_when_not": "Mostrar o mapa 2D em picture-in-picture durante a navegação",
   "settings.floating_speedometer_on_the_map_drag": "Mostrar velocímetro flutuante (arraste para mover)",
   "settings.follow_waze": "Seguir o Waze",
   "settings.follows_wazes_sound_mode_silent_when": "Segue o modo de som do Waze (silencioso quando o Waze está mudo)",

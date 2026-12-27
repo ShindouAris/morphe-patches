@@ -56,6 +56,11 @@ private val wazeManifestPatch = resourcePatch(
                     }
                 }
             }
+            val activities = application.getElementsByTagName("activity")
+            val map = (0 until activities.length).map { activities.item(it) as Element }
+                .singleOrNull { it.getAttribute("android:name") == "com.waze.MainActivity" }
+                ?: throw PatchException("Missing Waze MainActivity for picture-in-picture")
+            map.setAttribute("android:supportsPictureInPicture", "true")
             val lifecycleProvider = "com.waze.gw.BackgroundLifecycleProvider"
             if (!existing("provider", lifecycleProvider)) {
                 application.appendChild(manifest.createElement("provider").apply {
@@ -165,6 +170,23 @@ private fun BytecodePatchContext.addWazeCallbacks() {
         """,
         parameter = "Ljava/lang/Runnable;",
         result = "Z",
+    )
+    addWazeMethod(
+        "com/waze/MainActivity", PROTECTED, "onUserLeaveHint", 1,
+        """
+            invoke-super {p0}, Lcom/waze/ej;->onUserLeaveHint()V
+            invoke-static {p0}, Lcom/waze/gw/Gateway;->floatOnLeave(Landroid/app/Activity;)V
+            return-void
+        """,
+    )
+    addWazeMethod(
+        "com/waze/MainActivity", PUBLIC, "onPictureInPictureModeChanged", 3,
+        """
+            invoke-super {p0, p1, p2}, Lcom/waze/ej;->onPictureInPictureModeChanged(ZLandroid/content/res/Configuration;)V
+            invoke-static {p0, p1}, Lcom/waze/gw/Gateway;->floatModeChanged(Landroid/app/Activity;Z)V
+            return-void
+        """,
+        parameter = "Z", secondParameter = "Landroid/content/res/Configuration;",
     )
     addWazeMethod(
         "com/waze/MainActivity", PROTECTED, "onStop", 1,

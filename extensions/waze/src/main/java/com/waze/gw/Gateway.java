@@ -863,6 +863,12 @@ public final class Gateway {
      */
     public static android.graphics.Rect centerLandscapeMapViewport(
             android.graphics.Rect mapBounds, android.graphics.Rect viewport) {
+        if (FloatMap.active() && mapBounds != null && !mapBounds.isEmpty() && !AaSpeedo.isSurfaceActive()) {
+            // The full-size Waze panels are hidden. Leave space for the two compact PiP strips.
+            android.graphics.Rect pip = new android.graphics.Rect(mapBounds);
+            pip.inset(0, pip.height() / 6);
+            return pip;
+        }
         try {
             Context c = ctx();
             if (mapBounds == null || viewport == null || c == null
@@ -899,6 +905,7 @@ public final class Gateway {
 
     /** Keep the tracked vehicle clear of Waze's bottom search/ETA sheet on wide phone screens. */
     public static float raiseLandscapeMapAnchor(float originalY) {
+        if (FloatMap.active() && !AaSpeedo.isSurfaceActive()) return 0.62f;
         try {
             Context c = ctx();
             if (c == null || !pref("center_landscape_map", true)
@@ -3043,12 +3050,17 @@ public final class Gateway {
     }
 
     // ---- Floating map (smali hooks in MainActivity and the map view call these) ----
-    public static void floatOnPause(android.app.Activity a) { try { DrivePin.pause(a); } catch (RuntimeException ignored) { } try { SatelliteMap.pause(a); } catch (RuntimeException ignored) { } try { FloatMap.onPause(a); } catch (Throwable ignored) { } }
+    public static void floatOnPause(android.app.Activity a) { try { DrivePin.pause(a); } catch (RuntimeException ignored) { } try { SatelliteMap.pause(a); } catch (RuntimeException ignored) { } }
     public static void floatOnStop(android.app.Activity a) { try { FloatMap.onStop(a); } catch (Throwable ignored) { } }
     public static void floatOnResume(android.app.Activity a) { try { DrivePin.resume(a); } catch (RuntimeException ignored) { } try { SatelliteMap.resume(a); } catch (RuntimeException ignored) { } try { FloatMap.onResume(a); } catch (Throwable ignored) { } }
     public static void floatOnDestroy(android.app.Activity a) { try { FloatMap.onDestroy(a); } catch (Throwable ignored) { } }
-    /** True while the live map view lives in the floating window: the map must not pause itself then. */
-    public static boolean floatMapHolding() { try { return FloatMap.holding(); } catch (Throwable t) { return false; } }
+    public static void floatOnLeave(android.app.Activity a) {
+        try { FloatMap.onLeave(a); } catch (RuntimeException e) { Log.w(TAG, "PiP unavailable", e); }
+    }
+    public static void floatModeChanged(android.app.Activity a, boolean pip) {
+        try { FloatMap.modeChanged(a, pip); } catch (RuntimeException e) { Log.w(TAG, "PiP mode change failed", e); }
+    }
+    public static boolean floatMapHolding() { return FloatMap.active(); }
 
     /** Hook: onNavigationStateChanged(isNavigating,...) — when navigation STOPS, clear all nav display
      *  fields so the HUD stops showing a stale next-turn arrow / ETA after you exit guidance. */
@@ -3057,6 +3069,7 @@ public final class Gateway {
         boolean started = navigating && !hudNavigating;
         boolean stopped = !navigating && hudNavigating;
         hudNavigating = navigating;
+        if (started || stopped) FloatMap.routeChanged();
         if (navigating) {
             // A HUD Link paused for being idle gets another chance when a drive starts.
             if (started) HudLink.resume(ctx());
@@ -3252,6 +3265,7 @@ public final class Gateway {
     public static void onNavRouteCleared() {
         if (!modEnabled()) return;
         hudNavigating = false;
+        FloatMap.routeChanged();
         clearGoogleMapsDestination();
         refreshGoogleMapsButton();
         announcedAlert.clear();

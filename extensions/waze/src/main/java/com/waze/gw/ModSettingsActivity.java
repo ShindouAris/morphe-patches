@@ -5538,16 +5538,9 @@ public class ModSettingsActivity extends Activity {
         vertical.setOnClickListener(bubbleLayoutClick(1, basic, horizontal, vertical, info));
         info.setOnClickListener(bubbleLayoutClick(3, basic, horizontal, vertical, info));
 
-        // Floating map: its own switch. While navigating it replaces the bubble; the style picked above is what
-        // shows the rest of the time.
+        // Android manages PiP permission separately from the traffic bubble.
         addSwitch(root, I18n.tr("settings.floating_map_while_navigating_when_not"),
-                "float_map", false, new BoolCb() {
-                    @Override public void on(boolean enabled) {
-                        if (enabled && !Bubble.canShow(ModSettingsActivity.this)) {
-                            Bubble.requestPermission(ModSettingsActivity.this);
-                        }
-                    }
-                });
+                "float_map", false, null);
         ImageView floatPreview = new ImageView(this);
         floatPreview.setScaleType(ImageView.ScaleType.FIT_CENTER);
         floatPreview.setAdjustViewBounds(true);

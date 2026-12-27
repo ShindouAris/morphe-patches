@@ -586,7 +586,7 @@
   "settings.floating_gauge_size_2": "Kích thước đồng hồ nổi",
   "settings.floating_gauge_style": "Kiểu đồng hồ nổi",
   "settings.floating_information_when_you_switch_to": "Thông tin nổi khi bạn chuyển sang ứng dụng khác",
-  "settings.floating_map_while_navigating_when_not": "Thay bong bóng bằng bản đồ khi dẫn đường",
+  "settings.floating_map_while_navigating_when_not": "Hiện bản đồ 2D trong cửa sổ PiP khi dẫn đường",
   "settings.floating_speedometer_on_the_map_drag": "Hiện đồng hồ nổi (kéo để di chuyển)",
   "settings.follow_waze": "Theo Waze",
   "settings.follows_wazes_sound_mode_silent_when": "Theo chế độ âm thanh của Waze (im giọng khi Waze tắt tiếng)",
