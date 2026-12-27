@@ -1,3 +1,9 @@
+## [1.21.0-dev.3](https://github.com/ShindouAris/morphe-patches/compare/v1.21.0-dev.2...v1.21.0-dev.3) (2026-12-27)
+
+### ✨ New Features
+
+* **maps:** connect to the Waze Mod Store package on Android Auto ([9c04022](https://github.com/ShindouAris/morphe-patches/commit/9c04022b05280d725440b31d66b6d2c3a9f02a0f))
+
 ## [1.21.0-dev.2](https://github.com/ShindouAris/morphe-patches/compare/v1.21.0-dev.1...v1.21.0-dev.2) (2026-12-27)
 
 ### ✨ New Features
