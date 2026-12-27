@@ -1,3 +1,9 @@
+## [1.21.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.20.0...v1.21.0-dev.1) (2026-12-27)
+
+### ✨ New Features
+
+* **waze:** port Waze Mod and optional patches to 5.30.5.0 ARM64 ([0b0588d](https://github.com/ShindouAris/morphe-patches/commit/0b0588d97a5058f5d896f5aeff589a57bd5df715))
+
 ## [1.20.0](https://github.com/ShindouAris/morphe-patches/compare/v1.19.0...v1.20.0) (2026-12-27)
 
 ### ✨ New Features
