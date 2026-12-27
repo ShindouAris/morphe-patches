@@ -1,3 +1,13 @@
+## [1.21.0-dev.2](https://github.com/ShindouAris/morphe-patches/compare/v1.21.0-dev.1...v1.21.0-dev.2) (2026-12-27)
+
+### ✨ New Features
+
+* **waze:** use Android picture-in-picture with a 2D map during navigation ([3609935](https://github.com/ShindouAris/morphe-patches/commit/3609935b45eb1dfa1bc4af4b70a0c3b157359ca7))
+
+### 🐛 Bug Fixes
+
+* **waze:** route microG-RE 8 Google ID requests and read Bundle results on Android 14+ ([0925726](https://github.com/ShindouAris/morphe-patches/commit/092572658ff82ea9e18d25aadd2fdde03bb35d90))
+
 ## [1.21.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.20.0...v1.21.0-dev.1) (2026-12-27)
 
 ### ✨ New Features
