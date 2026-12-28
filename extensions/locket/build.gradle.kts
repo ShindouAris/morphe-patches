@@ -9,6 +9,11 @@ android {
         minSdk = 29
         buildConfigField("String", "BUNDLE_VERSION", "\"${rootProject.version}\"")
     }
+    sourceSets.getByName("main") {
+        val source = rootProject.file("locket/extensions/locket/src/main")
+        manifest.srcFile(source.resolve("AndroidManifest.xml"))
+        java.srcDir(source.resolve("java"))
+    }
 }
 
 dependencies {

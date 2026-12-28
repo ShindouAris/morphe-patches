@@ -1,13 +1,8 @@
 # Locket Camera + Dio
 
-Add the [Locket source](https://raw.githubusercontent.com/ShindouAris/morphe-patches/dev/locket/patches-bundle.json)
-as a remote patch source in Morphe Manager.
-
-Build from the repository root with the included Gradle Wrapper.
-
-`./gradlew -p locket :patches:buildAndroid`
-
-The standalone bundle is written to `locket/patches/build/libs/`.
+Locket Camera + Dio ships in the main ShindouAris Patches bundle and uses the
+same Morphe Manager source. Build from the repository root with
+`./gradlew :patches:buildAndroid`.
 
 - **Locket Widget 2.6.2** (stable build 688) on Android 10+ includes camera controls,
   film styles, dual camera, photo editing and video options from

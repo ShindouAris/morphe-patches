@@ -15,7 +15,7 @@ group = "org.ungoogled"
 patches {
     about {
         name = "ShindouAris Patches"
-        description = "Patches for Google Maps: privacy, de-Googling and UI changes. Based on the Ungoogled Maps patches by bearinmindcat."
+        description = "Patches for Google Maps, Waze, WYN, and Locket Widget."
         source = "git@github.com:ShindouAris/morphe-patches.git"
         author = "ShindouAris"
         contact = "https://github.com/ShindouAris"
@@ -66,7 +66,13 @@ val assembleWazeSmali = tasks.register<JavaExec>("assembleWazeSmali") {
     }
 }
 
-sourceSets.main { resources.srcDir(wazeSmaliOutput) }
+kotlin.sourceSets.named("main") {
+    kotlin.srcDir(rootProject.file("locket/patches/src/main/kotlin"))
+}
+sourceSets.main {
+    resources.srcDir(wazeSmaliOutput)
+    resources.srcDir(rootProject.file("locket/patches/src/main/resources"))
+}
 // Every task that reads the resources (processResources, sourcesJar, ...) needs the assembled dex first.
 tasks.configureEach {
     if (name == "processResources" || name == "sourcesJar") dependsOn(assembleWazeSmali)
@@ -76,10 +82,13 @@ tasks {
     register<JavaExec>("generatePatchesList") {
         description = "Build patch with patch list"
 
-        dependsOn(build)
+        dependsOn(build, "buildAndroid")
 
         classpath = sourceSets["main"].runtimeClasspath + patchListGeneratorClasspath
         mainClass.set("util.PatchListGeneratorKt")
+        argumentProviders += CommandLineArgumentProvider {
+            listOf(jar.get().archiveFile.get().asFile.absolutePath)
+        }
     }
 
     // Runs D8 on every class in the patches file (the patches and all bundled dependencies)

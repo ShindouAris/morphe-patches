@@ -1,18 +1,18 @@
 # ShindouAris Patches
 
-Patches for driving apps, for use with [Morphe Manager](https://morphe.software).
+Android app patches for use with [Morphe Manager](https://morphe.software).
 
 ## About
-
-Patches for two navigation apps:
 
 - **Google Maps**: privacy, de-Googling and UI patches, based on the
   [Ungoogled Maps patches by bearinmindcat](https://github.com/bearinmindcat/morphe-patches)
   (see [Credits](#credits)), with some removed and some added.
 - **Waze**: the Waze Mod, which adds speed limit signs, speed warnings, HUD Link, an Android Auto
   overlay and more, with optional microG sign-in. See [Waze Mod](#waze-mod).
+- **Locket Widget**: Camera and 55 offline Dio caption templates for **2.6.2 stable (688)**.
+  See the [Locket documentation](locket/README.md).
 
-Each app is pinned to one version: Google Maps **26.44.06.1006895251** and Waze **5.30.5.0**, both as an
+Use Google Maps **26.44.06.1006895251** and Waze **5.30.5.0**, both as an
 APKM from APKMirror. The classes the patches target are obfuscated and renamed on every build, so other
 versions are not expected to work.
 
