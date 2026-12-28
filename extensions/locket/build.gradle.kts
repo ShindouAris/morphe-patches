@@ -1,9 +1,9 @@
 extension {
-    name = "extensions/locket.mpe"
+    name = "extensions/locket-dio.mpe"
 }
 
 android {
-    namespace = "me.toidicakhia.extension"
+    namespace = "org.shindouaris.extension"
     buildFeatures { buildConfig = true }
     defaultConfig {
         minSdk = 29

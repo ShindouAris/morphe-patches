@@ -1,0 +1,29 @@
+/*
+ * Copyright (C) 2026 toidicakhia
+ *
+ * This file is part of morphe-app-patches.
+ *
+ * morphe-app-patches is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * morphe-app-patches is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with morphe-app-patches.  If not, see <https://www.gnu.org/licenses/>.
+ */
+// Music caption.
+
+package org.shindouaris.patches.locket.captions
+
+import org.shindouaris.patches.locket.LocketCategories
+import org.shindouaris.patches.locket.locketConfigTogglePatch
+
+@Suppress("unused")
+val locketMusicCaptionPatch = locketConfigTogglePatch(name = "Music caption",
+    description = "Brings back the Now Playing caption card on Android. Applies after restart.",
+    category = LocketCategories.CAPTIONS, markMethod = "markMusicCaptionPatchApplied")
