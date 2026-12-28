@@ -1,3 +1,9 @@
+## [1.22.0-dev.2](https://github.com/ShindouAris/morphe-patches/compare/v1.22.0-dev.1...v1.22.0-dev.2) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **release:** publish Locket patches in the main bundle ([26dba33](https://github.com/ShindouAris/morphe-patches/commit/26dba33e6af0176493751ddb0c689f30860e6f20))
+
 ## [1.22.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.21.0...v1.22.0-dev.1) (2026-12-28)
 
 ### ✨ New Features
