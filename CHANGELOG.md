@@ -1,3 +1,9 @@
+## [1.22.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.21.0...v1.22.0-dev.1) (2026-12-28)
+
+### ✨ New Features
+
+* **locket:** add standalone camera and Dio caption patches ([ad4cd4d](https://github.com/ShindouAris/morphe-patches/commit/ad4cd4d08c12717f3ea1b572690788d51303fd18))
+
 ## [1.21.0](https://github.com/ShindouAris/morphe-patches/compare/v1.20.0...v1.21.0) (2026-12-28)
 
 ### ✨ New Features
