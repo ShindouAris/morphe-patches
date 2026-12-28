@@ -1,21 +1,3 @@
-## [1.22.0-dev.3](https://github.com/ShindouAris/morphe-patches/compare/v1.22.0-dev.2...v1.22.0-dev.3) (2026-12-28)
-
-### 🐛 Bug Fixes
-
-* **locket:** isolate Dio caption studio from upstream classes ([50ee116](https://github.com/ShindouAris/morphe-patches/commit/50ee1164ebd0c2b8533c003101bb7a8d8a546f90))
-
-## [1.22.0-dev.2](https://github.com/ShindouAris/morphe-patches/compare/v1.22.0-dev.1...v1.22.0-dev.2) (2026-12-28)
-
-### 🐛 Bug Fixes
-
-* **release:** publish Locket patches in the main bundle ([26dba33](https://github.com/ShindouAris/morphe-patches/commit/26dba33e6af0176493751ddb0c689f30860e6f20))
-
-## [1.22.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.21.0...v1.22.0-dev.1) (2026-12-28)
-
-### ✨ New Features
-
-* **locket:** add standalone camera and Dio caption patches ([ad4cd4d](https://github.com/ShindouAris/morphe-patches/commit/ad4cd4d08c12717f3ea1b572690788d51303fd18))
-
 ## [1.21.0](https://github.com/ShindouAris/morphe-patches/compare/v1.20.0...v1.21.0) (2026-12-28)
 
 ### ✨ New Features

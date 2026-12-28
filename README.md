@@ -1,18 +1,18 @@
 # ShindouAris Patches
 
-Android app patches for use with [Morphe Manager](https://morphe.software).
+Patches for driving apps, for use with [Morphe Manager](https://morphe.software).
 
 ## About
+
+Patches for two navigation apps:
 
 - **Google Maps**: privacy, de-Googling and UI patches, based on the
   [Ungoogled Maps patches by bearinmindcat](https://github.com/bearinmindcat/morphe-patches)
   (see [Credits](#credits)), with some removed and some added.
 - **Waze**: the Waze Mod, which adds speed limit signs, speed warnings, HUD Link, an Android Auto
   overlay and more, with optional microG sign-in. See [Waze Mod](#waze-mod).
-- **Locket Widget**: Camera and 55 offline Dio caption templates for **2.6.2 stable (688)**.
-  See the [Locket documentation](locket/README.md).
 
-Use Google Maps **26.44.06.1006895251** and Waze **5.30.5.0**, both as an
+Each app is pinned to one version: Google Maps **26.44.06.1006895251** and Waze **5.30.5.0**, both as an
 APKM from APKMirror. The classes the patches target are obfuscated and renamed on every build, so other
 versions are not expected to work.
 
@@ -74,14 +74,13 @@ and Brazilian Portuguese.
 ## Patches list
 
 <!-- PATCHES_START -->
-> **[v1.22.0-dev.3](https://github.com/ShindouAris/morphe-patches/releases/tag/v1.22.0-dev.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**90 patches** across **4 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.21.0](https://github.com/ShindouAris/morphe-patches/releases/tag/v1.21.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**43 patches** across **3 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
 | 1 | [**Google Maps**](PATCHES.md#google-maps-comgoogleandroidappsmaps) | 34 | `26.44.06.1006895251` | [`com.google.android.apps.maps`](https://play.google.com/store/apps/details?id=com.google.android.apps.maps) |
-| 2 | [**Locket Widget**](PATCHES.md#locket-widget-comlocketlocket) | 47 | `2.6.2` | [`com.locket.Locket`](https://play.google.com/store/apps/details?id=com.locket.Locket) |
-| 3 | [**Waze**](PATCHES.md#waze-comwaze) | 4 | `5.30.5.0` | [`com.waze`](https://play.google.com/store/apps/details?id=com.waze) |
-| 4 | [**WYN**](PATCHES.md#wyn-comwynautowyn) | 5 | `2.3.0` | [`com.wynauto.wyn`](https://play.google.com/store/apps/details?id=com.wynauto.wyn) |
+| 2 | [**Waze**](PATCHES.md#waze-comwaze) | 4 | `5.30.5.0` | [`com.waze`](https://play.google.com/store/apps/details?id=com.waze) |
+| 3 | [**WYN**](PATCHES.md#wyn-comwynautowyn) | 5 | `2.3.0` | [`com.wynauto.wyn`](https://play.google.com/store/apps/details?id=com.wynauto.wyn) |
 <!-- PATCHES_END -->
 
 &nbsp;

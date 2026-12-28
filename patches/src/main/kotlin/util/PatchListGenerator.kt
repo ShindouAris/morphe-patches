@@ -13,11 +13,15 @@ import java.io.File
 import java.net.URLClassLoader
 import java.util.jar.Manifest
 
-fun main(args: Array<String>) {
-    require(args.size == 1) { "Pass the path to the built patch bundle." }
-    val patchFile = File(args.single())
-    require(patchFile.isFile) { "Missing patch bundle: ${patchFile.path}" }
-    val patchFiles = setOf(patchFile)
+fun main() {
+    val patchFiles = setOf(
+        File("build/libs/").listFiles { file ->
+            val fileName = file.name
+            !fileName.contains("javadoc") &&
+                    !fileName.contains("sources") &&
+                    fileName.endsWith(".mpp")
+        }!!.first()
+    )
     val loadedPatches = loadPatchesFromJar(patchFiles)
     val patchClassLoader = URLClassLoader(patchFiles.map { it.toURI().toURL() }.toTypedArray())
     val manifest = patchClassLoader.getResources("META-INF/MANIFEST.MF")
