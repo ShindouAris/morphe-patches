@@ -1,5 +1,8 @@
 # Locket Camera + Dio
 
+Add the [Locket source](https://raw.githubusercontent.com/ShindouAris/morphe-patches/dev/locket/patches-bundle.json)
+as a remote patch source in Morphe Manager.
+
 Build from the repository root with the included Gradle Wrapper.
 
 `./gradlew -p locket :patches:buildAndroid`
