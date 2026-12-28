@@ -1,3 +1,11 @@
+## [1.21.0-dev.4](https://github.com/ShindouAris/morphe-patches/compare/v1.21.0-dev.3...v1.21.0-dev.4) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **Google Maps:** improve Turn Preview V2 roundabout center estimation and badge placement ([431f76e](https://github.com/ShindouAris/morphe-patches/commit/431f76ed2903cd8c852a1be4a34847f44c62b856))
+* **maps:** merge PR [#15](https://github.com/ShindouAris/morphe-patches/issues/15) and preserve three-point roundabouts in Turn Preview V2 ([5aac923](https://github.com/ShindouAris/morphe-patches/commit/5aac923088fe6b9e77e048324032590fbd936b2f))
+* **waze:** restore Android Auto overlays when using the stock map ([c358a45](https://github.com/ShindouAris/morphe-patches/commit/c358a45db4f02c8f050269f1fba8d13ee72260ad))
+
 ## [1.21.0-dev.3](https://github.com/ShindouAris/morphe-patches/compare/v1.21.0-dev.2...v1.21.0-dev.3) (2026-12-27)
 
 ### ✨ New Features
