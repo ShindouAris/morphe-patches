@@ -42,6 +42,14 @@ public final class SatelliteMap {
         String kind=((Enum<?>)usage).name();
         boolean inCar="PrimaryForIncarApp".equals(kind);
         if (!inCar && !"PrimaryForMobileApp".equals(kind)) return surface;
+        Surface target=chooseSurface(owner,surface,width,height,inCar);
+        // Register the exact window passed to nativeSurfaceCreated, including the stock
+        // window when satellite imagery is disabled or the compositor cannot start.
+        if (inCar && target!=null && target.isValid()) AaSpeedo.markSurface(target);
+        return target;
+    }
+
+    private static Surface chooseSurface(Object owner,Surface surface,int width,int height,boolean inCar) {
         SatelliteLayer next=null;
         try {
             SatelliteLayer previous=inCar?car:phone;
@@ -52,11 +60,8 @@ public final class SatelliteMap {
             next=new SatelliteLayer(owner,provider,inCar);
             Surface input=next.connect(surface);
             if (input!=null) {
-                if (inCar) {
-                    // Waze now renders to this input. Keep its existing AA speed and alert hook.
-                    AaSpeedo.markSurface(input);
-                    car=next;
-                } else phone=next;
+                if (inCar) car=next;
+                else phone=next;
                 next.foreground(inCar || host.get()!=null);
                 Log.i("WazeSatellite",(inCar?"Android Auto":"Phone")+" compositor ready "+width+"x"+height);
                 return input;
