@@ -1,3 +1,9 @@
+## [1.22.0-dev.3](https://github.com/ShindouAris/morphe-patches/compare/v1.22.0-dev.2...v1.22.0-dev.3) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **locket:** isolate Dio caption studio from upstream classes ([50ee116](https://github.com/ShindouAris/morphe-patches/commit/50ee1164ebd0c2b8533c003101bb7a8d8a546f90))
+
 ## [1.22.0-dev.2](https://github.com/ShindouAris/morphe-patches/compare/v1.22.0-dev.1...v1.22.0-dev.2) (2026-12-28)
 
 ### 🐛 Bug Fixes

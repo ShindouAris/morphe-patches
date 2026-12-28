@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.22.0-dev.2** (`dev`) · **90 patches** across **4 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.22.0-dev.3** (`dev`) · **90 patches** across **4 apps** · back to [README](README.md)
 
 ---
 
@@ -68,12 +68,12 @@
 | **Clone Locket** | Install Locket alongside the original with separate app data. Use a unique package name for each clone. Some sign-in methods and app links may not work.<br><sub>Options: Package name, App name</sub> |
 | **Compact camera layout for cover screens** | Adapts the camera screen to short cover-screen viewports: the preview moves to the left and the capture buttons stack in a side rail so they stay on-screen. Tall screens are unchanged. |
 | **Crop &amp; rotate photos** | Adds a Crop button to the photo review screen with rotate and straighten. |
-| **Custom captions studio** | Adds a Custom Captions Studio in Locket Extra to design up to 16 custom emoji and gradient cards. Includes Dio templates, JSON import and optional AI suggestions.<br><sub>Options: Initial custom caption cards</sub> |
 | **Default to back camera** | Starts the camera with the rear lens when Locket opens. A Locket Extra switch can start with the front camera instead. |
+| **Dio and extra caption presets** | Adds decorative caption cards with emoji, gradient colours and text colours (Fit check, Coffee run, Weekend, Good vibes and more) to the caption picker. |
+| **Dio caption studio** | Adds a Custom Captions Studio in Locket Extra to design up to 16 custom emoji and gradient cards. Includes Dio templates, JSON import and optional AI suggestions.<br><sub>Options: Initial custom caption cards</sub> |
 | **Disable haptic feedback** | Turns off vibration feedback on taps and gestures in Locket. A Locket Extra switch controls it. |
 | **Dual camera** | Adds a viewfinder tool that takes one photo with the back and front cameras, with a small picture you can move or swap. Photos only. |
 | **Extended zoom tap stops** | Cycles the viewfinder zoom button live through extended zoom tap stops (default 0.5, 1, 2, 3), configurable in Locket Extra. |
-| **Extra caption presets** | Adds decorative caption cards with emoji, gradient colours and text colours (Fit check, Coffee run, Weekend, Good vibes and more) to the caption picker. |
 | **Faster camera shutter** | Adds a Locket Extra switch between fast preview-frame capture and a full photo. The switch overrides Remote Config camera flags; fast capture may miss focus/exposure and loses HDR or low-light quality. |
 | **Faster photo fallback** | Uses speed-first capture and a Locket Extra JPEG-quality setting when Locket's camera config omits the photo tuning, so its validation fallback does not run the slower balanced pipeline. |
 | **Fit photos uncropped** | Optional toggle that keeps full portrait/landscape gallery photos inside a 1:1 blurred backdrop instead of the forced square centre-crop when sending a Moment. |

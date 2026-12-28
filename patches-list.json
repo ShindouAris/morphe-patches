@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.22.0-dev.2",
+  "version": "1.22.0-dev.3",
   "patches": [
     {
       "name": "120 refresh rate",
@@ -1020,50 +1020,6 @@
       "options": []
     },
     {
-      "name": "Custom captions studio",
-      "description": "Adds a Custom Captions Studio in Locket Extra to design up to 16 custom emoji and gradient cards. Includes Dio templates, JSON import and optional AI suggestions.",
-      "default": true,
-      "category": "Captions",
-      "compatiblePackages": [
-        {
-          "packageName": "com.locket.Locket",
-          "name": "Locket Widget",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#FFB000",
-          "signatures": [
-            "f7dd2c755cbbdf342b216c453e76e2ffcb34d688e5f91499bec0341648cbcb16"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "2.6.2",
-              "versionCodes": {
-                "ARM64_V8A": 688,
-                "ARMEABI_V7A": 688,
-                "X86_64": 688,
-                "X86": 688
-              },
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": "Stable 688, Android 10+."
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "customCaptions",
-          "title": "Initial custom caption cards",
-          "description": "Optional semicolon-separated emoji|text|#from|#to[|#mid[|#text]] cards preloaded into the studio.",
-          "required": false,
-          "type": "kotlin.String",
-          "default": "",
-          "values": null
-        }
-      ]
-    },
-    {
       "name": "Customization screen",
       "description": "Adds a Customization row under Settings on the account sheet and at the top of Settings, with switches for the patches here that can be turned back off inside the app.",
       "default": true,
@@ -1152,6 +1108,84 @@
       "options": []
     },
     {
+      "name": "Dio and extra caption presets",
+      "description": "Adds decorative caption cards with emoji, gradient colours and text colours (Fit check, Coffee run, Weekend, Good vibes and more) to the caption picker.",
+      "default": true,
+      "category": "Captions",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": [
+            "f7dd2c755cbbdf342b216c453e76e2ffcb34d688e5f91499bec0341648cbcb16"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2.6.2",
+              "versionCodes": {
+                "ARM64_V8A": 688,
+                "ARMEABI_V7A": 688,
+                "X86_64": 688,
+                "X86": 688
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": "Stable 688, Android 10+."
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Dio caption studio",
+      "description": "Adds a Custom Captions Studio in Locket Extra to design up to 16 custom emoji and gradient cards. Includes Dio templates, JSON import and optional AI suggestions.",
+      "default": true,
+      "category": "Captions",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": [
+            "f7dd2c755cbbdf342b216c453e76e2ffcb34d688e5f91499bec0341648cbcb16"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2.6.2",
+              "versionCodes": {
+                "ARM64_V8A": 688,
+                "ARMEABI_V7A": 688,
+                "X86_64": 688,
+                "X86": 688
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": "Stable 688, Android 10+."
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "customCaptions",
+          "title": "Initial custom caption cards",
+          "description": "Optional semicolon-separated emoji|text|#from|#to[|#mid[|#text]] cards preloaded into the studio.",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Disable haptic feedback",
       "description": "Turns off vibration feedback on taps and gestures in Locket. A Locket Extra switch controls it.",
       "default": true,
@@ -1224,40 +1258,6 @@
       "description": "Cycles the viewfinder zoom button live through extended zoom tap stops (default 0.5, 1, 2, 3), configurable in Locket Extra.",
       "default": true,
       "category": "Camera",
-      "compatiblePackages": [
-        {
-          "packageName": "com.locket.Locket",
-          "name": "Locket Widget",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#FFB000",
-          "signatures": [
-            "f7dd2c755cbbdf342b216c453e76e2ffcb34d688e5f91499bec0341648cbcb16"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "2.6.2",
-              "versionCodes": {
-                "ARM64_V8A": 688,
-                "ARMEABI_V7A": 688,
-                "X86_64": 688,
-                "X86": 688
-              },
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": "Stable 688, Android 10+."
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Extra caption presets",
-      "description": "Adds decorative caption cards with emoji, gradient colours and text colours (Fit check, Coffee run, Weekend, Good vibes and more) to the caption picker.",
-      "default": true,
-      "category": "Captions",
       "compatiblePackages": [
         {
           "packageName": "com.locket.Locket",
