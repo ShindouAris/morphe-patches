@@ -21,7 +21,8 @@ public final class PatchedMusicApps {
     private static final String MORPHE = "app.morphe.android.apps.youtube.music";
     private static final String REVANCED = "app.revanced.android.apps.youtube.music";
     private static final String RECEIVER = YOUTUBE_MUSIC + ".mediabrowser.waze.MusicWazeBroadcastReceiver";
-    private static final String ACTION_INIT = "com.waze.sdk.atdio.ACTION_INIT";
+    // Public SDK action shared with music apps, independent of Waze's obfuscated partner class.
+    private static final String ACTION_INIT = "com.waze.sdk.audio.ACTION_INIT";
     private static final int FEATURE_AUDIO = 0x200000;
 
     private PatchedMusicApps() { }

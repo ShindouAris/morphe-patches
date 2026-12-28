@@ -39,10 +39,15 @@ def check(path, root, music):
         clips = [i for i in apk.infolist() if i.filename.startswith("assets/voice_") and i.filename.endswith(".mp3")]
         require(len(clips) == 52 and all(i.compress_type == ZIP_STORED for i in clips), "Voice clips")
         music_hook = None
+        music_receiver = False
         for entry in sorted(names):
             if not re.fullmatch(r"classes\d*\.dex", entry):
                 continue
             data = apk.read(entry)
+            # Check the extension DEX, since stock Waze also contains ACTION_INIT.
+            if music and b"mediabrowser.waze.MusicWazeBroadcastReceiver" in data:
+                music_receiver = True
+                require(b"com.waze.sdk.audio.ACTION_INIT" in data, "Wrong Waze audio SDK action")
             require(data.startswith(b"dex\n") and unpack_from("<I", data, 88)[0] <= 65536, entry)
             strings = unpack_from("<I", data, 60)[0]
             types = unpack_from("<I", data, 68)[0]
@@ -63,6 +68,7 @@ def check(path, root, music):
             require(f"Lcom/waze/gw/{cls};".encode() in seen, cls)
         require(music_hook is not None, "Missing patched menu")
         require(music_hook == music, "Music patch selection")
+        require(not music or music_receiver, "Missing patched YouTube Music discovery")
     print(path.name, len(seen), "unique classes, assets and palettes OK")
 
 
