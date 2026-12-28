@@ -1,3 +1,9 @@
+## [1.22.0-dev.4](https://github.com/ShindouAris/morphe-patches/compare/v1.22.0-dev.3...v1.22.0-dev.4) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **waze:** restore patched YouTube Music discovery on 5.30.5.0 ([#17](https://github.com/ShindouAris/morphe-patches/issues/17)) ([8c997ff](https://github.com/ShindouAris/morphe-patches/commit/8c997ff0b43fa9331c977d3b4c3d144a56d555d0))
+
 ## [1.21.0](https://github.com/ShindouAris/morphe-patches/compare/v1.20.0...v1.21.0) (2026-12-28)
 
 ### ✨ New Features
