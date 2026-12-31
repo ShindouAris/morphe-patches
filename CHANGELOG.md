@@ -1,3 +1,9 @@
+## [1.23.0-dev.2](https://github.com/ShindouAris/morphe-patches/compare/v1.23.0-dev.1...v1.23.0-dev.2) (2026-12-31)
+
+### ✨ New Features
+
+* **maps:** announce speed limit changes from Waze ([85f0faa](https://github.com/ShindouAris/morphe-patches/commit/85f0faa2d04158970af85f14f3c3b1d57433b3fc)), closes [#21](https://github.com/ShindouAris/morphe-patches/issues/21)
+
 ## [1.23.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.22.1-dev.1...v1.23.0-dev.1) (2026-12-31)
 
 ### ✨ New Features
