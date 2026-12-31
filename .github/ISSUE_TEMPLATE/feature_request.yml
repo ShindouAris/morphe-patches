@@ -1,43 +1,47 @@
-name: ⭐ Feature request
-description: Create a detailed request for a new feature.
+name: ⭐ Feature request / Đề xuất tính năng
+description: Create a detailed request for a new feature. / Gửi đề xuất chi tiết về một tính năng mới.
 title: "feat: "
 labels: ["Feature request"]
 body:
   - type: markdown
     attributes:
       value: |
-        # Template Patches template feature request
+        # Feature request / Đề xuất tính năng
 
         Before creating a new feature request, please keep the following in mind:
 
-        - **Do not submit a duplicate feature request**: Search for existing feature requests [here](https://github.com/MorpheApp/morphe-patches-template/issues?q=is%3Aissue).
+        Trước khi gửi đề xuất tính năng mới, vui lòng lưu ý:
+
+        - **Do not submit a duplicate feature request. / Không gửi đề xuất trùng lặp.** [Search existing issues / Tìm trong các issue đã có](https://github.com/ShindouAris/morphe-patches/issues?q=is%3Aissue).
   - type: textarea
     attributes:
-      label: Feature description
+      label: Feature description / Chi tiết về tính năng
       description: |
-        - Describe your feature in detail
-        - Add images, videos, links, examples, references, etc. if possible
+        - Describe your feature in detail. / Mô tả chi tiết tính năng bạn muốn.
+        - Add images, videos, links, examples, or references if possible. / Đính kèm hình ảnh, video, liên kết, ví dụ hoặc tài liệu tham khảo nếu có.
   - type: textarea
     attributes:
-      label: Motivation
+      label: Motivation / Lý do đề xuất
       description: |
         A strong motivation is necessary for a feature request to be considered.
 
-        - Why should this feature be implemented? 
-        - What is the explicit use case?
-        - What are the benefits?
-        - What makes this feature important?
+        Vui lòng nêu rõ lý do để nhóm phát triển có thể xem xét đề xuất.
+
+        - Why should this feature be implemented? / Vì sao nên thêm tính năng này?
+        - What is the specific use case? / Bạn sẽ dùng tính năng này trong tình huống cụ thể nào?
+        - What are the benefits? / Tính năng này mang lại lợi ích gì?
+        - What makes this feature important? / Vì sao tính năng này quan trọng?
     validations:
       required: true
   - type: checkboxes
     id: acknowledgements
     attributes:
-      label: Acknowledgements
-      description: Your feature request will be closed if you don't follow the checklist below.
+      label: Acknowledgements / Xác nhận
+      description: Your feature request will be closed if you don't follow the checklist below. / Đề xuất sẽ bị đóng nếu bạn không đáp ứng các mục dưới đây.
       options:
-        - label: I have checked all open and closed feature requests and this is not a duplicate
+        - label: I have checked open and closed feature requests for duplicates. / Tôi đã kiểm tra các đề xuất đang mở và đã đóng để tránh gửi trùng.
           required: true
-        - label: I have chosen an appropriate title.
+        - label: I have chosen an appropriate title. / Tôi đã đặt tiêu đề phù hợp.
           required: true
-        - label: All requested information has been provided properly.
+        - label: I have provided all requested information. / Tôi đã cung cấp đầy đủ thông tin được yêu cầu.
           required: true
