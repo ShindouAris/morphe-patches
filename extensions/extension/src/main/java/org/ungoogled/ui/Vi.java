@@ -177,6 +177,9 @@ public final class Vi {
         p("Waze Mod could not start automatically. Tap when parked to open it.",
                 "Waze Mod không thể tự khởi động. Khi đã đỗ xe, chạm để mở ứng dụng.");
         p("Mute Waze Mod in background", "Tắt tiếng Waze Mod khi chạy ngầm");
+        p("Announce Waze speed limits", "Đọc giới hạn tốc độ Waze");
+        p("Read new speed limits from Waze Mod on the phone and Android Auto",
+                "Đọc giới hạn mới từ Waze Mod trên điện thoại và Android Auto");
         p("Silence only the Waze session started by Maps", "Chỉ tắt tiếng phiên Waze do Maps mở");
         p("Read only · Tap to allow background startup", "Chỉ đọc · Chạm để cấp quyền chạy nền");
         p("Read only · Update Waze Mod for background startup", "Chỉ đọc · Cập nhật Waze Mod để chạy nền");

@@ -25,6 +25,7 @@ import android.widget.Toast;
 
 import org.ungoogled.car.OverlaySettings;
 import org.ungoogled.car.PhoneSpeedLimit;
+import org.ungoogled.car.WazeLimitAnnouncement;
 import org.ungoogled.car.WazeModSource;
 
 import java.io.File;
@@ -319,6 +320,12 @@ public final class CustomizationActivity extends Activity {
         });
         body.addView(wazeRow);
         wazeSub = (TextView) ((LinearLayout) wazeRow.getChildAt(0)).getChildAt(1);
+
+        Switch announceLimit = new Switch(this);
+        announceLimit.setChecked(WazeLimitAnnouncement.enabled(this));
+        announceLimit.setOnCheckedChangeListener((button, on) -> WazeLimitAnnouncement.setEnabled(this, on));
+        body.addView(toggleRow("Announce Waze speed limits",
+                "Read new speed limits from Waze Mod on the phone and Android Auto", announceLimit));
 
         autoStartWaze = new Switch(this);
         autoStartWaze.setChecked(PhoneSpeedLimit.autoStartWaze(this));

@@ -20,7 +20,7 @@ public final class NavMute {
     /** Rewritten by the patch: the controller's mute level now, by name -- UNMUTED, MINIMAL or MUTED. */
     static String level(Object controller) { return null; }
 
-    static boolean muted() {
+    public static boolean muted() {
         Object c = controller;
         if (c != null) {
             try {

@@ -136,7 +136,8 @@ private val carAppManifestPatch = resourcePatch(
                 setAttribute("android:authorities", "androidx.car.app.connection")
             })
             for (name in listOf(WAZE_MOD_BIND, WAZE_MOD_REQUEST_ACCESS,
-                "com.wynauto.wyn.sharealerts.BIND", "com.wynauto.wyn.sharealerts.REQUEST_ACCESS")) {
+                "com.wynauto.wyn.sharealerts.BIND", "com.wynauto.wyn.sharealerts.REQUEST_ACCESS",
+                "android.intent.action.TTS_SERVICE")) {
                 val intent = manifest.createElement("intent")
                 val intentAction = manifest.createElement("action")
                 intentAction.setAttribute("android:name", name)
@@ -280,11 +281,12 @@ val carAppServicePatch = bytecodePatch(
     description = "Adds a Car App Library service so Android Auto lists Maps as a navigation app and shows " +
         "Maps' own car UI on it. Sends directions to supported vehicle displays. " +
         "Adds speed and alert overlays from Waze Mod, the stock VIETMAP LIVE 3.4.3 widget, or WYN, " +
-        "plus xADAS distance and an optional flashing border when speeding on Android Auto. Off by default.",
+        "plus xADAS distance, optional Waze speed limit announcements, and a flashing border when speeding on Android Auto. Off by default.",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_MAPS)
-    dependsOn(sharedExtensionPatch, activityContextHookPatch, carAppManifestPatch, navigationGuidanceHookPatch)
+    dependsOn(sharedExtensionPatch, activityContextHookPatch, carAppManifestPatch, navigationGuidanceHookPatch,
+        org.ungoogled.patches.maps.ui.speed.navigationMuteHookPatch)
 
     execute {
         markPatched("phoneSpeedLimitPatched")
