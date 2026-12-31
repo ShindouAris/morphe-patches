@@ -1,3 +1,9 @@
+## [1.22.1-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.22.0...v1.22.1-dev.1) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* **Google Maps:** harden Clean navigation map UI, state sync, and road controller lifecycle ([4f6e4ba](https://github.com/ShindouAris/morphe-patches/commit/4f6e4bac14fb4634e3c23230556a64596e4bb1ec))
+
 ## [1.22.0](https://github.com/ShindouAris/morphe-patches/compare/v1.21.0...v1.22.0) (2026-12-28)
 
 ### ✨ New Features
