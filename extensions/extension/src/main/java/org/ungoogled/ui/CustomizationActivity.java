@@ -25,6 +25,7 @@ import android.widget.Toast;
 
 import org.ungoogled.car.OverlaySettings;
 import org.ungoogled.car.PhoneSpeedLimit;
+import org.ungoogled.car.WazeLimitAnnouncement;
 import org.ungoogled.car.WazeModSource;
 
 import java.io.File;
@@ -192,7 +193,8 @@ public final class CustomizationActivity extends Activity {
                 Shapes.mapRegionPatched(), "Map region",
                 Shapes.proxyPatched(), "Proxy",
                 Shapes.playingMediaPatched(), "Follow playing media",
-                Shapes.anyMediaPatched(), "Media apps in navigation"));
+                Shapes.anyMediaPatched(), "Media apps in navigation",
+                Shapes.fastestRoutePatched(), "Fastest route"));
         boolean androidAuto = Screens.declared(this, org.ungoogled.car.MapsCarAppService.class);
         if (androidAuto) {
             section(body, PAGE_AUTO, Vi.t("Upcoming alerts") + Vi.t(" & ") + Vi.t("Speedometer size"));
@@ -318,6 +320,12 @@ public final class CustomizationActivity extends Activity {
         });
         body.addView(wazeRow);
         wazeSub = (TextView) ((LinearLayout) wazeRow.getChildAt(0)).getChildAt(1);
+
+        Switch announceLimit = new Switch(this);
+        announceLimit.setChecked(WazeLimitAnnouncement.enabled(this));
+        announceLimit.setOnCheckedChangeListener((button, on) -> WazeLimitAnnouncement.setEnabled(this, on));
+        body.addView(toggleRow("Announce Waze speed limits",
+                "Read new speed limits from Waze Mod on the phone and Android Auto", announceLimit));
 
         autoStartWaze = new Switch(this);
         autoStartWaze.setChecked(PhoneSpeedLimit.autoStartWaze(this));
@@ -872,6 +880,46 @@ public final class CustomizationActivity extends Activity {
                 });
             });
             body.addView(appsRow);
+        }
+
+        if (Shapes.fastestRoutePatched()) {
+            Switch fastest = new Switch(this);
+            fastest.setChecked(FastestRoute.enabled(this));
+            body.addView(toggleRow("Fastest route",
+                    "Always picks the earliest-ETA route for car and motorcycle on phone, disables eco-routing, and keeps your avoid filters.",
+                    fastest));
+            int currentMin = FastestRoute.minSavingsMinutes(this);
+            LinearLayout thresholdRow = rowBase("Minimum time saved to switch",
+                    FastestRoute.MIN_SAVINGS_LABELS[FastestRoute.minSavingsIndex(currentMin)]);
+            TextView thresholdSub = (TextView) ((LinearLayout) thresholdRow.getChildAt(0)).getChildAt(1);
+            thresholdRow.setVisibility(fastest.isChecked() ? View.VISIBLE : View.GONE);
+            thresholdRow.setOnClickListener(v -> choose("Minimum time saved to switch",
+                    FastestRoute.MIN_SAVINGS_LABELS,
+                    FastestRoute.minSavingsIndex(FastestRoute.minSavingsMinutes(this)),
+                    which -> {
+                        FastestRoute.setMinSavingsMinutes(this, FastestRoute.MIN_SAVINGS_VALUES[which]);
+                        thresholdSub.setText(Vi.t(FastestRoute.MIN_SAVINGS_LABELS[which]));
+                    }));
+            body.addView(thresholdRow);
+
+            Switch proactive = new Switch(this);
+            proactive.setChecked(FastestRoute.proactiveCheck(this));
+            View proactiveRow = toggleRow("Proactive jam check",
+                    "Silently checks for faster routes every 120 s (60 s when slowed or delayed). Skips near turns and destination.",
+                    proactive);
+            proactiveRow.setVisibility(fastest.isChecked() ? View.VISIBLE : View.GONE);
+            proactive.setOnCheckedChangeListener((CompoundButton b, boolean on) ->
+                    FastestRoute.setProactiveCheck(this, on));
+            body.addView(proactiveRow);
+
+            fastest.setOnCheckedChangeListener((CompoundButton b, boolean on) -> {
+                FastestRoute.setEnabled(this, on);
+                int vis = on ? View.VISIBLE : View.GONE;
+                thresholdRow.setVisibility(vis);
+                proactiveRow.setVisibility(vis);
+                thresholdSub.setText(Vi.t(FastestRoute.MIN_SAVINGS_LABELS[
+                        FastestRoute.minSavingsIndex(FastestRoute.minSavingsMinutes(this))]));
+            });
         }
     }
 

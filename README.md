@@ -33,6 +33,13 @@ In Maps, open **Customization** and select **WYN** under **Alert source** after 
 with **WYN Share Alerts**. Open **Manage alert access** and grant permission in WYN. The overlay uses
 WYN's driving data while its floating window or Android Auto screen is supplying it.
 
+With Waze Mod selected, enable **Announce Waze speed limits** under **Customization → Alert source**
+to hear confirmed speed limit changes and upcoming limits reported by Waze within 300 meters
+on the phone and Android Auto. This setting starts off.
+Announcements use Maps' voice guidance and follow its navigation mute setting.
+
+See the [translation guide](TRANSLATING.md) to contribute Maps Mod interface text or speed limit announcements.
+
 The microG-RE patches for Maps, Waze and WYN target
 [microG-RE 8.0.0](https://github.com/MorpheApp/MicroG-RE/releases/tag/8.0.0)
 (`app.morphe.android.gms`). Repatch each app to switch it to the new service.
@@ -74,11 +81,11 @@ and Brazilian Portuguese.
 ## Patches list
 
 <!-- PATCHES_START -->
-> **[v1.22.0](https://github.com/ShindouAris/morphe-patches/releases/tag/v1.22.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**43 patches** across **3 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.23.0-dev.3](https://github.com/ShindouAris/morphe-patches/releases/tag/v1.23.0-dev.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**44 patches** across **3 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Google Maps**](PATCHES.md#google-maps-comgoogleandroidappsmaps) | 34 | `26.44.06.1006895251` | [`com.google.android.apps.maps`](https://play.google.com/store/apps/details?id=com.google.android.apps.maps) |
+| 1 | [**Google Maps**](PATCHES.md#google-maps-comgoogleandroidappsmaps) | 35 | `26.44.06.1006895251` | [`com.google.android.apps.maps`](https://play.google.com/store/apps/details?id=com.google.android.apps.maps) |
 | 2 | [**Waze**](PATCHES.md#waze-comwaze) | 4 | `5.30.5.0` | [`com.waze`](https://play.google.com/store/apps/details?id=com.waze) |
 | 3 | [**WYN**](PATCHES.md#wyn-comwynautowyn) | 5 | `2.3.0` | [`com.wynauto.wyn`](https://play.google.com/store/apps/details?id=com.wynauto.wyn) |
 <!-- PATCHES_END -->

@@ -1,3 +1,27 @@
+## [1.23.0-dev.3](https://github.com/ShindouAris/morphe-patches/compare/v1.23.0-dev.2...v1.23.0-dev.3) (2026-12-31)
+
+### ✨ New Features
+
+* **maps:** use native voice for Waze speed limit announcements ([d60b6ca](https://github.com/ShindouAris/morphe-patches/commit/d60b6cacc88a65f8fbf8f9445557de275cefd737))
+
+## [1.23.0-dev.2](https://github.com/ShindouAris/morphe-patches/compare/v1.23.0-dev.1...v1.23.0-dev.2) (2026-12-31)
+
+### ✨ New Features
+
+* **maps:** announce speed limit changes from Waze ([85f0faa](https://github.com/ShindouAris/morphe-patches/commit/85f0faa2d04158970af85f14f3c3b1d57433b3fc)), closes [#21](https://github.com/ShindouAris/morphe-patches/issues/21)
+
+## [1.23.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.22.1-dev.1...v1.23.0-dev.1) (2026-12-31)
+
+### ✨ New Features
+
+* **Google Maps:** add Fastest route patch ([0a45038](https://github.com/ShindouAris/morphe-patches/commit/0a45038481f99803cbf16dfd574c96c57feb1988))
+
+## [1.22.1-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.22.0...v1.22.1-dev.1) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* **Google Maps:** harden Clean navigation map UI, state sync, and road controller lifecycle ([4f6e4ba](https://github.com/ShindouAris/morphe-patches/commit/4f6e4bac14fb4634e3c23230556a64596e4bb1ec))
+
 ## [1.22.0](https://github.com/ShindouAris/morphe-patches/compare/v1.21.0...v1.22.0) (2026-12-28)
 
 ### ✨ New Features

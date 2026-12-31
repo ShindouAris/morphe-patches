@@ -557,17 +557,23 @@ private fun BytecodePatchContext.patchRoadController() {
             AccessFlags.PRIVATE.value or AccessFlags.FINAL.value,
             null,
             null,
-            MutableMethodImplementation(2),
+            MutableMethodImplementation(3),
         ).toMutable().apply {
-            addInstructions(
+            addInstructionsWithLabels(
                 0,
                 """
                     iget-object v0, p0, $roadControllerType->${enabledProviderField.name}:${enabledProviderField.type}
+                    if-eqz v0, :ret_false
                     invoke-interface { v0 }, ${enabledProviderField.type}->${enabledProviderGet.name}()Ljava/lang/Object;
                     move-result-object v0
+                    instance-of v1, v0, Ljava/lang/Boolean;
+                    if-eqz v1, :ret_false
                     check-cast v0, Ljava/lang/Boolean;
                     invoke-virtual { v0 }, Ljava/lang/Boolean;->booleanValue()Z
                     move-result v0
+                    return v0
+                    :ret_false
+                    const/4 v0, 0x0
                     return v0
                 """,
             )
@@ -600,20 +606,22 @@ private fun BytecodePatchContext.patchRoadController() {
         ImmutableMethod(
             roadControllerType,
             "uaCreateCleanDeboosts",
-            emptyList(),
-            "Ljava/util/List;",
+            listOf(ImmutableMethodParameter("Ljava/util/List;", null, null)),
+            "V",
             AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
             null,
             null,
             MutableMethodImplementation(5),
         ).toMutable().apply {
-            val addDeboostCalls = priorityFields.joinToString("\n") { pf ->
+            val addDeboostCalls = priorityFields.withIndex().joinToString("\n") { (idx, pf) ->
                 """
                     sget-object v2, $priorityEnumType->${pf.name}:$priorityEnumType
                     $makeDeboostInvoke { p0, v2, v1 }, $roadControllerType->${makeDeboostRef.name}(${priorityEnumType}I)$annotationType
                     move-result-object v2
+                    if-eqz v2, :skip_$idx
                     invoke-interface { v2 }, $annotationType->${activateMethod.name}()V
-                    invoke-interface { v0, v2 }, Ljava/util/List;->add(Ljava/lang/Object;)Z
+                    invoke-interface { p1, v2 }, Ljava/util/List;->add(Ljava/lang/Object;)Z
+                    :skip_$idx
                 """.trimIndent()
             }
             addInstructionsWithLabels(
@@ -637,13 +645,12 @@ private fun BytecodePatchContext.patchRoadController() {
                     const/4 v0, 0x0
                     iput-object v0, p0, $roadControllerType->${cachedDeboostListField.name}:Ljava/util/List;
                     :build
-                    new-instance v0, Ljava/util/ArrayList;
-                    const/4 v1, 0x5
-                    invoke-direct { v0, v1 }, Ljava/util/ArrayList;-><init>(I)V
+                    if-eqz p1, :done
                     # 0x4f (79) matches Maps' road-label deboost suppression tier passed to makeDeboost().
                     const/16 v1, 0x4f
                     $addDeboostCalls
-                    return-object v0
+                    :done
+                    return-void
                 """,
             )
         },
@@ -690,7 +697,10 @@ private fun BytecodePatchContext.patchRoadController() {
         ImmutableMethod(
             roadControllerType,
             "uaReplayRoadBoost",
-            listOf(ImmutableMethodParameter("Z", null, null)),
+            listOf(
+                ImmutableMethodParameter("Z", null, null),
+                ImmutableMethodParameter("Z", null, null),
+            ),
             "V",
             AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
             null,
@@ -701,6 +711,7 @@ private fun BytecodePatchContext.patchRoadController() {
                 0,
                 """
                     if-eqz p1, :disable
+                    :replay
                     const/4 v0, 0x0
                     $initSubInvoke { p0, v0 }, $roadControllerType->${initSubMethod.name}(Landroid/os/Bundle;)V
                     const/4 v0, 0x1
@@ -712,7 +723,11 @@ private fun BytecodePatchContext.patchRoadController() {
                     return-void
                     :disable
                     $resetInvoke { p0 }, $roadControllerType->${resetMethod.name}()V
-                    return-void
+                    if-eqz p2, :done
+                    invoke-direct { p0 }, $roadControllerType->uaOrigEnabled()Z
+                    move-result v0
+                    if-eqz v0, :done
+                    goto :replay
                 """,
             )
         },

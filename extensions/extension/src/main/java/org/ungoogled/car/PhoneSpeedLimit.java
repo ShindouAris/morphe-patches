@@ -117,7 +117,8 @@ public final class PhoneSpeedLimit implements Application.ActivityLifecycleCallb
                 || maps == activity) return;
         closeSession();
         boolean overlay = enabled(activity);
-        if (!overlay && (!autoStartWaze(activity) || !WazeModSource.isWaze(WazeModSource.host(activity)))) return;
+        if (!overlay && (!(autoStartWaze(activity) || WazeLimitAnnouncement.enabled(activity))
+                || !WazeModSource.isWaze(WazeModSource.host(activity)))) return;
         maps = activity;
         View decor = activity.getWindow().getDecorView();
         if (overlay && decor instanceof FrameLayout) session = new PhoneOverlay(activity, (FrameLayout) decor);

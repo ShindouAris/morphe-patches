@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.22.0",
+  "version": "1.23.0-dev.3",
   "patches": [
     {
       "name": "120 refresh rate",
@@ -220,7 +220,7 @@
     },
     {
       "name": "Android Auto Car App Library",
-      "description": "Adds a Car App Library service so Android Auto lists Maps as a navigation app and shows Maps' own car UI on it. Sends directions to supported vehicle displays. Adds speed and alert overlays from Waze Mod, the stock VIETMAP LIVE 3.4.3 widget, or WYN, plus xADAS distance and an optional flashing border when speeding on Android Auto. Off by default.",
+      "description": "Adds a Car App Library service so Android Auto lists Maps as a navigation app and shows Maps' own car UI on it. Sends directions to supported vehicle displays. Adds speed and alert overlays from Waze Mod, the stock VIETMAP LIVE 3.4.3 widget, or WYN, plus xADAS distance, optional Waze speed limit announcements, and a flashing border when speeding on Android Auto. Off by default.",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -521,6 +521,33 @@
       "name": "Debug log export",
       "description": "Adds a row in Customization to save the last five minutes of Maps logs as a ZIP file.",
       "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FFFFFF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.44.06.1006895251",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Fastest route",
+      "description": "Adds a Customization > Misc Features toggle (off by default) for phone car and motorcycle trips that disables fuel-efficient routing while keeping avoid options, picks the earliest-ETA route in preview, auto-switches to faster routes during navigation based on a configurable time-saved threshold, and optionally runs bounded silent Trip Updates to catch traffic jams earlier.",
+      "default": true,
       "category": null,
       "compatiblePackages": [
         {

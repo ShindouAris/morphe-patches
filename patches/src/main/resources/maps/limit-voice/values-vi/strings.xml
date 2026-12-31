@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ua_waze_limit_current">Giới hạn tốc độ, %1$d ki lô mét trên giờ</string>
+    <string name="ua_waze_limit_ahead">Giới hạn tốc độ phía trước, %1$d ki lô mét trên giờ</string>
+</resources>

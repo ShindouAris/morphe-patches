@@ -177,6 +177,9 @@ public final class Vi {
         p("Waze Mod could not start automatically. Tap when parked to open it.",
                 "Waze Mod không thể tự khởi động. Khi đã đỗ xe, chạm để mở ứng dụng.");
         p("Mute Waze Mod in background", "Tắt tiếng Waze Mod khi chạy ngầm");
+        p("Announce Waze speed limits", "Đọc giới hạn tốc độ Waze");
+        p("Read new speed limits from Waze Mod on the phone and Android Auto",
+                "Đọc giới hạn mới từ Waze Mod trên điện thoại và Android Auto");
         p("Silence only the Waze session started by Maps", "Chỉ tắt tiếng phiên Waze do Maps mở");
         p("Read only · Tap to allow background startup", "Chỉ đọc · Chạm để cấp quyền chạy nền");
         p("Read only · Update Waze Mod for background startup", "Chỉ đọc · Cập nhật Waze Mod để chạy nền");
@@ -236,6 +239,20 @@ public final class Vi {
         p("Long-press to restore the original banner. V2 sends map tile coordinates to Google and may use mobile data.", "Nhấn giữ để trở về chỉ dẫn gốc. V2 gửi tọa độ ô bản đồ cho Google và có thể dùng dữ liệu di động.");
         p("Junction diagram (V1)", "Sơ đồ ngã rẽ (V1, ngoại tuyến)");
         p("Map snapshot (V2, online tiles)", "Bản đồ ngã rẽ (V2, trực tuyến)");
+
+        // Fastest route.
+        p("Fastest route", "Chọn tuyến đường nhanh nhất");
+        p("Always picks the earliest-ETA route for car and motorcycle on phone, disables eco-routing, and keeps your avoid filters.",
+                "Luôn chọn tuyến đến sớm nhất cho ô tô và xe máy trên điện thoại, tắt tuyến tiết kiệm nhiên liệu và giữ nguyên các mục Tránh.");
+        p("Minimum time saved to switch", "Ngưỡng rút ngắn để tự chuyển tuyến");
+        p("Any faster", "Mọi mức");
+        p("1 min", "1 phút");
+        p("2 min", "2 phút");
+        p("3 min", "3 phút");
+        p("5 min", "5 phút");
+        p("Proactive jam check", "Chủ động dò tuyến nhanh hơn");
+        p("Silently checks for faster routes every 120 s (60 s when slowed or delayed). Skips near turns and destination.",
+                "Kiểm tra ngầm tuyến nhanh hơn mỗi 120 giây (60 giây khi tốc độ tụt hoặc ETA tăng). Bỏ qua khi gần ngã rẽ hoặc sắp tới đích.");
     }
 
     /** Whether the app's language is Vietnamese. */

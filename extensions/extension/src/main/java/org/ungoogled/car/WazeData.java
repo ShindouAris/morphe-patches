@@ -17,6 +17,8 @@ final class WazeData {
     final int speed;
     /** km/h; 0 when none. */
     final int limit;
+    /** Nearest upcoming change within announcement range, in km/h; 0 when unavailable. */
+    final int nextLimit;
     final boolean overspeed;
     /** In an average speed zone. */
     final boolean averageZone;
@@ -28,6 +30,7 @@ final class WazeData {
     static final int RAIL_ALERT_LIMIT = 3;
     static final int RAIL_HORIZON_METERS = 1000;
     private static final int LIST_HORIZON_METERS = 2000;
+    private static final int LIMIT_ANNOUNCEMENT_METERS = 300;
 
     static final class Alert {
         final int type;
@@ -58,12 +61,13 @@ final class WazeData {
         }
     }
 
-    private WazeData(int speed, int limit, boolean overspeed, boolean averageZone, List<Alert> entries,
+    private WazeData(int speed, int limit, int nextLimit, boolean overspeed, boolean averageZone, List<Alert> entries,
                      List<Alert> nearest) {
         this.nearest = Collections.unmodifiableList(nearest);
         this.averageZone = averageZone;
         this.speed = speed;
         this.limit = limit;
+        this.nextLimit = nextLimit;
         this.overspeed = overspeed;
         List<Alert> list = new ArrayList<>(RAIL_ALERT_LIMIT);
         List<Alert> rail = new ArrayList<>(RAIL_ALERT_LIMIT);
@@ -85,7 +89,7 @@ final class WazeData {
     }
 
     /** No Waze Mod data: the overlay then draws only what other sources (xADAS) give. */
-    static final WazeData NONE = new WazeData(-1, 0, false, false, Collections.emptyList(), Collections.emptyList());
+    static final WazeData NONE = new WazeData(-1, 0, 0, false, false, Collections.emptyList(), Collections.emptyList());
 
     static WazeData from(Bundle snapshot) {
         return from(snapshot, true);
@@ -123,12 +127,17 @@ final class WazeData {
         List<Alert> upcoming = new ArrayList<>(RAIL_ALERT_LIMIT);
         Set<Integer> types = new HashSet<>();
         Set<String> icons = new HashSet<>();
+        int nextLimit = 0;
         for (Alert entry : candidates) {
+            if (nextLimit == 0 && entry.type == 8 && entry.value != limit
+                    && entry.distance > 0 && entry.distance <= LIMIT_ANNOUNCEMENT_METERS) {
+                nextLimit = entry.value;
+            }
             if (nearest.size() < 2 && !nearest.contains(entry)) nearest.add(entry);
             boolean byIcon = entry.icon != null && entry.type != 6 && entry.type != 8;
             if (!filterRepeats || (byIcon ? icons.add(entry.icon) : types.add(entry.type))) upcoming.add(entry);
         }
-        return new WazeData(speed, limit, snapshot.getBoolean("overspeed", false),
+        return new WazeData(speed, limit, nextLimit, snapshot.getBoolean("overspeed", false),
                 snapshot.getBoolean("avg_zone", false), upcoming, nearest);
     }
 }

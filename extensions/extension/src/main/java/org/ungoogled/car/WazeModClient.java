@@ -215,6 +215,7 @@ final class WazeModClient implements ServiceConnection {
         // Waze Mod stopped; the binding stays, and connects again when it is back.
         worker.post(() -> {
             if (!isCurrentHost(name)) return;
+            WazeLimitAnnouncement.disconnected(this);
             worker.removeCallbacks(heartbeatTask);
             service = null;
             rawBinder = null;
@@ -247,7 +248,9 @@ final class WazeModClient implements ServiceConnection {
 
     private void publish(Bundle snapshot) {
         try {
-            listener.onData(WazeData.from(snapshot));
+            WazeData data = WazeData.from(snapshot);
+            WazeLimitAnnouncement.update(app, this, host, data.limit, data.nextLimit);
+            listener.onData(data);
         } catch (RuntimeException e) {
             Log.w(TAG, "reading a Waze Mod snapshot", e);
         }
@@ -258,6 +261,7 @@ final class WazeModClient implements ServiceConnection {
     }
 
     private void release() {
+        WazeLimitAnnouncement.disconnected(this);
         worker.removeCallbacks(heartbeatTask);
         resetStartupState();
         service = null;

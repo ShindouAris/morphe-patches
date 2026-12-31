@@ -36,6 +36,7 @@ private const val XADAS_PACKAGE = "com.kaibatech.drivedeck.xadas"
 private const val XADAS_BIND = "com.kaibatech.drivedeck.xadas.action.BIND_LINK"
 /** The overlay's icons in the patches file (from WazeHUD), listed in index.txt. */
 private const val WAZE_ICONS = "/maps/waze"
+private const val LIMIT_VOICE_RESOURCES = "/maps/limit-voice"
 
 /**
  * Maps' own projection service. Android Auto binds to it on a connection and starts Maps' car UI through it; the
@@ -180,6 +181,30 @@ private val carAppManifestPatch = resourcePatch(
             get("assets/ungoogled/waze/$path").apply { parentFile.mkdirs() }.writeBytes(bytes)
         }
 
+        val voiceLocales = ExtensionResource::class.java.getResourceAsStream("$LIMIT_VOICE_RESOURCES/index.txt")
+            ?.bufferedReader()?.use { it.readLines() }?.filter { it.isNotBlank() }
+            ?: throw PatchException("The Maps speed limit announcement resource index is missing")
+        for (directory in voiceLocales) {
+            val source = "$LIMIT_VOICE_RESOURCES/$directory/strings.xml"
+            val strings = ExtensionResource::class.java.getResourceAsStream(source)?.use { it.readBytes() }
+                ?: throw PatchException("Missing Maps speed limit translations: $source")
+            val path = "res/$directory/strings.xml"
+            val target = get(path)
+            if (!target.isFile) {
+                target.parentFile.mkdirs()
+                target.writeBytes(strings)
+                continue
+            }
+            document(strings.inputStream()).use { translation ->
+                document(path).use { host ->
+                    val entries = translation.documentElement.getElementsByTagName("string")
+                    for (index in 0 until entries.length) {
+                        host.documentElement.appendChild(host.importNode(entries.item(index), true))
+                    }
+                }
+            }
+        }
+
         document("res/xml/automotive_description.xml").use { description ->
             val app = description.documentElement
             val names =(0 until app.childNodes.length).map { app.childNodes.item(it) }
@@ -280,11 +305,12 @@ val carAppServicePatch = bytecodePatch(
     description = "Adds a Car App Library service so Android Auto lists Maps as a navigation app and shows " +
         "Maps' own car UI on it. Sends directions to supported vehicle displays. " +
         "Adds speed and alert overlays from Waze Mod, the stock VIETMAP LIVE 3.4.3 widget, or WYN, " +
-        "plus xADAS distance and an optional flashing border when speeding on Android Auto. Off by default.",
+        "plus xADAS distance, optional Waze speed limit announcements, and a flashing border when speeding on Android Auto. Off by default.",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_MAPS)
-    dependsOn(sharedExtensionPatch, activityContextHookPatch, carAppManifestPatch, navigationGuidanceHookPatch)
+    dependsOn(sharedExtensionPatch, activityContextHookPatch, carAppManifestPatch, navigationGuidanceHookPatch,
+        org.ungoogled.patches.maps.ui.speed.navigationMuteHookPatch, mapsLimitVoicePatch)
 
     execute {
         markPatched("phoneSpeedLimitPatched")
