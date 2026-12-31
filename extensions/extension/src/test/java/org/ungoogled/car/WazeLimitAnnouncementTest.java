@@ -7,6 +7,20 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class WazeLimitAnnouncementTest {
+    @Test public void announcesAnUpcomingLimitOnceUntilItHasCleared() {
+        WazeLimitAnnouncement.UpcomingLimitChanges limits = new WazeLimitAnnouncement.UpcomingLimitChanges();
+        assertTrue(limits.observe(60));
+        assertEquals(60, limits.confirm());
+        assertFalse(limits.observe(60));
+        assertTrue(limits.observe(0));
+        assertTrue(limits.observe(60));
+        assertEquals(0, limits.confirm());
+        assertTrue(limits.observe(0));
+        assertEquals(0, limits.confirm());
+        assertTrue(limits.observe(60));
+        assertEquals(60, limits.confirm());
+    }
+
     @Test public void announcesOnlyAConfirmedChange() {
         WazeLimitAnnouncement.LimitChanges limits = new WazeLimitAnnouncement.LimitChanges();
         assertTrue(limits.observe(50, 0));

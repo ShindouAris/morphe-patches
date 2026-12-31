@@ -36,6 +36,7 @@ private const val XADAS_PACKAGE = "com.kaibatech.drivedeck.xadas"
 private const val XADAS_BIND = "com.kaibatech.drivedeck.xadas.action.BIND_LINK"
 /** The overlay's icons in the patches file (from WazeHUD), listed in index.txt. */
 private const val WAZE_ICONS = "/maps/waze"
+private const val LIMIT_VOICE_RESOURCES = "/maps/limit-voice"
 
 /**
  * Maps' own projection service. Android Auto binds to it on a connection and starts Maps' car UI through it; the
@@ -136,8 +137,7 @@ private val carAppManifestPatch = resourcePatch(
                 setAttribute("android:authorities", "androidx.car.app.connection")
             })
             for (name in listOf(WAZE_MOD_BIND, WAZE_MOD_REQUEST_ACCESS,
-                "com.wynauto.wyn.sharealerts.BIND", "com.wynauto.wyn.sharealerts.REQUEST_ACCESS",
-                "android.intent.action.TTS_SERVICE")) {
+                "com.wynauto.wyn.sharealerts.BIND", "com.wynauto.wyn.sharealerts.REQUEST_ACCESS")) {
                 val intent = manifest.createElement("intent")
                 val intentAction = manifest.createElement("action")
                 intentAction.setAttribute("android:name", name)
@@ -179,6 +179,30 @@ private val carAppManifestPatch = resourcePatch(
             val bytes = ExtensionResource::class.java.getResourceAsStream("$WAZE_ICONS/$path")?.use { it.readBytes() }
                 ?: throw PatchException("Waze Mod icon $path is not in the patches file")
             get("assets/ungoogled/waze/$path").apply { parentFile.mkdirs() }.writeBytes(bytes)
+        }
+
+        val voiceLocales = ExtensionResource::class.java.getResourceAsStream("$LIMIT_VOICE_RESOURCES/index.txt")
+            ?.bufferedReader()?.use { it.readLines() }?.filter { it.isNotBlank() }
+            ?: throw PatchException("The Maps speed limit announcement resource index is missing")
+        for (directory in voiceLocales) {
+            val source = "$LIMIT_VOICE_RESOURCES/$directory/strings.xml"
+            val strings = ExtensionResource::class.java.getResourceAsStream(source)?.use { it.readBytes() }
+                ?: throw PatchException("Missing Maps speed limit translations: $source")
+            val path = "res/$directory/strings.xml"
+            val target = get(path)
+            if (!target.isFile) {
+                target.parentFile.mkdirs()
+                target.writeBytes(strings)
+                continue
+            }
+            document(strings.inputStream()).use { translation ->
+                document(path).use { host ->
+                    val entries = translation.documentElement.getElementsByTagName("string")
+                    for (index in 0 until entries.length) {
+                        host.documentElement.appendChild(host.importNode(entries.item(index), true))
+                    }
+                }
+            }
         }
 
         document("res/xml/automotive_description.xml").use { description ->
@@ -286,7 +310,7 @@ val carAppServicePatch = bytecodePatch(
 ) {
     compatibleWith(COMPATIBILITY_MAPS)
     dependsOn(sharedExtensionPatch, activityContextHookPatch, carAppManifestPatch, navigationGuidanceHookPatch,
-        org.ungoogled.patches.maps.ui.speed.navigationMuteHookPatch)
+        org.ungoogled.patches.maps.ui.speed.navigationMuteHookPatch, mapsLimitVoicePatch)
 
     execute {
         markPatched("phoneSpeedLimitPatched")

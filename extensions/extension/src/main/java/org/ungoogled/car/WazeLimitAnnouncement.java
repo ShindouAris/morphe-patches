@@ -1,32 +1,28 @@
 package org.ungoogled.car;
 
 import android.content.Context;
-import android.media.AudioAttributes;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.speech.tts.TextToSpeech;
 import android.util.Log;
 
 import org.ungoogled.ui.NavMute;
-import org.ungoogled.ui.Vi;
 
-import java.util.Locale;
+import java.lang.ref.WeakReference;
 
-/** Reads changes to Waze's current speed limit in the Maps phone and car sessions. */
+/** Reads Waze's current and upcoming speed limits in the Maps phone and car sessions. */
 public final class WazeLimitAnnouncement {
     private static final String KEY = "announce_waze_speed_limit";
     static final long STABLE_MS = 1_500L;
     private static final long SPEECH_MAX_AGE_MS = 3_000L;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final LimitChanges CHANGES = new LimitChanges();
+    private static final UpcomingLimitChanges UPCOMING = new UpcomingLimitChanges();
     private static Object owner;
     private static String source;
-    private static TextToSpeech speech;
-    private static boolean ready;
-    private static int generation;
-    private static int pending;
-    private static long pendingAt;
+    private static volatile WeakReference<Object> guidanceAudio = new WeakReference<>(null);
+    private static volatile int queueToken;
+    private static volatile long queuedAt;
     private static Runnable confirmation;
 
     private WazeLimitAnnouncement() { }
@@ -41,7 +37,7 @@ public final class WazeLimitAnnouncement {
     }
 
     /** Called on the client's worker in the same order as its disconnect events. */
-    static void update(Context app, Object client, String pkg, int limit) {
+    static void update(Context app, Object client, String pkg, int limit, int nextLimit) {
         if (!WazeModSource.isWaze(pkg) || !enabled(app)) return;
         long receivedAt = SystemClock.elapsedRealtime();
         MAIN.post(() -> {
@@ -51,18 +47,18 @@ public final class WazeLimitAnnouncement {
                 source = pkg;
             }
             owner = client;
-            if (pending != limit) pending = 0;
-            if (!CHANGES.observe(limit, receivedAt)) return;
+            boolean currentChanged = CHANGES.observe(limit, receivedAt);
+            boolean upcomingChanged = UPCOMING.observe(nextLimit);
+            if (!currentChanged && !upcomingChanged) return;
             cancelConfirmation();
-            if (CHANGES.candidate == 0) return;
+            invalidateQueuedSpeech();
+            if (CHANGES.candidate == 0 && !UPCOMING.hasPendingChange()) return;
             confirmation = () -> {
                 confirmation = null;
                 int changed = CHANGES.confirm();
-                if (changed == 0 || !enabled(app) || NavMute.muted()) return;
-                pending = changed;
-                pendingAt = SystemClock.elapsedRealtime();
-                if (speech == null) startSpeech(app);
-                else if (ready) speak();
+                int upcoming = UPCOMING.confirm();
+                if ((changed == 0 && upcoming == 0) || !enabled(app) || NavMute.muted()) return;
+                speak(app, changed, upcoming);
             };
             // The Data API publishes on changes. An unchanged limit need not send another sample.
             MAIN.postDelayed(confirmation, STABLE_MS);
@@ -75,64 +71,56 @@ public final class WazeLimitAnnouncement {
         });
     }
 
-    private static void startSpeech(Context app) {
-        int attempt = ++generation;
+    /** Injected after Maps constructs its own voice guidance controller. */
+    public static void onGuidanceAudio(Object controller) {
+        guidanceAudio = new WeakReference<>(controller);
+    }
+
+    /** Replaced by the patch with a call into the stock voice queue. */
+    public static void enqueue(Object controller, String text, int token) { }
+
+    /** Called on Maps' serial audio executor just before a queued message would play. */
+    public static boolean allowQueuedSpeech(int token) {
+        return token == queueToken && SystemClock.elapsedRealtime() - queuedAt <= SPEECH_MAX_AGE_MS
+                && !NavMute.muted();
+    }
+
+    private static void speak(Context context, int limit, int nextLimit) {
+        Object controller = guidanceAudio.get();
+        if (controller == null) return;
         try {
-            speech = new TextToSpeech(app, status -> MAIN.post(() -> {
-                if (attempt != generation || speech == null) return;
-                if (status != TextToSpeech.SUCCESS || !enabled(app)) {
-                    shutdownSpeech();
-                    return;
-                }
-                try {
-                    Locale language = Vi.on() ? Locale.forLanguageTag("vi-VN") : Locale.ENGLISH;
-                    int supported = speech.setLanguage(language);
-                    if (supported < TextToSpeech.LANG_AVAILABLE) {
-                        shutdownSpeech();
-                        return;
-                    }
-                    speech.setAudioAttributes(new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                            .build());
-                    ready = true;
-                    speak();
-                } catch (RuntimeException failure) {
-                    Log.w("UA-WAZE", "Configuring speed limit speech", failure);
-                    shutdownSpeech();
-                }
-            }));
-        } catch (RuntimeException failure) {
-            Log.w("UA-WAZE", "Cannot initialize speed limit speech", failure);
-            shutdownSpeech();
+            String message = limit == 0 ? "" : format(context, "ua_waze_limit_current", limit);
+            if (nextLimit != 0) {
+                if (limit != 0) message += ". ";
+                message += format(context, "ua_waze_limit_ahead", nextLimit);
+            }
+            queuedAt = SystemClock.elapsedRealtime();
+            int token = invalidateQueuedSpeech();
+            enqueue(controller, message, token);
+        } catch (RuntimeException | LinkageError failure) {
+            Log.w("UA-WAZE", "Queuing speed limit in Maps voice guidance", failure);
         }
     }
 
-    private static void speak() {
-        int limit = pending;
-        pending = 0;
-        if (limit == 0 || SystemClock.elapsedRealtime() - pendingAt > SPEECH_MAX_AGE_MS
-                || NavMute.muted()) return;
-        String message = Vi.on()
-                ? "Giới hạn tốc độ " + limit + " ki lô mét trên giờ"
-                : "Speed limit " + limit + " kilometers per hour";
-        try {
-            // Avoid clearing guidance already queued by the host or accumulating old limits.
-            if (!speech.isSpeaking()) {
-                speech.speak(message, TextToSpeech.QUEUE_ADD, null, "waze-limit-" + pendingAt);
-            }
-        } catch (RuntimeException failure) {
-            Log.w("UA-WAZE", "Speaking speed limit", failure);
-            shutdownSpeech();
-        }
+    private static String format(Context context, String name, int limit) {
+        int id = context.getResources().getIdentifier(name, "string", context.getPackageName());
+        return context.getString(id, limit);
+    }
+
+    private static int invalidateQueuedSpeech() {
+        // Token zero is reserved for unmodified Maps messages.
+        int next = queueToken + 1;
+        queueToken = next == 0 ? 1 : next;
+        return queueToken;
     }
 
     private static void reset() {
         cancelConfirmation();
         CHANGES.reset();
+        UPCOMING.reset();
         source = null;
         owner = null;
-        shutdownSpeech();
+        invalidateQueuedSpeech();
     }
 
     private static void cancelConfirmation() {
@@ -142,18 +130,27 @@ public final class WazeLimitAnnouncement {
         }
     }
 
-    private static void shutdownSpeech() {
-        generation++;
-        pending = 0;
-        ready = false;
-        if (speech != null) {
-            try {
-                speech.shutdown();
-            } catch (RuntimeException failure) {
-                Log.w("UA-WAZE", "Closing speed limit speech", failure);
-            } finally {
-                speech = null;
-            }
+    static final class UpcomingLimitChanges {
+        private int confirmed, candidate;
+
+        boolean observe(int limit) {
+            if (candidate == limit) return false;
+            candidate = limit;
+            return true;
+        }
+
+        boolean hasPendingChange() {
+            return confirmed != candidate;
+        }
+
+        int confirm() {
+            if (!hasPendingChange()) return 0;
+            confirmed = candidate;
+            return confirmed;
+        }
+
+        void reset() {
+            confirmed = candidate = 0;
         }
     }
 

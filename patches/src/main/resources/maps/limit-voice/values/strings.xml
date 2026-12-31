@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ua_waze_limit_current">Speed limit, %1$d kilometers per hour</string>
+    <string name="ua_waze_limit_ahead">Speed limit ahead, %1$d kilometers per hour</string>
+</resources>

@@ -34,8 +34,11 @@ with **WYN Share Alerts**. Open **Manage alert access** and grant permission in 
 WYN's driving data while its floating window or Android Auto screen is supplying it.
 
 With Waze Mod selected, enable **Announce Waze speed limits** under **Customization → Alert source**
-to hear confirmed speed limit changes on the phone and Android Auto. This setting starts off.
-Announcements use Android text-to-speech and follow Maps' navigation mute setting.
+to hear confirmed speed limit changes and upcoming limits reported by Waze within 300 meters
+on the phone and Android Auto. This setting starts off.
+Announcements use Maps' voice guidance and follow its navigation mute setting.
+
+See the [translation guide](TRANSLATING.md) to contribute Maps Mod interface text or speed limit announcements.
 
 The microG-RE patches for Maps, Waze and WYN target
 [microG-RE 8.0.0](https://github.com/MorpheApp/MicroG-RE/releases/tag/8.0.0)
