@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-28T12:02:22",
-  "description": "## [1.22.0](https://github.com/ShindouAris/morphe-patches/compare/v1.21.0...v1.22.0) (2026-12-28)\n\n### ✨ New Features\n\n* **locket:** add standalone camera and Dio caption patches ([ad4cd4d](https://github.com/ShindouAris/morphe-patches/commit/ad4cd4d08c12717f3ea1b572690788d51303fd18))\n\n### 🐛 Bug Fixes\n\n* **locket:** isolate Dio caption studio from upstream classes ([50ee116](https://github.com/ShindouAris/morphe-patches/commit/50ee1164ebd0c2b8533c003101bb7a8d8a546f90))\n* **release:** publish Locket patches in the main bundle ([26dba33](https://github.com/ShindouAris/morphe-patches/commit/26dba33e6af0176493751ddb0c689f30860e6f20))\n* **waze:** restore patched YouTube Music discovery on 5.30.5.0 ([#17](https://github.com/ShindouAris/morphe-patches/issues/17)) ([8c997ff](https://github.com/ShindouAris/morphe-patches/commit/8c997ff0b43fa9331c977d3b4c3d144a56d555d0))",
-  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.22.0/patches-1.22.0.mpp",
+  "created_at": "2026-12-31T16:05:13",
+  "description": "## [1.22.1-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.22.0...v1.22.1-dev.1) (2026-12-31)\n\n### 🐛 Bug Fixes\n\n* **Google Maps:** harden Clean navigation map UI, state sync, and road controller lifecycle ([4f6e4ba](https://github.com/ShindouAris/morphe-patches/commit/4f6e4bac14fb4634e3c23230556a64596e4bb1ec))",
+  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.22.1-dev.1/patches-1.22.1-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.22.0"
+  "version": "1.22.1-dev.1"
 }
