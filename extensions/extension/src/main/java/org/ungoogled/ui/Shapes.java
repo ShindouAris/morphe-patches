@@ -89,6 +89,7 @@ public final class Shapes {
     public static boolean phoneSpeedLimitPatched() { return false; }
     public static boolean turnPreviewPatched() { return false; }
     public static boolean cleanNavPatched() { return false; }
+    public static boolean fastestRoutePatched() { return false; }
     public static boolean playingMediaPatched() { return false; }
     public static boolean anyMediaPatched() { return false; }
     public static boolean lightMapPatched() { return false; }
@@ -220,6 +221,7 @@ public final class Shapes {
             dropStaleTiles(c);
             refreshPlayLocation(c);
             applyProxy(c);
+            FastestRoute.init(c);
         } catch (Throwable ignored) {}
     }
 
@@ -971,6 +973,7 @@ public final class Shapes {
             HIGH_REFRESH = highRefreshEnabled(base);
             PowerSaving.refresh(base);
             CleanNav.refresh(base);
+            FastestRoute.init(base);
             if (microgPatched()) MicroG.track(base);
             SavedPlaces.track(base);
             BETTER_OFFLINE = betterOfflineEnabled(base);
