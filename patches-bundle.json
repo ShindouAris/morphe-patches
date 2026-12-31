@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-31T16:24:04",
-  "description": "## [1.23.0-dev.2](https://github.com/ShindouAris/morphe-patches/compare/v1.23.0-dev.1...v1.23.0-dev.2) (2026-12-31)\n\n### ✨ New Features\n\n* **maps:** announce speed limit changes from Waze ([85f0faa](https://github.com/ShindouAris/morphe-patches/commit/85f0faa2d04158970af85f14f3c3b1d57433b3fc)), closes [#21](https://github.com/ShindouAris/morphe-patches/issues/21)",
-  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.23.0-dev.2/patches-1.23.0-dev.2.mpp",
+  "created_at": "2026-12-31T17:24:31",
+  "description": "## [1.23.0-dev.3](https://github.com/ShindouAris/morphe-patches/compare/v1.23.0-dev.2...v1.23.0-dev.3) (2026-12-31)\n\n### ✨ New Features\n\n* **maps:** use native voice for Waze speed limit announcements ([d60b6ca](https://github.com/ShindouAris/morphe-patches/commit/d60b6cacc88a65f8fbf8f9445557de275cefd737))",
+  "download_url": "https://github.com/ShindouAris/morphe-patches/releases/download/v1.23.0-dev.3/patches-1.23.0-dev.3.mpp",
   "signature_download_url": "",
-  "version": "1.23.0-dev.2"
+  "version": "1.23.0-dev.3"
 }
