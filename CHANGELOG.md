@@ -1,3 +1,9 @@
+## [1.23.0-dev.3](https://github.com/ShindouAris/morphe-patches/compare/v1.23.0-dev.2...v1.23.0-dev.3) (2026-12-31)
+
+### ✨ New Features
+
+* **maps:** use native voice for Waze speed limit announcements ([d60b6ca](https://github.com/ShindouAris/morphe-patches/commit/d60b6cacc88a65f8fbf8f9445557de275cefd737))
+
 ## [1.23.0-dev.2](https://github.com/ShindouAris/morphe-patches/compare/v1.23.0-dev.1...v1.23.0-dev.2) (2026-12-31)
 
 ### ✨ New Features
