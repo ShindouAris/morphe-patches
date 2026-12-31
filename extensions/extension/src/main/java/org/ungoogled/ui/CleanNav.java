@@ -48,9 +48,9 @@ public final class CleanNav {
         Object buildPoiRestriction(Class<?> mapClass) throws Throwable;
         void setPoi(Object mapController, boolean on, Object restriction) throws Throwable;
         Executor roadExecutor(Object roadController) throws Throwable;
-        List<?> createCleanDeboosts(Object roadController) throws Throwable;
+        void createCleanDeboosts(Object roadController, List<Object> out) throws Throwable;
         void deactivateAnnotations(Object roadController, List<?> annotations) throws Throwable;
-        void replayRoadBoost(Object roadController, boolean enable) throws Throwable;
+        void replayRoadBoost(Object roadController, boolean enable, boolean restoreStock) throws Throwable;
         long nowMs();
         void runOnMain(Runnable task);
         void log(String message);
@@ -66,7 +66,7 @@ public final class CleanNav {
     static final class RoadState {
         boolean applied;
         boolean inFlight;
-        boolean resyncNeeded;
+        boolean scheduled;
         int teardownGen;
         List<?> deboosts;
         int failCount;
@@ -185,7 +185,7 @@ public final class CleanNav {
                     }
                 }
                 for (RoadState st : roadControllers.values()) {
-                    if (st != null && !st.inFlight && st.applied != want
+                    if (st != null && !st.inFlight && !st.scheduled && st.applied != want
                             && st.failCount < MAX_RETRIES && nowMs >= st.nextRetryAtMs) {
                         return true;
                     }
@@ -272,11 +272,9 @@ public final class CleanNav {
                     Object ctrl = e.getKey();
                     RoadState st = e.getValue();
                     if (ctrl == null || st == null) continue;
-                    if (st.inFlight) {
-                        if (st.applied != want) st.resyncNeeded = true;
-                        continue;
-                    }
+                    if (st.inFlight || st.scheduled) continue;
                     if (st.applied != want && st.failCount < MAX_RETRIES && nowMs >= st.nextRetryAtMs) {
+                        st.scheduled = true;
                         if (roads == null) roads = new ArrayList<>();
                         roads.add(ctrl);
                     }
@@ -294,6 +292,14 @@ public final class CleanNav {
                         if (exec != null) exec.execute(task);
                         else task.run();
                     } catch (Throwable t) {
+                        synchronized (lock) {
+                            RoadState st = roadControllers.get(ctrl);
+                            if (st != null) {
+                                st.scheduled = false;
+                                st.failCount++;
+                                st.nextRetryAtMs = bridge.nowMs() + backoffDelayMs(st.failCount);
+                            }
+                        }
                         bridge.logError("CLEANNAV roadExec err=" + t);
                     }
                 }
@@ -319,14 +325,32 @@ public final class CleanNav {
                 if (want && restriction == null) {
                     try {
                         restriction = bridge.buildPoiRestriction(ctrl.getClass());
-                        if (restriction != null) poiRestriction = restriction;
+                        if (restriction != null) {
+                            poiRestriction = restriction;
+                        } else {
+                            recordMapFailure(ctrl, bridge.nowMs());
+                            bridge.logError("CLEANNAV buildPoi returned null");
+                            continue;
+                        }
                     } catch (Throwable t) {
                         recordMapFailure(ctrl, bridge.nowMs());
                         bridge.logError("CLEANNAV buildPoi err=" + t);
                         continue;
                     }
                 }
-                if (restriction == null) continue;
+                if (restriction == null) {
+                    if (!want) {
+                        synchronized (lock) {
+                            MapState st = mapControllers.get(ctrl);
+                            if (st != null) {
+                                st.applied = false;
+                                st.failCount = 0;
+                                st.nextRetryAtMs = 0L;
+                            }
+                        }
+                    }
+                    continue;
+                }
                 try {
                     bridge.setPoi(ctrl, want, restriction);
                     synchronized (lock) {
@@ -381,37 +405,37 @@ public final class CleanNav {
             synchronized (lock) {
                 st = roadControllers.get(ctrl);
                 if (st == null) return;
-                if (st.inFlight) {
-                    st.resyncNeeded = true;
-                    return;
-                }
+                st.scheduled = false;
+                if (st.inFlight) return;
                 want = shouldFilter();
                 long nowMs = bridge.nowMs();
                 if (st.applied == want || st.failCount >= MAX_RETRIES || nowMs < st.nextRetryAtMs) {
                     return;
                 }
                 st.inFlight = true;
-                st.resyncNeeded = false;
                 gen = st.teardownGen;
                 oldToDeactivate = want ? null : st.deboosts;
             }
             try {
                 while (true) {
                     if (want) {
-                        List<?> created = null;
+                        List<Object> created = new ArrayList<>(5);
                         try {
-                            created = bridge.createCleanDeboosts(ctrl);
-                            if (created == null) created = new ArrayList<>();
+                            bridge.createCleanDeboosts(ctrl, created);
+                            boolean tornDown;
                             boolean abortApply;
                             synchronized (lock) {
-                                abortApply = roadControllers.get(ctrl) != st
-                                        || st.teardownGen != gen || !shouldFilter();
+                                tornDown = roadControllers.get(ctrl) != st || st.teardownGen != gen;
+                                abortApply = tornDown || !shouldFilter();
                             }
                             if (abortApply) {
                                 safeDeactivate(ctrl, created);
+                                created.clear();
+                                if (!tornDown && navLive) {
+                                    bridge.replayRoadBoost(ctrl, false, true);
+                                }
                             } else {
-                                bridge.replayRoadBoost(ctrl, true);
-                                boolean tornDown;
+                                bridge.replayRoadBoost(ctrl, true, false);
                                 synchronized (lock) {
                                     tornDown = roadControllers.get(ctrl) != st || st.teardownGen != gen;
                                     if (!tornDown) {
@@ -442,7 +466,8 @@ public final class CleanNav {
                                     }
                                 }
                             }
-                            bridge.replayRoadBoost(ctrl, false);
+                            boolean restoreStock = navLive;
+                            bridge.replayRoadBoost(ctrl, false, restoreStock);
                             synchronized (lock) {
                                 if (roadControllers.get(ctrl) == st && st.teardownGen == gen) {
                                     st.applied = false;
@@ -466,12 +491,10 @@ public final class CleanNav {
                                 && st.applied != nextWant
                                 && st.failCount < MAX_RETRIES
                                 && nextNow >= st.nextRetryAtMs) {
-                            st.resyncNeeded = false;
                             want = nextWant;
                             oldToDeactivate = want ? null : st.deboosts;
                         } else {
                             st.inFlight = false;
-                            st.resyncNeeded = false;
                             break;
                         }
                     }
@@ -480,7 +503,6 @@ public final class CleanNav {
                 synchronized (lock) {
                     if (st.inFlight) {
                         st.inFlight = false;
-                        st.resyncNeeded = false;
                     }
                 }
             }
@@ -524,9 +546,9 @@ public final class CleanNav {
             if (cachedRoadClass == c && mRoadExecutor != null && mCreateDeboosts != null
                     && mDeactivate != null && mReplayBoost != null) return;
             Method exec = c.getMethod("uaExecutor");
-            Method create = c.getMethod("uaCreateCleanDeboosts");
+            Method create = c.getMethod("uaCreateCleanDeboosts", List.class);
             Method deact = c.getMethod("uaDeactivateAnnotations", List.class);
-            Method replay = c.getMethod("uaReplayRoadBoost", boolean.class);
+            Method replay = c.getMethod("uaReplayRoadBoost", boolean.class, boolean.class);
             exec.setAccessible(true);
             create.setAccessible(true);
             deact.setAccessible(true);
@@ -557,9 +579,9 @@ public final class CleanNav {
         }
 
         @Override
-        public List<?> createCleanDeboosts(Object roadController) throws Throwable {
+        public void createCleanDeboosts(Object roadController, List<Object> out) throws Throwable {
             ensureRoadMethods(roadController.getClass());
-            return (List<?>) mCreateDeboosts.invoke(roadController);
+            mCreateDeboosts.invoke(roadController, out);
         }
 
         @Override
@@ -569,9 +591,9 @@ public final class CleanNav {
         }
 
         @Override
-        public void replayRoadBoost(Object roadController, boolean enable) throws Throwable {
+        public void replayRoadBoost(Object roadController, boolean enable, boolean restoreStock) throws Throwable {
             ensureRoadMethods(roadController.getClass());
-            mReplayBoost.invoke(roadController, Boolean.valueOf(enable));
+            mReplayBoost.invoke(roadController, Boolean.valueOf(enable), Boolean.valueOf(restoreStock));
         }
 
         @Override
@@ -639,7 +661,7 @@ public final class CleanNav {
     public static void setEnabled(Context c, boolean on) {
         boolean patched = Shapes.cleanNavPatched();
         ENGINE.setPatched(patched);
-        prefs(c).edit().putBoolean(KEY_ENABLED, on).commit();
+        prefs(c).edit().putBoolean(KEY_ENABLED, on).apply();
         ENGINE.setFeatureEnabled(on && patched);
         BRIDGE.log("CLEANNAV setting enabled=" + (on && patched) + " active=" + ENGINE.active);
         postTickerRefresh();
@@ -666,7 +688,7 @@ public final class CleanNav {
         int normalized = normalizePosition(pos);
         if (c != null) {
             try {
-                prefs(c).edit().putInt(KEY_POSITION, normalized).commit();
+                prefs(c).edit().putInt(KEY_POSITION, normalized).apply();
             } catch (Throwable ignored) {}
         }
         position = normalized;
@@ -683,7 +705,7 @@ public final class CleanNav {
             int inLeft, int inTop, int inRight, int inBottom,
             int side, int pad, float density,
             int navStackCenterX, int navStackCenterY, boolean hasNavStack,
-            boolean hasOtherNavTiles, int topObstacleBottom) {
+            boolean hasSideColumnTiles, int topObstacleBottom, int fallbackTopObstacleBottom) {
         int normalized = normalizePosition(pos);
         int gutterL = Math.round(16f * density);
         int gutterR = Math.round(20f * density);
@@ -706,9 +728,13 @@ public final class CleanNav {
                 y = navStackCenterY - step - side / 2;
                 if (y < blockedMinTop) {
                     // Sit beside Maps' topmost FAB when stacking above would hit the status bar
-                    // or top maneuver card/banner (or one extra column inward if zoom/power tiles sit there).
-                    x = navStackCenterX - (hasOtherNavTiles ? 2 * step : step) - side / 2;
-                    y = Math.max(blockedMinTop, navStackCenterY - side / 2);
+                    // or top maneuver card/banner (or one extra column inward if landscape side tiles sit there).
+                    x = navStackCenterX - (hasSideColumnTiles ? 2 * step : step) - side / 2;
+                    int sideObstacle = fallbackTopObstacleBottom >= 0 ? fallbackTopObstacleBottom : topObstacleBottom;
+                    int sideBlockedMinTop = sideObstacle > 0
+                            ? Math.max(minTop, sideObstacle + topGap - pad)
+                            : minTop;
+                    y = Math.max(sideBlockedMinTop, navStackCenterY - side / 2);
                 }
             } else {
                 x = maxLeft;
@@ -808,13 +834,18 @@ public final class CleanNav {
     // ---- Navigation column tile --------------------------------------------
 
     static View tile(Context ctx) {
-        boolean on = active();
-        int fgColor = Shapes.navDarkScheme() ? 0xFFFFFFFF : 0xFF1F1F1F;
         View t = Shapes.tile(ctx, "", 0f);
         t.setOnClickListener(new CleanClick());
-        t.setForeground(new CleanIcon(ctx.getResources().getDisplayMetrics().density, fgColor, on));
-        t.setContentDescription(Vi.t("Clean navigation map") + ": " + Vi.t(on ? "On" : "Off"));
+        updateTile(t, Shapes.navDarkScheme(), active());
         return t;
+    }
+
+    static void updateTile(View tile, boolean dark, boolean active) {
+        if (tile == null) return;
+        int fgColor = dark ? 0xFFFFFFFF : 0xFF1F1F1F;
+        float density = tile.getResources().getDisplayMetrics().density;
+        tile.setForeground(new CleanIcon(density, fgColor, active));
+        tile.setContentDescription(Vi.t("Clean navigation map") + ": " + Vi.t(active ? "On" : "Off"));
     }
 
     static final class CleanClick implements View.OnClickListener {
@@ -829,9 +860,13 @@ public final class CleanNav {
      * Named class (never anonymous): d8 NPEs on anonymous classes in this build.
      */
     static final class CleanIcon extends Drawable {
+        private static final float COS_150 = (float) Math.cos(Math.toRadians(150.0));
+        private static final float SIN_150 = (float) Math.sin(Math.toRadians(150.0));
+
         private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path pin = new Path();
+        private final RectF head = new RectF();
         private final float d;
         private final boolean active;
 
@@ -854,12 +889,10 @@ public final class CleanNav {
             float cy = b.exactCenterY() - 1.5f * d;
             float r = 7.4f * d;
             pin.reset();
-            RectF head = new RectF(cx - r, cy - r, cx + r, cy + r);
+            head.set(cx - r, cy - r, cx + r, cy + r);
             pin.arcTo(head, 150f, 240f, true);
             pin.quadTo(cx + r * 0.65f, cy + r * 1.05f, cx, cy + 12.0f * d);
-            pin.quadTo(cx - r * 0.65f, cy + r * 1.05f,
-                    cx + r * (float) Math.cos(Math.toRadians(150.0)),
-                    cy + r * (float) Math.sin(Math.toRadians(150.0)));
+            pin.quadTo(cx - r * 0.65f, cy + r * 1.05f, cx + r * COS_150, cy + r * SIN_150);
             pin.close();
             c.drawPath(pin, stroke);
             c.drawCircle(cx, cy, 2.2f * d, fill);
