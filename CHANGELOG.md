@@ -1,3 +1,9 @@
+## [1.23.0-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.22.1-dev.1...v1.23.0-dev.1) (2026-12-31)
+
+### ✨ New Features
+
+* **Google Maps:** add Fastest route patch ([0a45038](https://github.com/ShindouAris/morphe-patches/commit/0a45038481f99803cbf16dfd574c96c57feb1988))
+
 ## [1.22.1-dev.1](https://github.com/ShindouAris/morphe-patches/compare/v1.22.0...v1.22.1-dev.1) (2026-12-31)
 
 ### 🐛 Bug Fixes

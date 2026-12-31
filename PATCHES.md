@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.22.1-dev.1** (`dev`) · **43 patches** across **3 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.23.0-dev.1** (`dev`) · **44 patches** across **3 apps** · back to [README](README.md)
 
 ---
 
@@ -25,6 +25,7 @@
 | **Clean navigation map** | Adds a Customization &gt; UI toggle (off by default) that places a one-tap button (configurable to any corner, bottom right by default) to hide place icons/names and surrounding street names during active turn-by-turn navigation while keeping the current street pill, upcoming turn road name, route, traffic, and Maps' default saved places. Automatically restores full labels when navigation ends. |
 | **Customization screen** | Adds a Customization row under Settings on the account sheet and at the top of Settings, with switches for the patches here that can be turned back off inside the app. |
 | **Debug log export** | Adds a row in Customization to save the last five minutes of Maps logs as a ZIP file. |
+| **Fastest route** | Adds a Customization &gt; Misc Features toggle (off by default) for phone car and motorcycle trips that disables fuel-efficient routing while keeping avoid options, picks the earliest-ETA route in preview, auto-switches to faster routes during navigation based on a configurable time-saved threshold, and optionally runs bounded silent Trip Updates to catch traffic jams earlier. |
 | **Follow playing media** | Navigation's media controls show what any app is playing (needs notification access). |
 | **Hide ads and clutter** | Hides promoted map pins (on the map, in search results and along a route) and "Sponsored" search results, Gemini's AI summaries ("Know before you go" and the review summary), the row of businesses under an address on its place sheet, the home tab's Explore feed and the Explore / Contribute / You tabs. Each can be switched back on on the Customization screen. |
 | **Legacy icon** | Uses the flat multicolour pin Maps had before the 2025 gradient icon as the launcher icon and on the screen Maps opens with. With Add microG-RE support, microG's C sits in the pin's circle. |
